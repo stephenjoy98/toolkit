@@ -1,0 +1,258 @@
+#!/usr/bin/env bash
+# Emulator smoke test, run by CI on a booted emulator: installs the debug APK, shares a few tracked links to
+# Toolkit's "Clean link" (so history and the recap have data), taps through every screen (home in grid and list,
+# Link cleaner, its settings, history, own rules, your recap, a tracker kind, community recap, Settings incl.
+# light theme, About, Changelog) and saves a screenshot of each, a screen recording, the UI tree where a tap
+# missed, and the logs. Exits non-zero only if the app crashed. Keep the tap labels in step with the UI text.
+#
+#   tools/emulator-smoke.sh <debug.apk> <version> [output dir]
+set -uo pipefail
+
+APK=$1
+VERSION=$2
+OUT=${3:-emulator-output}
+PKG=io.github.stephenjoy98.toolkit
+mkdir -p "$OUT"
+NOTES="$OUT/steps.txt"
+: > "$NOTES"
+
+note() { echo "$*" | tee -a "$NOTES"; }
+
+shot() {
+    sleep "${2:-3}"
+    adb exec-out screencap -p > "$OUT/$1.png" && note "screenshot $1"
+}
+
+# The emulator itself sometimes shows "… isn't responding" (often the launcher); tap Wait so it doesn't block.
+dismiss_system_dialogs() {
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    if adb shell cat /sdcard/ui.xml | grep -q "isn't responding\|keeps stopping"; then
+        local xy
+        xy=$(adb shell cat /sdcard/ui.xml | python3 -I -c "
+import re, sys
+for m in re.finditer(r'text=\"(Wait|Close app|OK)\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]', sys.stdin.read()):
+    x1, y1, x2, y2 = map(int, m.groups()[1:])
+    print((x1 + x2) // 2, (y1 + y2) // 2)
+    break
+")
+        if [ -n "$xy" ]; then
+            # shellcheck disable=SC2086
+            adb shell input tap $xy
+            note "dismissed a system 'not responding' dialog"
+            sleep 2
+        fi
+    fi
+}
+
+# Taps the centre of the first on-screen element whose text (mode text) or content description (mode desc)
+# is exactly $2. Saves the UI tree and notes it if there's no such element.
+# A slow emulator can still be drawing (or showing the launcher) at the first look, so it looks again for ~15 s.
+tap() {
+    local mode=$1 label=$2 xy="" try
+    for try in 1 2 3 4 5 6; do
+    dismiss_system_dialogs
+    # A failed dump would leave the previous tree behind; start from none.
+    adb shell rm -f /sdcard/ui.xml
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    adb pull /sdcard/ui.xml "$OUT/.ui.xml" > /dev/null 2>&1
+    xy=$(python3 -I - "$OUT/.ui.xml" "$mode" "$label" <<'PY'
+import re, sys, xml.etree.ElementTree as ET
+path, mode, label = sys.argv[1:4]
+attr = "text" if mode == "text" else "content-desc"
+try:
+    root = ET.parse(path).getroot()
+except Exception:
+    sys.exit(0)
+for node in root.iter("node"):
+    if node.get(attr) == label:
+        x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds", "")))
+        print((x1 + x2) // 2, (y1 + y2) // 2)
+        break
+PY
+)
+    [ -n "$xy" ] && break
+    sleep 2
+    done
+    if [ -n "$xy" ]; then
+        # shellcheck disable=SC2086
+        adb shell input tap $xy
+        note "tapped $mode \"$label\" at $xy"
+    else
+        local name
+        name="missing-$(echo "$label" | tr -c 'A-Za-z0-9' '-')"
+        cp "$OUT/.ui.xml" "$OUT/$name.xml" 2>/dev/null
+        note "MISSING $mode \"$label\" (UI tree saved as $name.xml)"
+    fi
+}
+
+back() { adb shell input keyevent KEYCODE_BACK; sleep "${1:-2}"; }
+
+# Prints "x y" for the centre of the first element whose text is exactly $1 (nothing if there's none).
+centre_of() {
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    adb pull /sdcard/ui.xml "$OUT/.ui.xml" > /dev/null 2>&1
+    python3 -I - "$OUT/.ui.xml" "$1" <<'PY'
+import re, sys, xml.etree.ElementTree as ET
+try:
+    root = ET.parse(sys.argv[1]).getroot()
+except Exception:
+    sys.exit(0)
+for node in root.iter("node"):
+    if node.get("text") == sys.argv[2]:
+        x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds", "")))
+        print((x1 + x2) // 2, (y1 + y2) // 2)
+        break
+PY
+}
+
+# Centre of the first element whose text starts with $1 (mode "prefix") or whose content-desc is $1 (mode "desc").
+centre_match() {
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    adb pull /sdcard/ui.xml "$OUT/.ui.xml" > /dev/null 2>&1
+    python3 -I - "$OUT/.ui.xml" "$1" "$2" <<'PY'
+import re, sys, xml.etree.ElementTree as ET
+try:
+    root = ET.parse(sys.argv[1]).getroot()
+except Exception:
+    sys.exit(0)
+mode, want = sys.argv[2], sys.argv[3]
+for node in root.iter("node"):
+    ok = (node.get("text") or "").startswith(want) if mode == "prefix" else node.get("content-desc") == want
+    if ok:
+        x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds", "")))
+        print((x1 + x2) // 2, (y1 + y2) // 2)
+        break
+PY
+}
+
+# Like tap, but scrolls down (up to 5 times) until the element is on screen.
+tap_scrolling() {
+    local mode=$1 label=$2 attr
+    [ "$mode" = text ] && attr=text || attr=content-desc
+    for _ in 1 2 3 4 5; do
+        adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+        if adb shell cat /sdcard/ui.xml | grep -q "$attr=\"$label\""; then
+            tap "$mode" "$label"
+            return
+        fi
+        adb shell input swipe 540 1700 540 700 300
+        sleep 1
+    done
+    tap "$mode" "$label"
+}
+
+note "Toolkit $VERSION on $(adb shell getprop ro.build.version.release | tr -d '\r') (API $(adb shell getprop ro.build.version.sdk | tr -d '\r'))"
+
+# -g grants the runtime permissions it asks for (notifications).
+adb install -r -g "$APK" | tee -a "$NOTES"
+
+adb logcat -c
+adb shell screenrecord --time-limit 170 --bit-rate 3000000 /sdcard/run.mp4 &
+REC=$!
+
+# Shares a link to Toolkit's "Clean link" (CleanActivity), which cleans it, copies it and records it.
+share() {
+    adb shell "am start -W -a android.intent.action.SEND -t text/plain -n $PKG/.links.CleanActivity --es android.intent.extra.TEXT '$1'" > /dev/null
+    note "shared $1"
+    sleep 2
+}
+share "https://www.amazon.ca/dp/B0C1234567?tag=someone-20&ref_=nav_signin&th=1"
+share "https://youtu.be/dQw4w9WgXcQ?si=AbCdEf123456"
+share "https://www.instagram.com/p/C1abcDEF/?igsh=MTc4MmM1YmI2Ng=="
+share "https://example.com/article?utm_source=newsletter&utm_medium=email&utm_campaign=december"
+share "https://www.nytimes.com/2026/12/01/world/story.html?smid=tw-share&fbclid=IwAR0abc"
+shot 00-share-toast 1
+
+adb shell am start -W -n "$PKG/.ui.MainActivity" | tee -a "$NOTES"
+# Wait (up to a minute) until the home screen is really on screen before the first screenshot.
+for _ in $(seq 1 20); do
+    dismiss_system_dialogs
+    adb shell cat /sdcard/ui.xml | grep -q 'text="Search tools"' && break
+    sleep 3
+done
+shot 01-home 4
+
+# Grid or list, grouped or A to Z.
+tap desc "View: grid or list"
+shot 02-view-menu 2
+tap text "List"
+shot 03-home-list 2
+tap desc "View: grid or list"
+tap text "Group by kind"
+shot 04-home-a-to-z 2
+tap desc "View: grid or list"
+tap text "Group by kind"
+tap desc "View: grid or list"
+tap text "Grid"
+sleep 1
+
+# The link cleaner and its pages.
+tap text "Link cleaner"
+shot 05-link-cleaner 3
+tap text "Clean as you copy"
+shot 06-setup-dialog 2
+tap text "Not now"
+tap_scrolling text "See all"
+shot 07-history 3
+back
+tap desc "Your recap"
+shot 08-recap-week 4
+tap text "Month"
+shot 09-recap-month 3
+tap text "Year"
+shot 10-recap-year 3
+tap_scrolling text "Campaign tags"
+shot 11-recap-kind 3
+back
+tap_scrolling text "Community recap ›"
+shot 12-community 6
+back
+back
+tap desc "Link cleaner settings"
+shot 13-link-settings 3
+tap_scrolling text "Keep links"
+shot 14-keep-links 2
+tap text "Last 50 links"
+sleep 1
+tap_scrolling text "Your own rules"
+shot 15-own-rules 3
+back
+adb shell input swipe 540 1700 540 400 300
+shot 16-link-settings-bottom 2
+back
+back
+
+# Settings, the light theme, About and the changelog.
+tap desc "Settings"
+shot 17-settings 3
+tap text "Light"
+shot 18-settings-light 3
+back
+shot 19-home-light 3
+tap desc "Settings"
+tap text "Dark"
+sleep 1
+tap_scrolling text "About Toolkit"
+shot 20-about 4
+adb shell input swipe 540 1700 540 400 300
+shot 21-about-bottom 3
+back
+back
+
+kill "$REC" 2> /dev/null
+sleep 3
+adb pull /sdcard/run.mp4 "$OUT/run.mp4" > /dev/null 2>&1 || note "no screen recording"
+
+adb logcat -d > "$OUT/logcat.txt"
+adb logcat -d -b crash > "$OUT/crash.txt"
+rm -f "$OUT/.ui.xml"
+
+if grep -q "Process: $PKG" "$OUT/crash.txt"; then
+    note "CRASH: see crash.txt"
+    exit 1
+fi
+if ! adb shell pidof "$PKG" > /dev/null; then
+    note "The app isn't running at the end of the test"
+    exit 1
+fi
+note "No crashes"

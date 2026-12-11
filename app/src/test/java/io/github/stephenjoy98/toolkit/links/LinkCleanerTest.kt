@@ -1,0 +1,116 @@
+package io.github.stephenjoy98.toolkit.links
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+/**
+ * Tests for the link cleaner, run with `./gradlew testDebugUnitTest`. They use the real bundled ClearURLs list, so
+ * if an updated list changes behaviour these tests say so. Add a case here for every bug report about a link.
+ */
+class LinkCleanerTest {
+    private val cleaner = LinkCleaner(ClearUrlsRules.parse(File("src/main/assets/links/clearurls.json").readText()))
+    private fun clean(url: String, o: CleanOptions = CleanOptions()) = cleaner.clean(url, o)
+
+    @Test fun removesUtmTags() {
+        val r = clean("https://example.com/article?id=7&utm_source=newsletter&utm_medium=email")
+        assertEquals("https://example.com/article?id=7", r.cleaned)
+        assertEquals(listOf("utm_source", "utm_medium"), r.removed.map { it.name })
+        assertTrue(r.removed.all { it.kind == TrackerKind.CAMPAIGN })
+        assertEquals("example.com", r.site)
+    }
+
+    @Test fun amazonAffiliateAndTracking() {
+        val r = clean("https://www.amazon.ca/dp/B0CHX1W1XY?tag=deals-20&ref_=as_li_ss_tl&psc=1&utm_source=newsletter")
+        assertEquals("https://www.amazon.ca/dp/B0CHX1W1XY?psc=1", r.cleaned)
+        assertTrue(r.removed.any { it.name == "tag" && it.kind == TrackerKind.AFFILIATE })
+    }
+
+    @Test fun keepsAffiliateWhenOptionOff() {
+        val r = clean("https://www.amazon.ca/dp/B0?tag=deals-20", CleanOptions(affiliate = false))
+        assertEquals("https://www.amazon.ca/dp/B0?tag=deals-20", r.cleaned)
+    }
+
+    @Test fun youtubeShareId() {
+        assertEquals("https://youtu.be/dQw4w9WgXcQ?t=42", clean("https://youtu.be/dQw4w9WgXcQ?si=AbCdEf123&t=42").cleaned)
+    }
+
+    @Test fun instagramShareId() {
+        val r = clean("https://www.instagram.com/p/C9x2LkS/?igsh=MWZ0cTk2")
+        assertEquals("https://www.instagram.com/p/C9x2LkS/", r.cleaned)
+        assertEquals(TrackerKind.SHARE, r.removed.single().kind)
+    }
+
+    @Test fun facebookClickId() {
+        val r = clean("https://example.org/page?fbclid=IwAR0abc")
+        assertEquals("https://example.org/page", r.cleaned)
+        assertEquals(TrackerKind.ADS, r.removed.single().kind)
+    }
+
+    @Test fun unwrapsGoogleRedirect() {
+        val r = clean("https://www.google.com/url?q=https%3A%2F%2Fexample.com%2Farticle%3Futm_source%3Dx&sa=D&usg=AOv")
+        assertEquals("https://example.com/article", r.cleaned)
+        assertEquals(listOf("google.com"), r.unwrapped)
+    }
+
+    @Test fun leavesCleanLinksAlone() {
+        val url = "https://en.wikipedia.org/wiki/Kotlin_(programming_language)#History"
+        val r = clean(url)
+        assertFalse(r.changed)
+        assertEquals(url, r.cleaned)
+    }
+
+    @Test fun cleansLinksInsideText() {
+        val r = cleaner.cleanText("Look: https://example.com/a?utm_source=x. And (https://example.com/b?fbclid=1)!")
+        assertEquals("Look: https://example.com/a. And (https://example.com/b)!", r.cleaned)
+        assertEquals(2, r.removedCount)
+    }
+
+    @Test fun wikipediaParenthesesStayInLink() {
+        val link = "https://en.wikipedia.org/wiki/Kotlin_(programming_language)"
+        assertEquals(listOf(link.indices), TextLinks.find(link))
+        assertEquals(listOf(1..link.length), TextLinks.find("($link)"))
+    }
+
+    @Test fun changeLinksOptions() {
+        val all = CleanOptions(fxBluesky = true, fxTwitter = true, shortenYouTube = true, shortsToVideo = true, musicToYouTube = true)
+        assertEquals("https://fxbsky.app/profile/a/post/1", clean("https://bsky.app/profile/a/post/1", all).cleaned)
+        assertEquals("https://fxtwitter.com/user/status/1", clean("https://x.com/user/status/1?s=20&t=abc", all).cleaned)
+        assertEquals("https://youtu.be/abc?t=5", clean("https://www.youtube.com/watch?v=abc&t=5&si=x", all).cleaned)
+        assertEquals("https://youtu.be/xyz", clean("https://youtube.com/shorts/xyz?si=1", all).cleaned)
+        assertEquals("https://www.youtube.com/watch?v=q", clean("https://music.youtube.com/watch?v=q", all.copy(shortenYouTube = false)).cleaned)
+    }
+
+    @Test fun decodeLetters() {
+        val o = CleanOptions(decodeLetters = true)
+        assertEquals("https://fr.wikipedia.org/wiki/Wikipédia", clean("https://fr.wikipedia.org/wiki/Wikip%C3%A9dia", o).cleaned)
+        // ASCII escapes stay: decoding %2F would change the path.
+        assertEquals("https://example.com/a%2Fb?q=a%26b", clean("https://example.com/a%2Fb?q=a%26b", o).cleaned)
+    }
+
+    @Test fun amazonTagAdded() {
+        val r = clean("https://www.amazon.com/dp/B1?tag=someone-20", CleanOptions(amazonTag = "mine-20"))
+        assertEquals("https://www.amazon.com/dp/B1?tag=mine-20", r.cleaned)
+    }
+
+    @Test fun ownRules() {
+        val o = CleanOptions(extraParams = setOf("session"), skipSites = setOf("keep.me"))
+        assertEquals("https://a.com/?x=1", clean("https://a.com/?x=1&session=9", o).cleaned)
+        assertEquals("https://keep.me/?utm_source=x", clean("https://keep.me/?utm_source=x", o).cleaned)
+    }
+
+    @Test fun sites() {
+        assertEquals("amazon.co.uk", Sites.siteOf("www.amazon.co.uk"))
+        assertEquals("youtube.com", Sites.siteOf("m.youtube.com"))
+        assertEquals("bbc.co.uk", Sites.siteOf("bbc.co.uk"))
+        assertEquals("example.ca", Sites.siteOf("a.b.example.ca"))
+    }
+
+    @Test fun nothingSkippedInBundledRules() {
+        val rules = ClearUrlsRules.parse(File("src/main/assets/links/clearurls.json").readText())
+        assertTrue("providers: ${rules.providers.size}", rules.providers.size > 150)
+        assertTrue("skipped patterns: ${rules.skippedPatterns}", rules.skippedPatterns < 5)
+    }
+}

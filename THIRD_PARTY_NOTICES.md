@@ -1,0 +1,21 @@
+# Third-party notices
+
+Toolkit is licensed under GPL-3.0-or-later (see LICENSE and NOTICE). It includes or links the following.
+
+| Component | Licence | Use |
+| --- | --- | --- |
+| [ClearURLs rules](https://github.com/ClearURLs/Rules) (`data.min.json`) | LGPL-3.0 | The list of tracking parameters and redirects per site, bundled as `assets/links/clearurls.json` and refreshed weekly |
+| AndroidX: Core, Activity, Lifecycle, WorkManager, Compose (UI, Foundation, Material 3) | Apache-2.0 | App framework and interface |
+| Kotlin standard library, kotlinx.coroutines | Apache-2.0 | Language runtime |
+| [JoyPixels](https://www.joypixels.com) emoji artwork (Canadian flag, from the `emoji-assets` package) | [JoyPixels Free License](https://www.joypixels.com/licenses/free) | Flag on the About page |
+| [Material Symbols / Material Icons](https://github.com/google/material-design-icons) via `@material-design-icons/svg` | Apache-2.0 | Icons (converted to vector drawables), including the launcher icon |
+
+Tests only (not in the app): JUnit 4 (EPL-1.0), org.json (Public Domain).
+
+Community recap server (`server/`, not in the app): Cloudflare Wrangler and workers-types (Apache-2.0 / MIT),
+TypeScript (Apache-2.0).
+
+The idea and option names of the link cleaner follow [linkcleaner.app](https://linkcleaner.app/); no code from it
+is used.
+
+The Apache License 2.0 is available at <https://www.apache.org/licenses/LICENSE-2.0>.

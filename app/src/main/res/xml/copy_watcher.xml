@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CopyWatcherService's configuration. It receives only taps, toasts/notifications and window changes, and can't
+     read window contents (canRetrieveWindowContent="false"). See links/CopyWatcherService.kt. -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeViewClicked|typeNotificationStateChanged|typeWindowStateChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:canRetrieveWindowContent="false"
+    android:description="@string/copy_watcher_description"
+    android:notificationTimeout="100"
+    android:settingsActivity="io.github.stephenjoy98.toolkit.ui.MainActivity" />

@@ -1,0 +1,72 @@
+# CLAUDE.md — Toolkit
+
+Working notes for Claude. Read this first; it keeps decisions from earlier sessions so work can continue after the
+conversation is compacted. README.md describes features for users, docs/ARCHITECTURE.md the code, CHANGELOG.md
+every release.
+
+## The project
+
+**Toolkit**: an Android toolbox app. The user (2026-12-10) picked these tools: Measure, Convert & calculate,
+Light & signal, Time, and tools built on every sensor on the phone, plus a **link cleaner** like linkcleaner.app.
+**One feature at a time, polished before the next** (user's rule). Done: Link cleaner (0.1.0). Next: whichever the
+user picks; the approved early mockups (scratchpad, may be gone) showed home, all sensors, barometer, level, unit
+converter, stopwatch.
+
+- Owner **@stephenjoy98** (GitHub), Canada. Licence **GPL-3.0-or-later**; bundled ClearURLs rules are LGPL-3.0.
+- Repo **`stephenjoy98/toolkit`**, `main` is the default branch. If a session is assigned another work branch,
+  branch from `main` and open a draft PR into `main`. Commit trailers from the session's system reminder; no model
+  names in commits or code.
+- Package `io.github.stephenjoy98.toolkit`, single `app` module. Toolchain copied from Mycopi: Kotlin 2.2.21,
+  AGP 8.13.0, Gradle 8.14.3, compileSdk 36, targetSdk 35, minSdk 26, Compose BOM 2025.09.01, WorkManager 2.10.3.
+  No Play services, no Firebase.
+- **Same rules as heat-map and Mycopi** (read their CLAUDE.md's style, About page, theme and apps-list sections):
+  mockup first for any UI change (Pillow, before/after, SendUserFile, wait for approval); before/after pictures
+  in `docs/screenshots/<x.y.z>/`; SemVer; beta/stable CI; wide dialogs; Material icons, no emoji (JoyPixels 🇨🇦
+  on About is the exception); neutral dark default theme; Theme / Colours from wallpaper / Material expressive;
+  standard About page (description, What it does + See all, links, credits, apps list, privacy line, MadeWith).
+- Code is open source: the user asked (2026-12-10) for **proper comments and documentation** so the next developer
+  can change it easily. Keep KDoc on classes, explain Android quirks, update docs/ARCHITECTURE.md.
+- Home (user's request 2026-12-10): grid or list switch at the top, tools **A to Z** when listed together or
+  within groups (`Collator`), "Group by kind" option. Mockup 7 (home) was sent; implemented as drawn.
+
+## How to work here
+
+- Android SDK at `/opt/android-sdk` (reinstall in a new container: cmdline-tools + `sdkmanager "platform-tools"
+  "platforms;android-36" "build-tools;36.0.0"`; `local.properties` has `sdk.dir`). `./gradlew --no-daemon -q
+  assembleDebug testDebugUnitTest` (~3 min cold).
+- No emulator locally. CI's `emulator` job runs `tools/emulator-smoke.sh` (shares 5 tracked links to CleanActivity,
+  taps through home grid/list, Link cleaner, recap, kind page, community, settings, About) and pushes results to
+  the **`ci-screenshots`** branch: look at them before saying a change works. Keep tap labels in sync.
+- Server: `cd server && npm run check && npm test`.
+- Icons: `tools/make_icons.py` (outlined SVGs from npm `@material-design-icons/svg`). Launcher icon = Material
+  filled "handyman" in `ic_launcher_foreground/monochrome.xml`.
+
+## Versioning
+
+`gradle.properties` → `appVersion` (currently **0.1.0**). versionCode = MAJOR*10000 + MINOR*100 + PATCH. Build
+fails without a `## [x.y.z]` CHANGELOG entry. Before 1.0 the update channel defaults to BETA. Keep README,
+THIRD_PARTY_NOTICES and About `FEATURES` in sync. Signing: `app/signing/dev.keystore` (pkcs12, alias dev, password
+toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
+
+## Link cleaner (0.1.0, mockups 3–6 approved 2026-12-10)
+
+- Engine (`links/`): `UrlParts` (non-decoding), `ClearUrlsRules` (assets/links/clearurls.json from ClearURLs
+  data.min.json; rules `^(?:p)$` ignore case), `LinkCleaner` + `CleanOptions` (toggles from linkcleaner.app:
+  FxBluesky, FxTwitter, short YouTube, Shorts → video, Music → YouTube, Amazon tag, decode), `TrackerKinds`
+  (CAMPAIGN/SHARE/ADS/AFFILIATE/EMAIL/ANALYTICS/OTHER by name pattern; `Sites.siteOf` ≈ eTLD+1), `RulesStore` +
+  weekly `RulesUpdateWorker`, `ShortLinks`. Tests: `LinkCleanerTest` (16).
+- linkcleaner.app itself couldn't be fetched (blocked, no public source), so its option names were copied from the
+  user's screenshots and the rules come from ClearURLs.
+- Auto clean: Android 10+ lets only the focused app read the clipboard, so `CopyWatcherService` (accessibility,
+  no window content) spots copies → invisible `CleanActivity` reads/cleans/writes in onWindowFocusChanged. Also QS
+  tile, PROCESS_TEXT, SEND, clean on open. `ClipboardCleaner.lastWritten` stops loops.
+- `LinkStore` (links.db): history (`KeepLinks`: all, 50, 100, week, 14/30/90 days, none) and `counts(day, site,
+  param, kind, n)` (param '' = links); update-then-insert (no UPSERT before Android 11).
+- Recap UI `ui/links/`: RecapScreen (week/month/quarter/year), RecapKindScreen, CommunityScreen +
+  CommunityOptInSheet (shows the real report JSON).
+- Community recap (user chose **Cloudflare**): `server/` Worker + D1, monthly reports with a random per-month id,
+  sites + tracker names + counts only, published at ≥ `MIN_PEOPLE` 20 reports. App side `CommunityRecap.kt`,
+  `CommunityUploadWorker`. URL from Gradle `communityUrl` / CI repo variable `COMMUNITY_URL`; empty hides it.
+  **Not deployed yet**: needs the user's Cloudflare account (server/README.md).
+- Toolkit isn't in https://github.com/stephenjoy98/apps `apps.json` yet (that repo isn't in this session's scope);
+  add it with a 256 px icon when possible.

@@ -1,0 +1,10 @@
+Toolkit
+Copyright (C) 2026 @stephenjoy98
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU General
+Public License as published by the Free Software Foundation, either version 3 of the License, or (at your
+option) any later version. See LICENSE.
+
+Toolkit bundles the ClearURLs rules (https://github.com/ClearURLs/Rules), licensed under the GNU Lesser General
+Public License 3.0, in app/src/main/assets/links/clearurls.json. The app can download newer copies of the same
+file. Other third-party components are listed in THIRD_PARTY_NOTICES.md.

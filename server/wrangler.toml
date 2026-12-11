@@ -1,0 +1,15 @@
+# Cloudflare Worker for Toolkit's community recap. See server/README.md for setup.
+name = "toolkit-community-recap"
+main = "src/index.ts"
+compatibility_date = "2025-12-01"
+
+[vars]
+# A site or tracker appears in the public recap only once at least this many monthly reports mention it, so a
+# rarely visited site can't point back to one person.
+MIN_PEOPLE = "20"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "toolkit-recap"
+# Replace with the id printed by `npx wrangler d1 create toolkit-recap` (see README.md).
+database_id = "00000000-0000-0000-0000-000000000000"

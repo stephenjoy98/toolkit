@@ -1,0 +1,33 @@
+package io.github.stephenjoy98.toolkit
+
+import android.app.Application
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import io.github.stephenjoy98.toolkit.data.Prefs
+import io.github.stephenjoy98.toolkit.links.CommunityUploadWorker
+import io.github.stephenjoy98.toolkit.links.LinkSettings
+import io.github.stephenjoy98.toolkit.links.LinkStore
+import io.github.stephenjoy98.toolkit.links.RulesUpdateWorker
+import io.github.stephenjoy98.toolkit.update.UpdateWorker
+import io.github.stephenjoy98.toolkit.update.Updater
+
+/**
+ * Starts everything once per process: settings, the link store, the notification channel and background jobs.
+ * Every entry point (the app, the copy watcher, the tile, the Share menu) goes through here first.
+ */
+class ToolkitApp : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        Prefs.init(this)
+        LinkSettings.init(this)
+        LinkStore.init(this)
+        getSystemService(NotificationManager::class.java).createNotificationChannel(
+            NotificationChannel(Updater.CHANNEL_ID, "Updates", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = "A new version of Toolkit is available or ready to install"
+            },
+        )
+        UpdateWorker.schedule(this)
+        RulesUpdateWorker.schedule(this)
+        CommunityUploadWorker.schedule(this)
+    }
+}

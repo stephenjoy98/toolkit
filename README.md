@@ -1,0 +1,59 @@
+# Toolkit
+
+An Android toolbox by [@stephenjoy98](https://github.com/stephenjoy98): small, private tools in one Material 3 app.
+Tools arrive one at a time, each finished before the next. The first is the **link cleaner**. Measuring, unit
+conversion, light and signal, time tools and the phone's sensors come next.
+
+No account, no ads, no analytics. Toolkit has the internet permission only to update the tracker rules, check
+GitHub for app updates, list my other apps and, if you opt in, send the community recap's anonymous counts.
+
+## Link cleaner
+
+Links you copy often carry trackers: `utm_source`, `fbclid`, `gclid`, YouTube's `si`, Instagram's `igsh`, Amazon's
+`ref_` and `tag`, and many more. Toolkit removes them, so what you paste is clean.
+
+- **Clean as you copy**: turn on Toolkit in *Settings › Accessibility*. When you copy, Toolkit spots it (a tap on
+  "Copy", a "Copied" pop-up, the clipboard preview), cleans the link and puts it back on the clipboard. Android
+  10 and later only let the app in front read the clipboard, so Toolkit opens an invisible window for a moment to
+  do it. The accessibility service reads no screen content.
+- **Other ways**: a Quick Settings tile, **Clean link** in the menu when you select text, **Clean link** in the
+  Share menu, and cleaning the clipboard when you open Toolkit.
+- **Rules**: the [ClearURLs](https://github.com/ClearURLs/Rules) list (about 200 sites plus global rules),
+  bundled and refreshed weekly on Wi-Fi. Also unwraps redirect links (Google, Facebook, …) and can expand short
+  links (bit.ly and others; off by default because it contacts the shortener).
+- **Change links** (off by default): FxBluesky, FxTwitter, short `youtu.be` links, Shorts as normal videos,
+  YouTube Music to YouTube, readable letters (`%C3%A9` → `é`), your own Amazon tracking ID.
+- **Your own rules**: extra parameters to remove and sites to leave alone.
+- **History**: everything, the last 50 or 100 links, the past week, 14, 30 or 90 days, or nothing.
+- **Your recap**: by week, month, quarter or year: links per day, top sites, top trackers compared with the period
+  before, and the kinds of trackers (campaign tags, share IDs, ad click IDs, affiliate tags, email tracking,
+  analytics, other). Counts are kept even when links aren't.
+- **Community recap** (opt-in): once a month the app sends that month's counts (links per site, trackers removed
+  per name, totals) with a random ID made for that month. Never links, never anything about you. Sites and
+  trackers appear only once 20 or more people's reports include them. The server is in [`server/`](server).
+
+## Everything else
+
+- Home screen with every tool in a grid or a list, grouped by kind or A to Z, with search.
+- Light, dark or system theme; colours from your wallpaper (Android 12+); Material expressive.
+- Updates from GitHub releases (stable, stable features only, or beta), and a list of my other apps on the About
+  page.
+
+## Install
+
+Download `toolkit-X.Y.Z.apk` from [Releases](https://github.com/stephenjoy98/toolkit/releases). Android 8.0 or
+later.
+
+## Build
+
+JDK 17 and the Android SDK (platform 36). `./gradlew assembleDebug testDebugUnitTest`. To turn on the community
+recap in your build, deploy the server ([server/README.md](server/README.md)) and set `communityUrl` in
+`gradle.properties` (or `-PcommunityUrl=…`).
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the code fits together and
+[CONTRIBUTING.md](CONTRIBUTING.md) for how to change it.
+
+## Licence
+
+GPL-3.0-or-later. The bundled ClearURLs rules are LGPL-3.0. See [NOTICE](NOTICE) and
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Toolkit</string>
+    <string name="back">Back</string>
+    <string name="clean_link">Clean link</string>
+    <string name="copy_watcher_label">Toolkit: clean links as you copy</string>
+    <string name="copy_watcher_description">When you copy a link, Toolkit removes its trackers (utm_source, fbclid, share IDs and more) so the link you paste is clean.\n\nToolkit only notices taps on \"Copy\" buttons and the pop-ups that say something was copied. It can\'t read what\'s on your screen, stores nothing else and sends nothing anywhere.</string>
+</resources>

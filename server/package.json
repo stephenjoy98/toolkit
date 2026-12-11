@@ -1,0 +1,19 @@
+{
+  "name": "toolkit-community-recap",
+  "private": true,
+  "description": "Collects anonymous Link cleaner counts from Toolkit and publishes the community recap.",
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:init": "wrangler d1 execute toolkit-recap --remote --file=schema.sql",
+    "db:init:local": "wrangler d1 execute toolkit-recap --local --file=schema.sql",
+    "check": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test test/*.test.ts"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20251201.0",
+    "typescript": "^5.6.0",
+    "wrangler": "^4.0.0"
+  }
+}
