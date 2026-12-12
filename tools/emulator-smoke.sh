@@ -179,10 +179,11 @@ tap text "List"
 shot 03-home-list 2
 tap desc "View: grid or list"
 tap text "Group by kind"
+# "Group by kind" is a checkbox, so the menu stays open: close it with back.
+back 1
 shot 04-home-a-to-z 2
 tap desc "View: grid or list"
 tap text "Group by kind"
-tap desc "View: grid or list"
 tap text "Grid"
 sleep 1
 

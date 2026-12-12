@@ -1,5 +1,7 @@
 package io.github.stephenjoy98.toolkit.ui.links
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -103,8 +105,19 @@ fun LinkCleanerScreen(onBack: () -> Unit, open: (Page) -> Unit) {
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             val on = serviceOn && !paused
+            // The whole row toggles, like a Material switch list item; the Switch itself just mirrors it.
+            val toggle: (Boolean) -> Unit = { want ->
+                when {
+                    !want -> LinkSettings.setWatchPaused(true)
+                    serviceOn -> LinkSettings.setWatchPaused(false)
+                    else -> setup = true
+                }
+            }
             RecapCard(color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    Modifier.toggleable(value = on, role = Role.Switch, onValueChange = toggle),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Box(
                         Modifier.size(48.dp).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest),
                         contentAlignment = Alignment.Center,
@@ -120,13 +133,7 @@ fun LinkCleanerScreen(onBack: () -> Unit, open: (Page) -> Unit) {
                             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    Switch(checked = on, onCheckedChange = { want ->
-                        when {
-                            !want -> LinkSettings.setWatchPaused(true)
-                            serviceOn -> LinkSettings.setWatchPaused(false)
-                            else -> setup = true
-                        }
-                    })
+                    Switch(checked = on, onCheckedChange = null)
                 }
             }
 
