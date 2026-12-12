@@ -51,7 +51,7 @@ Ways in, all ending in `ClipboardCleaner`:
 
 | Entry | Class |
 | --- | --- |
-| Copy detected by accessibility events | `CopyWatcherService` → `CleanActivity` (invisible; reads the clipboard once it has focus, because Android 10+ only lets the focused app read it) |
+| Copy detected by accessibility events | `CopyWatcherService.cleanClipboardNow`: a 1×1 transparent accessibility overlay takes window focus (Android 10+ only lets the focused app read the clipboard), cleans, and is removed. No activity, so nothing flickers. If focus doesn't come within 600 ms it falls back to `CleanActivity` |
 | Quick Settings tile | `CleanTileService` → `CleanActivity` |
 | Share menu / text selection menu | `CleanActivity` (`ACTION_SEND`, `ACTION_PROCESS_TEXT`) |
 | Opening Toolkit | `MainActivity.onWindowFocusChanged` |

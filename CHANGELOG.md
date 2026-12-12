@@ -4,6 +4,13 @@ Everything that changes in Toolkit, newest first. Versions follow [Semantic Vers
 first number goes up when something you rely on stops working the same way, the second for new features, the
 third for fixes. This file is shown in the app as "What's new" and under About › Changelog.
 
+## [0.1.1] - 2026-12-12
+
+### Changed
+- **Clean as you copy no longer flickers.** Toolkit used to open an invisible screen for a split second after each
+  copy, which looked like a glitch. It now cleans from a 1-pixel window that never leaves the app you're in: no
+  screen switch, nothing in Recents. (If a phone won't allow that, it falls back to the old way.)
+
 ## [0.1.0] - 2026-12-11
 
 The first version of Toolkit, with its first tool: the link cleaner.

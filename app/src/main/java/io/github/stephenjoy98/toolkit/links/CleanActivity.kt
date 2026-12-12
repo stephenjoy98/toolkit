@@ -15,7 +15,8 @@ import kotlinx.coroutines.launch
 /**
  * An invisible window that cleans links and closes itself. It handles three kinds of request:
  *
- * - [ACTION_CLEAN_CLIPBOARD], from [CopyWatcherService] and [CleanTileService]: waits until the window has focus
+ * - [ACTION_CLEAN_CLIPBOARD], from [CleanTileService], and from [CopyWatcherService] only when its own 1×1 focus
+ *   window didn't get focus (normally it cleans without this activity): waits until the window has focus
  *   (only then may it read the clipboard on Android 10+), cleans the clipboard, and finishes. It's on screen for a
  *   split second and draws nothing.
  * - `ACTION_SEND` with text: "Clean link" in the Share menu. The cleaned text goes on the clipboard.

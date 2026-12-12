@@ -12,8 +12,9 @@ import kotlinx.coroutines.withContext
  * Settings tile, "Clean link" in the text-selection menu, the Share menu, opening Toolkit, and the test field.
  *
  * Android 10 and later only let the app that has focus (or the keyboard) read the clipboard. [cleanClipboard]
- * must therefore be called from an activity that has window focus: [CleanActivity] for the background cases,
- * `MainActivity` when Toolkit itself is open.
+ * must therefore be called while a window of ours has focus: the copy watcher's 1×1 focus window
+ * ([CopyWatcherService.cleanClipboardNow]), [CleanActivity] for the tile and as a fallback, or `MainActivity` when
+ * Toolkit itself is open.
  */
 object ClipboardCleaner {
     /** Text Toolkit last put on the clipboard, so reading it back doesn't clean (or count) it twice. */
@@ -47,7 +48,7 @@ object ClipboardCleaner {
         return Outcome.Cleaned(final)
     }
 
-    /** Reads the clipboard, cleans it and writes it back. Call only while an activity of ours has focus. */
+    /** Reads the clipboard, cleans it and writes it back. Call only while a window of ours has focus. */
     suspend fun cleanClipboard(context: Context, source: String?, quiet: Boolean = false): Outcome {
         val cm = context.getSystemService(ClipboardManager::class.java)
         val text = runCatching { cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString() }

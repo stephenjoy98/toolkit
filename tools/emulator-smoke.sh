@@ -239,6 +239,29 @@ shot 21-about-bottom 3
 back
 back
 
+# Clean as you copy, end to end: switch the accessibility service on, go to the home screen, put a tracked link on
+# the clipboard as another app would (debug-only DebugCopyReceiver), and check the service cleaned it from its
+# 1x1 focus window (no CleanActivity). The logcat lines tell which path ran.
+adb shell settings put secure enabled_accessibility_services "$PKG/$PKG.links.CopyWatcherService"
+adb shell settings put secure accessibility_enabled 1
+sleep 4
+adb shell input keyevent KEYCODE_HOME
+sleep 2
+adb logcat -c
+adb shell am broadcast -n "$PKG/.links.DebugCopyReceiver" --es text "'https://www.youtube.com/watch?v=dQw4w9WgXcQ&si=CopyTest123&feature=share'" > /dev/null
+shot 22-copy-watcher-toast 1
+sleep 2
+adb logcat -d | grep -E "CopyWatcher|Denying clipboard|CleanActivity" | sed 's/^/logcat: /' | tee -a "$NOTES"
+if adb logcat -d | grep -q "Read the clipboard from the focus window: Cleaned"; then
+    note "copy watcher: cleaned from the focus window"
+else
+    note "COPY WATCHER: the focus window didn't clean the link (see the logcat lines above)"
+fi
+adb shell am start -W -n "$PKG/.ui.MainActivity" > /dev/null
+tap text "Link cleaner"
+shot 23-after-copy 3
+back
+
 kill "$REC" 2> /dev/null
 sleep 3
 adb pull /sdcard/run.mp4 "$OUT/run.mp4" > /dev/null 2>&1 || note "no screen recording"

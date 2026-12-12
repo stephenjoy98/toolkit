@@ -181,7 +181,7 @@ fun LinkCleanerScreen(onBack: () -> Unit, open: (Page) -> Unit) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
                         "Android only lets the app on screen read the clipboard. Toolkit's accessibility service notices when " +
-                            "you copy a link, then opens an invisible window for a split second to clean it, so the link you " +
+                            "you copy a link and cleans it in the background, without leaving the app you're in, so the link you " +
                             "paste has no trackers.",
                     )
                     Text("It reads nothing else on screen, and links never leave your phone.")

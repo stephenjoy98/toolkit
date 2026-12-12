@@ -14,8 +14,9 @@ Links you copy often carry trackers: `utm_source`, `fbclid`, `gclid`, YouTube's 
 
 - **Clean as you copy**: turn on Toolkit in *Settings › Accessibility*. When you copy, Toolkit spots it (a tap on
   "Copy", a "Copied" pop-up, the clipboard preview), cleans the link and puts it back on the clipboard. Android
-  10 and later only let the app in front read the clipboard, so Toolkit opens an invisible window for a moment to
-  do it. The accessibility service reads no screen content.
+  10 and later only let the app with focus read the clipboard, so the service adds a 1-pixel invisible window that
+  takes focus for a few milliseconds: no screen switch, nothing in Recents, you stay in your app. The accessibility
+  service reads no screen content.
 - **Other ways**: a Quick Settings tile, **Clean link** in the menu when you select text, **Clean link** in the
   Share menu, and cleaning the clipboard when you open Toolkit.
 - **Rules**: the [ClearURLs](https://github.com/ClearURLs/Rules) list (about 200 sites plus global rules),
