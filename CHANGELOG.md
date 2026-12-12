@@ -23,8 +23,6 @@ The first version of Toolkit, with its first tool: the link cleaner.
 - **Your recap**: links cleaned by week, month, quarter or year, links per day, top sites, top trackers compared
   with the period before, and the **kinds of trackers** (campaign tags, share IDs, ad click IDs, affiliate tags,
   email tracking, analytics), each with its own page.
-- **Community recap** (opt-in): see what everyone's links carry, by month, quarter or year, and how you compare.
-  Only anonymous counts are sent, once a month, never links.
 - Home screen with every tool in a **grid or a list**, grouped or A to Z, with search.
 - Light and dark themes, colours from your wallpaper, Material expressive; updates from GitHub; About with my other
   apps.

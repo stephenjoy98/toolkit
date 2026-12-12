@@ -57,6 +57,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import io.github.stephenjoy98.toolkit.BuildConfig
 import io.github.stephenjoy98.toolkit.R
+import io.github.stephenjoy98.toolkit.links.CommunityRecap
 import io.github.stephenjoy98.toolkit.apps.AppsSection
 import io.github.stephenjoy98.toolkit.data.Changelog
 import io.github.stephenjoy98.toolkit.data.Release
@@ -71,7 +72,6 @@ import java.time.format.FormatStyle
 private val FEATURES = listOf(
     R.drawable.ic_cleaning_services to "Link cleaner: removes trackers from links as you copy them (utm_ tags, fbclid, share IDs, affiliate tags), so what you paste is clean",
     R.drawable.ic_insights to "Your recap of links cleaned by week, month, quarter or year: top sites, top trackers and the kinds of trackers",
-    R.drawable.ic_groups to "An opt-in community recap from anonymous counts, with you compared to everyone",
     R.drawable.ic_link_off to "Unwraps redirect links (Google, Facebook…) and can expand short links",
     R.drawable.ic_smart_display to "Optional link changes: FxTwitter and FxBluesky previews, short YouTube links, Shorts as normal videos, YouTube Music to YouTube, readable letters, your own Amazon tag",
     R.drawable.ic_content_paste to "Clean links from a Quick Settings tile, the Share menu, or \"Clean link\" when you select text",
@@ -80,7 +80,10 @@ private val FEATURES = listOf(
     R.drawable.ic_palette to "Light and dark themes, colours from your wallpaper, and Material expressive",
     R.drawable.ic_open_in_new to "Lists my other apps: open the ones you have, read about and install the others",
     R.drawable.ic_system_update to "Updates itself from GitHub releases: stable, new features only, or beta, by hand or automatically",
-)
+) + if (CommunityRecap.available) {
+    // Listed only in builds with a community recap server (gradle property communityUrl).
+    listOf(R.drawable.ic_groups to "An opt-in community recap from anonymous counts, with you compared to everyone")
+} else emptyList()
 
 private fun Release.dateLabel(): String? =
     date?.let { runCatching { LocalDate.parse(it).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)) }.getOrDefault(it) }

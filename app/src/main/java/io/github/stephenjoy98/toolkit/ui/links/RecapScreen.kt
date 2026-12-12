@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.stephenjoy98.toolkit.R
+import io.github.stephenjoy98.toolkit.links.CommunityRecap
 import io.github.stephenjoy98.toolkit.links.LinkSettings
 import io.github.stephenjoy98.toolkit.links.LinkStore
 import io.github.stephenjoy98.toolkit.links.Recap
@@ -141,8 +142,11 @@ fun RecapScreen(onBack: () -> Unit, open: (Page) -> Unit) {
                 }
             }
 
-            TextButton(onClick = { open(Page.Community) }, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 24.dp)) {
-                Text("Community recap ›")
+            // Only when this build has a community recap server (gradle property communityUrl).
+            if (CommunityRecap.available) {
+                TextButton(onClick = { open(Page.Community) }, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 24.dp)) {
+                    Text("Community recap ›")
+                }
             }
         }
     }

@@ -204,9 +204,8 @@ shot 10-recap-year 3
 tap_scrolling text "Campaign tags"
 shot 11-recap-kind 3
 back
-tap_scrolling text "Community recap ›"
-shot 12-community 6
-back
+# The community recap is hidden until a server is set up (communityUrl); add its steps back then:
+# tap_scrolling text "Community recap ›"; shot 12-community 6; back
 back
 tap desc "Link cleaner settings"
 shot 13-link-settings 3

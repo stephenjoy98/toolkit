@@ -123,12 +123,14 @@ fun LinkSettingsScreen(onBack: () -> Unit, open: (Page) -> Unit) {
             SettingRow(R.drawable.ic_history, "Keep links", keep.label + " · the links themselves, on this phone", onClick = { pickKeep = true })
             SettingRow(R.drawable.ic_insights, "Count what gets cleaned", "Sites and trackers, for your recap",
                 checked = countStats, onChecked = LinkSettings::setCountStats)
-            SettingRow(
-                R.drawable.ic_groups, "Add to the community recap",
-                if (CommunityRecap.available) "Anonymous counts only · tap to see what's sent" else "Not set up in this build",
-                checked = community && CommunityRecap.available, enabled = CommunityRecap.available,
-                onChecked = { on -> if (on) askCommunity = true else { LinkSettings.setCommunity(false); CommunityUploadWorker.schedule(context) } },
-            )
+            // Hidden in builds without a community recap server (gradle property communityUrl is empty).
+            if (CommunityRecap.available) {
+                SettingRow(
+                    R.drawable.ic_groups, "Add to the community recap", "Anonymous counts only · tap to see what's sent",
+                    checked = community,
+                    onChecked = { on -> if (on) askCommunity = true else { LinkSettings.setCommunity(false); CommunityUploadWorker.schedule(context) } },
+                )
+            }
             SettingRow(R.drawable.ic_delete, "Clear history and counts", "Deletes every saved link and your recap", onClick = { confirmClear = true })
 
             SectionHeader("When a link is cleaned")

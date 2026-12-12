@@ -5,7 +5,7 @@ Tools arrive one at a time, each finished before the next. The first is the **li
 conversion, light and signal, time tools and the phone's sensors come next.
 
 No account, no ads, no analytics. Toolkit has the internet permission only to update the tracker rules, check
-GitHub for app updates, list my other apps and, if you opt in, send the community recap's anonymous counts.
+GitHub for app updates and list my other apps.
 
 ## Link cleaner
 
@@ -28,7 +28,8 @@ Links you copy often carry trackers: `utm_source`, `fbclid`, `gclid`, YouTube's 
 - **Your recap**: by week, month, quarter or year: links per day, top sites, top trackers compared with the period
   before, and the kinds of trackers (campaign tags, share IDs, ad click IDs, affiliate tags, email tracking,
   analytics, other). Counts are kept even when links aren't.
-- **Community recap** (opt-in): once a month the app sends that month's counts (links per site, trackers removed
+- **Community recap** (opt-in, coming later: needs the server to be deployed, so release builds don't have it
+  yet): once a month the app sends that month's counts (links per site, trackers removed
   per name, totals) with a random ID made for that month. Never links, never anything about you. Sites and
   trackers appear only once 20 or more people's reports include them. The server is in [`server/`](server).
 
