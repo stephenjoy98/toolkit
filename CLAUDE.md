@@ -24,10 +24,31 @@ converter, stopwatch.
   in `docs/screenshots/<x.y.z>/`; SemVer; beta/stable CI; wide dialogs; Material icons, no emoji (JoyPixels 🇨🇦
   on About is the exception); neutral dark default theme; Theme / Colours from wallpaper / Material expressive;
   standard About page (description, What it does + See all, links, credits, apps list, privacy line, MadeWith).
-- Code is open source: the user asked (2026-12-10) for **proper comments and documentation** so the next developer
+- Code is open source: the user asked (2026-12-10) for **proper comments and documentation** (now a rule for every app, see "Docs in every app") so the next developer
   can change it easily. Keep KDoc on classes, explain Android quirks, update docs/ARCHITECTURE.md.
 - Home (user's request 2026-12-10): grid or list switch at the top, tools **A to Z** when listed together or
   within groups (`Collator`), "Group by kind" option. Mockup 7 (home) was sent; implemented as drawn.
+
+## Docs in every app (user's rule, 2026-12-12)
+
+Every app built for the user is open source and ships these docs from its first release (Toolkit 0.1.0 is the
+model; copy its files and adapt them). Keep them true with every release, alongside CHANGELOG and `FEATURES`.
+- **Code comments**: KDoc on every public class and function; say *why*, and explain Android quirks where they
+  bite (e.g. why a step waits for window focus). A new developer should be able to change a feature from the
+  comments and docs alone.
+- **README.md** (for users): what the app does, feature by feature; privacy (what leaves the phone and when);
+  install (release APK name, minimum Android); build (`./gradlew assembleDebug testDebugUnitTest`, any Gradle
+  properties); links to the docs below; licence.
+- **docs/ARCHITECTURE.md** (for developers): package layout tree, how pages/navigation work and how to add one,
+  how to add a feature/tool (every file to touch, incl. FEATURES, CHANGELOG, README, smoke test), each subsystem's
+  flow in order, storage (databases, prefs files), background jobs, tests and checks.
+- **CONTRIBUTING.md**: house rules (design/mockup first, Material 3 + Material icons, wide dialogs, privacy by
+  default, SemVer + CHANGELOG entry, comments), the checks to run before a PR, and the GPL contribution line.
+- **NOTICE** (copyright + licence, bundled third-party data) and **THIRD_PARTY_NOTICES.md** (table: component,
+  licence, use; test-only and server-only dependencies listed separately).
+- **CLAUDE.md**: working notes for the next session (rules, toolchain, keystore SHA-1, architecture, open items).
+- Any **server or extra component** gets its own README: endpoints, privacy rules it enforces, step-by-step
+  setup/deploy, local development and test commands, and how to change its format safely.
 
 ## How to work here
 
