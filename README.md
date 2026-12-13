@@ -20,7 +20,8 @@ Links you copy often carry trackers: `utm_source`, `fbclid`, `gclid`, YouTube's 
 - **Other ways**: a Quick Settings tile, **Clean link** in the menu when you select text, **Clean link** in the
   Share menu, and cleaning the clipboard when you open Toolkit.
 - **Rules**: the [ClearURLs](https://github.com/ClearURLs/Rules) list (about 200 sites plus global rules),
-  bundled and refreshed weekly on Wi-Fi. Also unwraps redirect links (Google, Facebook, …) and can expand short
+  bundled and refreshed weekly on Wi-Fi, plus Toolkit's own list of ad, email and analytics trackers ClearURLs
+  doesn't know (`nbt`, `wm_source`, `campaign_id`…). Also unwraps redirect links (Google, Facebook, …) and can expand short
   links (bit.ly and others; off by default because it contacts the shortener).
 - **Change links** (off by default): FxBluesky, FxTwitter, short `youtu.be` links, Shorts as normal videos,
   YouTube Music to YouTube, readable letters (`%C3%A9` → `é`), your own Amazon tracking ID.

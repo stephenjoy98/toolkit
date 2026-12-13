@@ -113,4 +113,24 @@ class LinkCleanerTest {
         assertTrue("providers: ${rules.providers.size}", rules.providers.size > 150)
         assertTrue("skipped patterns: ${rules.skippedPatterns}", rules.skippedPatterns < 5)
     }
+
+    /** A real Instagram ad link (user report, 2026-12-13): Northbeam, wm_ and Meta ad IDs aren't in ClearURLs. */
+    @Test fun instagramAdLink() {
+        val url = "https://ca.vessi.com/collections/season-four?utm_source=ig&utm_medium=paid&utm_campaign=120249861018580326" +
+            "&utm_id=120252842085440326&utm_content=120252842658960326&nbt=nb%3Afb%3Aig%3A120249861018580326" +
+            "%3A120252842085440326%3A120252842658960326&nb_placement=Instagram_Feed&wm_source=facebook&wm_medium=ads" +
+            "&wm_ad_id=120252842658960326&fbclid=PAb21jcAWKv6NleHRuA2FlbQEwAHBkb2YCYWRpZAGr_aem_cSe-vdVpMEaYYzBFE8jp8A" +
+            "&campaign_id=120249861018580326&ad_id=120252842658960326&utm_term=120252842085440326&nb_expid_meta=188"
+        val r = clean(url)
+        assertEquals("https://ca.vessi.com/collections/season-four", r.cleaned)
+        assertEquals(15, r.removed.size)
+        assertEquals(TrackerKind.ADS, TrackerKinds.kindOf("nb_placement"))
+        assertEquals(TrackerKind.CAMPAIGN, TrackerKinds.kindOf("wm_source"))
+    }
+
+    /** Parameters a page needs stay, even on a link full of trackers. */
+    @Test fun pageParametersStay() {
+        val r = clean("https://shop.example.com/products/boot?variant=4012&utm_source=ig&nbt=x&page=2")
+        assertEquals("https://shop.example.com/products/boot?variant=4012&page=2", r.cleaned)
+    }
 }

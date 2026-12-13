@@ -4,6 +4,13 @@ Everything that changes in Toolkit, newest first. Versions follow [Semantic Vers
 first number goes up when something you rely on stops working the same way, the second for new features, the
 third for fixes. This file is shown in the app as "What's new" and under About › Changelog.
 
+## [0.1.2] - 2026-12-13
+
+### Fixed
+- **Removes many more trackers.** Links from ads (Instagram, Facebook, TikTok) kept trackers the ClearURLs list
+  doesn't know, such as `nbt`, `nb_placement`, `wm_source`, `campaign_id` and `ad_id`. Toolkit now has its own list
+  of about 90 ad, email and analytics tracker names on top of ClearURLs, used on every site.
+
 ## [0.1.1] - 2026-12-12
 
 ### Changed

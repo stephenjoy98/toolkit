@@ -37,8 +37,8 @@ How a link is cleaned, in order (`LinkCleaner.clean`):
 2. Skip sites the user listed (`CleanOptions.skipSites`).
 3. Redirect links (`google.com/url?q=…`) are unwrapped, up to `MAX_REDIRECTS` times, using ClearURLs
    `redirections`.
-4. Parameters (query and `#fragment` parameters) matching a ClearURLs rule for the site, a global rule, or the
-   user's own list are removed. Each removed name is kept as a `RemovedParam` with its `TrackerKind`.
+4. Parameters (query and `#fragment` parameters) matching a ClearURLs rule for the site, a global rule, Toolkit's
+   own list (`ToolkitRules`: ad, email and analytics names ClearURLs lacks), or the user's own list are removed. Each removed name is kept as a `RemovedParam` with its `TrackerKind`.
 5. `LinkTransforms.apply` makes the optional changes (FxTwitter, Shorts, youtu.be, Amazon tag…).
 6. Optional readable letters (`Percent.decodeLetters`).
 

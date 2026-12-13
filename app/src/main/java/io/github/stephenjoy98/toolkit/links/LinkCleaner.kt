@@ -63,8 +63,9 @@ data class TextCleanResult(val original: String, val cleaned: String, val links:
  * 2. Redirects: if a provider's `redirections` pattern matches, replace the link with the decoded destination and
  *    start again from 1 with the new link (at most [MAX_REDIRECTS] times).
  * 3. `rawRules`: cut matching text out of the whole link.
- * 4. Query and `#key=value` fragment parameters whose name matches a provider's `rules` (and `referralMarketing`
- *    when [CleanOptions.affiliate] is on) or the user's [CleanOptions.extraParams] are removed.
+ * 4. Query and `#key=value` fragment parameters whose name matches a provider's `rules`, Toolkit's own list
+ *    ([ToolkitRules]), the user's [CleanOptions.extraParams], or (when [CleanOptions.affiliate] is on) a provider's
+ *    `referralMarketing` are removed.
  * 5. "Change links" options ([LinkTransforms]) in a fixed order, then the Amazon tag.
  */
 class LinkCleaner(private val rules: ClearUrlsRules) {
@@ -100,6 +101,7 @@ class LinkCleaner(private val rules: ClearUrlsRules) {
             if (options.trackers) {
                 if (name.lowercase() in options.extraParams) return RemovedParam(name, TrackerKinds.kindOf(name))
                 if (providers.any { p -> p.rules.any { it.matches(name) } }) return RemovedParam(name, TrackerKinds.kindOf(name))
+                if (ToolkitRules.matches(name)) return RemovedParam(name, TrackerKinds.kindOf(name))
             }
             if (options.affiliate && providers.any { p -> p.referralMarketing.any { it.matches(name) } }) {
                 return RemovedParam(name, TrackerKinds.kindOf(name, fromReferralList = true))

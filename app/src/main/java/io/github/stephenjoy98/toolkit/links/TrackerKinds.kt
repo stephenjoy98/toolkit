@@ -43,7 +43,7 @@ enum class TrackerKind(val key: String, val label: String, val examples: String,
 
 object TrackerKinds {
     // Names are compared in lower case. Prefixes end with "_" or are clear enough on their own.
-    private val CAMPAIGN_PREFIXES = listOf("utm_", "mtm_", "pk_", "itm_", "hmb_", "otm_", "vn_", "stm_", "matomo_")
+    private val CAMPAIGN_PREFIXES = listOf("utm_", "mtm_", "pk_", "itm_", "hmb_", "otm_", "vn_", "stm_", "matomo_", "piwik_", "wm_", "cmp_", "cm_")
     private val CAMPAIGN = setOf("cmpid", "campaign", "camp", "echobox", "cid", "ncid", "ocid", "cmp", "icid", "intcmp")
 
     private val SHARE = setOf(
@@ -56,8 +56,10 @@ object TrackerKinds {
         "gclid", "gclsrc", "gbraid", "wbraid", "dclid", "fbclid", "msclkid", "yclid", "twclid", "ttclid", "li_fat_id",
         "rb_clickid", "srsltid", "gad_source", "gad_campaignid", "epik", "irclickid", "obclid", "scclid", "aaxitk",
         "hsa_cr_id", "adid", "ad_id", "_ttp", "wickedid", "zanpid", "cjevent", "dicbo",
+        "adset_id", "adset_name", "ad_name", "adgroupid", "adgroup_id", "creativeid", "creative_id", "placement_id",
+        "campaign_id", "campaign_name", "sccid", "rdt_cid", "nbt",
     )
-    private val ADS_PREFIXES = listOf("hsa_", "fb_action_", "fb_", "action_")
+    private val ADS_PREFIXES = listOf("hsa_", "fb_action_", "fb_", "action_", "nb_")
 
     private val AFFILIATE = setOf(
         "tag", "ascsubtag", "ref", "ref_", "referrer", "referral", "referral_code", "campid", "linkcode", "creativeasin",

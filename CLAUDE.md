@@ -64,7 +64,7 @@ model; copy its files and adapt them). Keep them true with every release, alongs
 
 ## Versioning
 
-`gradle.properties` → `appVersion` (currently **0.1.1**). versionCode = MAJOR*10000 + MINOR*100 + PATCH. Build
+`gradle.properties` → `appVersion` (currently **0.1.2**). versionCode = MAJOR*10000 + MINOR*100 + PATCH. Build
 fails without a `## [x.y.z]` CHANGELOG entry. Before 1.0 the update channel defaults to BETA. Keep README,
 THIRD_PARTY_NOTICES and About `FEATURES` in sync. Signing: `app/signing/dev.keystore` (pkcs12, alias dev, password
 toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
@@ -75,7 +75,9 @@ toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
   data.min.json; rules `^(?:p)$` ignore case), `LinkCleaner` + `CleanOptions` (toggles from linkcleaner.app:
   FxBluesky, FxTwitter, short YouTube, Shorts → video, Music → YouTube, Amazon tag, decode), `TrackerKinds`
   (CAMPAIGN/SHARE/ADS/AFFILIATE/EMAIL/ANALYTICS/OTHER by name pattern; `Sites.siteOf` ≈ eTLD+1), `RulesStore` +
-  weekly `RulesUpdateWorker`, `ShortLinks`. Tests: `LinkCleanerTest` (16).
+  weekly `RulesUpdateWorker`, `ShortLinks`, `ToolkitRules` (0.1.2: Toolkit's own global tracker names on top of
+  ClearURLs, after the user's Instagram ad link kept nbt/nb_*/wm_*/campaign_id/ad_id; linkcleaner.app removed them).
+  Tests: `LinkCleanerTest` (18).
 - linkcleaner.app itself couldn't be fetched (blocked, no public source), so its option names were copied from the
   user's screenshots and the rules come from ClearURLs.
 - Auto clean: Android 10+ lets only the focused app read the clipboard, so `CopyWatcherService` (accessibility,
