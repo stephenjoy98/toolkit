@@ -1,7 +1,7 @@
-"""Converts Material icon SVGs (npm @material-design-icons/svg, outlined) into Android vector drawables.
+"""Converts Material icon SVGs (npm @material-design-icons/svg, Round = filled with rounded corners, the style every app uses since 2026-12-13) into Android vector drawables.
 
     npm pack @material-design-icons/svg && tar xzf material-design-icons-svg-*.tgz
-    python3 -I tools/make_icons.py package/outlined app/src/main/res/drawable NAME [NAME ...]
+    python3 -I tools/make_icons.py package/round app/src/main/res/drawable NAME [NAME ...]
 
 Each NAME becomes res/drawable/ic_NAME.xml. Only <path d> and <circle> elements are used, which is all these icons have.
 """
@@ -20,7 +20,7 @@ for name in names:
     body = "".join(f'\n    <path\n        android:fillColor="#FF000000"\n        android:pathData="{d}" />' for d in paths)
     with open(f"{dst}/ic_{name}.xml", "w", encoding="utf-8") as f:
         f.write(f'''<?xml version="1.0" encoding="utf-8"?>
-<!-- Material icon "{name}" (outlined) by Google, Apache License 2.0. -->
+<!-- Material icon "{name}" (round) by Google, Apache License 2.0. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"

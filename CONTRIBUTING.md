@@ -3,7 +3,7 @@
 Thanks for helping. A few house rules keep Toolkit consistent with the owner's other apps.
 
 - **Design first.** For a new or changed screen, open an issue with a sketch or mockup before writing code.
-- **Material 3, Material icons.** No emoji in the interface. Icons are vector drawables made from the outlined set
+- **Material 3, Material icons.** No emoji in the interface. Icons are vector drawables made from the Round set (filled, rounded corners)
   of `@material-design-icons/svg` with `tools/make_icons.py`. Icon buttons get a tooltip (`TipIconButton`), every
   dialog is wide (`WideAlertDialog`).
 - **Private by default.** Nothing leaves the phone unless the user turns it on, and the app says exactly what.

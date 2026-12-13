@@ -59,7 +59,7 @@ model; copy its files and adapt them). Keep them true with every release, alongs
   taps through home grid/list, Link cleaner, recap, kind page, settings, About; Community recap and the opt-in sheet (declined)) and pushes results to
   the **`ci-screenshots`** branch: look at them before saying a change works. Keep tap labels in sync.
 - Server: `cd server && npm run check && npm test`.
-- Icons: `tools/make_icons.py` (outlined SVGs from npm `@material-design-icons/svg`). Launcher icon = Material
+- Icons: `tools/make_icons.py` (Round = filled, rounded SVGs from npm `@material-design-icons/svg`). Launcher icon = Material
   filled "handyman" in `ic_launcher_foreground/monochrome.xml`.
 
 ## Versioning
@@ -116,6 +116,6 @@ toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
   outer corners 24 dp expressive / 16 dp, inner 4 dp, `surfaceContainer`; highlight = `primaryContainer` + `NewBadge`
   in `primary`). Copy the file verbatim to other apps (package line only). Theme order Light · Dark · System
   (`ThemeChoice`). "Remove every parameter" is highlighted until first turned on (`LinkSettings.removeAllTried`).
-  Icon style (outlined/filled/tinted) is still being chosen from mockups.
+  Icons: Material **Round** (filled, rounded corners) everywhere since 0.4.0, the user's pick from 6 styles (2026-12-13).
 - Toolkit isn't in https://github.com/stephenjoy98/apps `apps.json` yet (that repo isn't in this session's scope);
   add it with a 256 px icon when possible.
