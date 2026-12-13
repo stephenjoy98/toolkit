@@ -208,7 +208,7 @@ back
 tap_scrolling text "Community recap ›"
 # The first visit asks "Add your counts?"; decline so the emulator never reports to the live server.
 shot 12-community-ask 6
-tap text "No thanks"
+tap_scrolling text "No thanks"
 shot 12b-community 4
 back
 back
@@ -220,7 +220,7 @@ tap text "Remove every parameter"
 # Opens the opt-in sheet and declines: the emulator must never send a report to the real server.
 tap_scrolling text "Add to the community recap"
 shot 13c-community-opt-in 2
-tap text "No thanks"
+tap_scrolling text "No thanks"
 tap_scrolling text "Keep links"
 shot 14-keep-links 2
 tap text "Last 50 links"
