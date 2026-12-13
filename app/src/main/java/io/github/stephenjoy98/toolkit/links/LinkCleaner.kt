@@ -130,8 +130,9 @@ class LinkCleaner(private val rules: ClearUrlsRules) {
         }
         parts = parts.copy(query = filter(parts.query, true), fragmentParams = parts.fragmentParams?.let { filter(it, false) })
 
-        // Step 5: the user's "Change links" options.
+        // Step 5: the user's "Change links" options (and, in strict mode, shorter product links).
         val changes = mutableListOf<String>()
+        if (strict) parts = ProductPaths.shorten(parts, changes)
         parts = LinkTransforms.apply(parts, options, changes)
         current = parts.toString()
         if (options.decodeLetters) {
@@ -199,6 +200,30 @@ class LinkCleaner(private val rules: ClearUrlsRules) {
  * write a function here, add its switch to [CleanOptions], call it from [apply], and add a row in
  * `ui/links/LinkSettingsScreen.kt`.
  */
+/**
+ * "Remove every parameter" also trims product links to their ID, the way link-cleaner-js (linkcleaner.app's engine,
+ * MIT licence) does: the words in the path are only there for search engines, and the shop finds the product by its
+ * ID. `amazon.ca/Anker-Charger/dp/B0CHX1W1XY/ref=sr_1_3` becomes `amazon.ca/dp/B0CHX1W1XY`.
+ */
+object ProductPaths {
+    private val AMAZON = Regex("""(?:/dp/|/gp/product/|/product/|/d/)([A-Za-z0-9]{10})(?:[/?]|$)""")
+    private val BEST_BUY = Regex("""/(\d+)\.p(?:$|[/?])""")
+    private val WALMART = Regex("""/ip/(?:[^/]+/)?(\d+)(?:$|[/?])""")
+
+    fun shorten(p: UrlParts, changes: MutableList<String>): UrlParts {
+        val site = Sites.siteOf(p.host)
+        val path = when {
+            site.startsWith("amazon.") -> AMAZON.find(p.path)?.let { "/dp/" + it.groupValues[1] }
+            site == "bestbuy.com" || site == "bestbuy.ca" -> BEST_BUY.find(p.path)?.let { "/site/" + it.groupValues[1] + ".p" }
+            site == "walmart.com" || site == "walmart.ca" -> WALMART.find(p.path)?.let { "/ip/" + it.groupValues[1] }
+            else -> null
+        }
+        if (path == null || path == p.path) return p
+        changes += "Shortened product link"
+        return p.copy(path = path)
+    }
+}
+
 object LinkTransforms {
     private val TWITTER_HOSTS = setOf("x.com", "twitter.com", "www.x.com", "www.twitter.com", "mobile.twitter.com", "mobile.x.com")
     private val YOUTUBE_HOSTS = setOf("youtube.com", "www.youtube.com", "m.youtube.com")

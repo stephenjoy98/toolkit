@@ -41,7 +41,8 @@ How a link is cleaned, in order (`LinkCleaner.clean`):
    own list (`ToolkitRules`: ad, email and analytics names ClearURLs lacks), or the user's own list are removed.
    With "Remove every parameter" (`CleanOptions.removeAll`) every other query parameter goes too, except names
    `KeepParams` keeps (everywhere, or per site) and sites in `keepParamsSites`. Add a site's needed names to
-   `KeepParams.SITES` when it breaks. Each removed name is kept as a `RemovedParam` with its `TrackerKind`.
+   `KeepParams.SITES` when it breaks. Strict mode also trims product links to their ID (`ProductPaths`: Amazon,
+   Best Buy, Walmart), as link-cleaner-js (linkcleaner.app's engine, MIT) does. Each removed name is kept as a `RemovedParam` with its `TrackerKind`.
 5. `LinkTransforms.apply` makes the optional changes (FxTwitter, Shorts, youtu.be, Amazon tag…).
 6. Optional readable letters (`Percent.decodeLetters`).
 

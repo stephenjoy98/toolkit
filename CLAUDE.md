@@ -64,7 +64,7 @@ model; copy its files and adapt them). Keep them true with every release, alongs
 
 ## Versioning
 
-`gradle.properties` → `appVersion` (currently **0.2.0**). versionCode = MAJOR*10000 + MINOR*100 + PATCH. Build
+`gradle.properties` → `appVersion` (currently **0.2.1**). versionCode = MAJOR*10000 + MINOR*100 + PATCH. Build
 fails without a `## [x.y.z]` CHANGELOG entry. Before 1.0 the update channel defaults to BETA. Keep README,
 THIRD_PARTY_NOTICES and About `FEATURES` in sync. Signing: `app/signing/dev.keystore` (pkcs12, alias dev, password
 toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
@@ -80,9 +80,14 @@ toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
   0.2.0 "Remove every parameter" (mockup 8 approved 2026-12-13 with the user's change: **off by default, highlighted**
   card + NEW badge, `RemoveAllRow`): `CleanOptions.removeAll` drops every query param except `KeepParams` (EVERYWHERE
   + per-site `SITES`), skips `keepParamsSites` (result card "Link broken? Keep parameters on …", Own rules list).
-  Tests: `LinkCleanerTest` (21). linkcleaner.app is blocked here, so comparisons run Toolkit only.
-- linkcleaner.app itself couldn't be fetched (blocked, no public source), so its option names were copied from the
-  user's screenshots and the rules come from ClearURLs.
+  Tests: `LinkCleanerTest` (22).
+- linkcleaner.app (reachable since the user widened network access, 2026-12-13) is a front end for the npm package
+  **link-cleaner-js** (MIT, Corbin Davenport): it strips every query param except `q` plus a few per-site keeps and
+  trims Amazon/Best Buy/Walmart paths. 0.2.1 adopted its site keeps into `KeepParams` and its path trimming as
+  `ProductPaths` (strict mode only), credited in THIRD_PARTY_NOTICES and About. Compare by running
+  `npm pack link-cleaner-js` + node `require('dist/linkcleaner.cjs').clean(url).href` against Toolkit's engine on the
+  same links (17-link comparison 2026-12-13: same on 12, Toolkit better on 4 (Zoom pwd, Sheets gid, Booking dates,
+  Shopify variant), LinkedIn currentJobId kept by Toolkit).
 - Auto clean: Android 10+ lets only the focused app read the clipboard, so `CopyWatcherService` (accessibility,
   no window content) spots copies → since 0.1.1 (user: the activity popping in and out "looks like a glitch")
   `cleanClipboardNow` adds a 1×1 transparent focusable `TYPE_ACCESSIBILITY_OVERLAY` (NOT_TOUCHABLE,

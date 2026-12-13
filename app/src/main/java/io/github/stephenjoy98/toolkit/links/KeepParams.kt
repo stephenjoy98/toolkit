@@ -9,6 +9,9 @@ package io.github.stephenjoy98.toolkit.links
  * a name not listed. The user can then keep a site's parameters from the result card
  * ([CleanOptions.keepParamsSites]); if that happens for a well-known site, add its names to [SITES] here.
  *
+ * Several site entries come from link-cleaner-js (the engine behind linkcleaner.app, MIT licence, by Corbin
+ * Davenport): Xiaohongshu, Webtoons, Apple Weather alerts, Reddit media, Lenovo bundles, Facebook stories.
+ *
  * Names are compared in lower case. [EVERYWHERE] applies to every site; [SITES] adds names for one site, keyed by
  * [Sites.siteOf] (`"youtube.com"`), with `"google."` matching every Google country domain.
  */
@@ -40,11 +43,14 @@ object KeepParams {
         "wikipedia.org" to setOf("title", "oldid", "diff", "curid", "action", "redirect"),
         "facebook.com" to setOf("story_fbid", "fbid", "set", "sk"),
         "linkedin.com" to setOf("currentjobid", "geoid"),
-        "reddit.com" to setOf("context"),
+        "reddit.com" to setOf("context", "url"),
+        "xiaohongshu.com" to setOf("xsec_token"),
+        "webtoons.com" to setOf("title_no", "episode_no"),
+        "lenovo.com" to setOf("bundleid"),
         "github.com" to setOf("ref", "plain", "w", "line"),
         "spotify.com" to setOf("highlight"),
         "zoom.us" to setOf("uname"),
-        "apple.com" to setOf("i", "ls"),
+        "apple.com" to setOf("i", "ls", "party", "ids"),
         "booking.com" to setOf("group_adults", "group_children", "no_rooms", "req_adults", "req_children", "dest_id", "ss"),
         "airbnb." to setOf("adults", "children", "infants", "check_in", "check_out", "guests"),
         "expedia." to setOf("chkin", "chkout", "rm1", "regionid", "destination", "startdate", "enddate"),

@@ -269,6 +269,7 @@ private val LIBRARIES = listOf(
     Credit("Jetpack Compose, Material 3 and AndroidX (incl. WorkManager)", "Apache License 2.0", "https://developer.android.com/jetpack/androidx"),
     Credit("Kotlin and kotlinx.coroutines", "Apache License 2.0", "https://github.com/Kotlin/kotlinx.coroutines"),
     Credit("ClearURLs rules (tracker list)", "GNU LGPL 3.0", "https://github.com/ClearURLs/Rules"),
+    Credit("link-cleaner-js (linkcleaner.app's rules, adapted)", "MIT License", "https://github.com/corbindavenport/link-cleaner-js"),
     Credit("Material icons", "Apache License 2.0", "https://github.com/google/material-design-icons"),
     Credit("JoyPixels emoji artwork (flag)", "JoyPixels Free License, with attribution", "https://www.joypixels.com/licenses"),
 )

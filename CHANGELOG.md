@@ -4,6 +4,15 @@ Everything that changes in Toolkit, newest first. Versions follow [Semantic Vers
 first number goes up when something you rely on stops working the same way, the second for new features, the
 third for fixes. This file is shown in the app as "What's new" and under About › Changelog.
 
+## [0.2.1] - 2026-12-13
+
+### Changed
+- **Remove every parameter** now also trims Amazon, Best Buy and Walmart product links to the product ID
+  (`amazon.ca/dp/B0CHX1W1XY`), and keeps what a few more sites need (Webtoons episodes, Xiaohongshu, Apple Weather
+  alerts, Reddit media, Lenovo bundles). Both ideas come from link-cleaner-js, the engine behind linkcleaner.app.
+- Compared side by side on 17 real links, Toolkit's strict mode matched linkcleaner.app on 12 and kept what the
+  page needed on 4 more (Zoom passcode, Google Sheets tab, hotel dates, product variant).
+
 ## [0.2.0] - 2026-12-13
 
 ### Added

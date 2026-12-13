@@ -5,6 +5,7 @@ Toolkit is licensed under GPL-3.0-or-later (see LICENSE and NOTICE). It includes
 | Component | Licence | Use |
 | --- | --- | --- |
 | [ClearURLs rules](https://github.com/ClearURLs/Rules) (`data.min.json`) | LGPL-3.0 | The list of tracking parameters and redirects per site, bundled as `assets/links/clearurls.json` and refreshed weekly |
+| [link-cleaner-js](https://github.com/corbindavenport/link-cleaner-js) (Corbin Davenport, the engine of linkcleaner.app) | MIT | Ideas and site rules adapted for "Remove every parameter": product-link shortening and per-site parameters to keep (`KeepParams`, `ProductPaths`) |
 | AndroidX: Core, Activity, Lifecycle, WorkManager, Compose (UI, Foundation, Material 3) | Apache-2.0 | App framework and interface |
 | Kotlin standard library, kotlinx.coroutines | Apache-2.0 | Language runtime |
 | [JoyPixels](https://www.joypixels.com) emoji artwork (Canadian flag, from the `emoji-assets` package) | [JoyPixels Free License](https://www.joypixels.com/licenses/free) | Flag on the About page |
@@ -15,7 +16,7 @@ Tests only (not in the app): JUnit 4 (EPL-1.0), org.json (Public Domain).
 Community recap server (`server/`, not in the app): Cloudflare Wrangler and workers-types (Apache-2.0 / MIT),
 TypeScript (Apache-2.0).
 
-The idea and option names of the link cleaner follow [linkcleaner.app](https://linkcleaner.app/); no code from it
-is used.
+The idea and option names of the link cleaner follow [linkcleaner.app](https://linkcleaner.app/). Its rules come
+from link-cleaner-js (MIT), adapted in Kotlin as noted above.
 
 The Apache License 2.0 is available at <https://www.apache.org/licenses/LICENSE-2.0>.

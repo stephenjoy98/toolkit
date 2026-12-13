@@ -159,4 +159,17 @@ class LinkCleanerTest {
         assertEquals("https://www.etsy.com/ca/listing/123/socks?pro=1", clean("https://www.etsy.com/ca/listing/123/socks?ref=hp&pro=1", o).cleaned)
         assertFalse(clean("https://www.etsy.com/x?pro=1").changed)
     }
+
+    /** Strict mode trims product links to the ID, like linkcleaner.app. */
+    @Test fun removeAllShortensProductLinks() {
+        assertEquals("https://www.amazon.ca/dp/B0CHX1W1XY",
+            clean("https://www.amazon.ca/Anker-Charger-Foldable/dp/B0CHX1W1XY/ref=sr_1_3?crid=2M1&keywords=anker&qid=1&th=1", strict).cleaned)
+        assertEquals("https://www.bestbuy.com/site/6595698.p",
+            clean("https://www.bestbuy.com/site/microsoft-xbox-series-x/6595698.p?skuId=6595698", strict).cleaned)
+        assertEquals("https://www.walmart.com/ip/13376108763",
+            clean("https://www.walmart.com/ip/Lenovo-LOQ-15-Gaming/13376108763?classType=REGULAR&athbdg=L1800", strict).cleaned)
+        // The usual mode leaves paths alone.
+        assertEquals("https://www.amazon.ca/Anker-Charger-Foldable/dp/B0CHX1W1XY",
+            clean("https://www.amazon.ca/Anker-Charger-Foldable/dp/B0CHX1W1XY/ref=sr_1_3?th=1").cleaned)
+    }
 }
