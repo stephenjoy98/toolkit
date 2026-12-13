@@ -206,7 +206,10 @@ tap_scrolling text "Campaign tags"
 shot 11-recap-kind 3
 back
 tap_scrolling text "Community recap ›"
-shot 12-community 6
+# The first visit asks "Add your counts?"; decline so the emulator never reports to the live server.
+shot 12-community-ask 6
+tap text "No thanks"
+shot 12b-community 4
 back
 back
 tap desc "Link cleaner settings"

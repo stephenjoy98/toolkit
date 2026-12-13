@@ -235,7 +235,7 @@ fun CommunityOptInSheet(onDismiss: () -> Unit) {
                     } else {
                         val sites = p.getJSONObject("sites")
                         val names = sites.keys().asSequence().toList()
-                        names.take(3).forEach { PreviewRow(it, "${sites.getInt(it)} links") }
+                        names.take(3).forEach { PreviewRow(it, sites.getInt(it).let { n -> if (n == 1) "1 link" else "$n links" }) }
                         if (names.size > 3) PreviewRow("+ ${names.size - 3} more sites", "")
                         val params = p.getJSONObject("params")
                         val pn = params.keys().asSequence().toList()
