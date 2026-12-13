@@ -137,5 +137,5 @@ toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
   in `primary`), now in app-common. Theme order Light · Dark · System
   (`ThemeChoice`). "Remove every parameter" is highlighted until first turned on (`LinkSettings.removeAllTried`).
   Icons: Material **Round** (filled, rounded corners) everywhere since 0.4.0, the user's pick from 6 styles (2026-12-13).
-- Toolkit isn't in https://github.com/stephenjoy98/apps `apps.json` yet (that repo isn't in this session's scope);
-  add it with a 256 px icon when possible.
+- Listed in https://github.com/stephenjoy98/apps (`apps.json` id `toolkit`, `icons/toolkit.png` rendered from the launcher
+  icon's safe zone, 2026-12-13). First stable release: v0.4.0 (2026-12-13).
