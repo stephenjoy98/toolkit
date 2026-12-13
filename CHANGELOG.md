@@ -4,6 +4,14 @@ Everything that changes in Toolkit, newest first. Versions follow [Semantic Vers
 first number goes up when something you rely on stops working the same way, the second for new features, the
 third for fixes. This file is shown in the app as "What's new" and under About › Changelog.
 
+## [0.4.0] - 2026-12-13
+
+### Changed
+- **Settings look like Gmail's**: every setting is its own rounded tile, grouped under small headings, the same in
+  all my apps. Theme buttons are now in the order Light, Dark, System.
+- New features stand out in the theme's own colour (your wallpaper's, with "Colours from wallpaper" on) with a
+  NEW badge, until you've tried them. "Remove every parameter" is the first.
+
 ## [0.3.0] - 2026-12-13
 
 ### Added

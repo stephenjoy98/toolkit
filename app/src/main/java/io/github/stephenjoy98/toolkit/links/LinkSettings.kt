@@ -93,8 +93,15 @@ object LinkSettings {
     fun setSwitch(key: String, value: Boolean) {
         require(key in SWITCHES) { "Unknown link cleaner switch $key" }
         prefs.edit().putBoolean(key, value).apply()
+        if (key == "remove_all" && value) prefs.edit().putBoolean("remove_all_tried", true).apply()
         rebuild()
     }
+
+    /**
+     * Whether "Remove every parameter" has ever been turned on. Until then its settings tile is highlighted with a
+     * NEW badge; once someone has tried it, it becomes an ordinary row.
+     */
+    val removeAllTried: Boolean get() = prefs.getBoolean("remove_all_tried", false) || options.value.removeAll
 
     fun setAmazonTag(tag: String?) { prefs.edit().putString("amazon_tag", tag?.trim()).apply(); rebuild() }
     fun setExtraParams(names: Set<String>) { prefs.edit().putStringSet("extra_params", names).apply(); rebuild() }

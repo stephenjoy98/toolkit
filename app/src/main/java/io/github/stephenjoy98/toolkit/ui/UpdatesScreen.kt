@@ -184,38 +184,46 @@ fun UpdatesScreen(onBack: () -> Unit) {
                 }
             }
 
-            SectionHeader("Which updates")
-            listOf(
-                Triple(UpdateFrequency.STABLE, "Stable", "Tried-out releases, including small fixes. Recommended."),
-                Triple(UpdateFrequency.STABLE_FEATURES, "Stable, new features only", "Only releases with new features (1.0 → 1.1); fixes come with the next one."),
-                Triple(UpdateFrequency.BETA, "Beta", "Every build as soon as it's made. Expect more updates and the odd rough edge."),
-            ).forEach { (f, title, text) ->
-                Row(
-                    Modifier.fillMaxWidth()
-                        .selectable(selected = frequency == f, role = Role.RadioButton) {
-                            Prefs.setUpdateFrequency(f)
-                            scope.launch { Updater.check(context) }
+            SettingsGroup("Which updates") {
+                listOf(
+                    Triple(UpdateFrequency.STABLE, "Stable", "Tried-out releases, including small fixes. Recommended."),
+                    Triple(UpdateFrequency.STABLE_FEATURES, "Stable, new features only", "Only releases with new features (1.0 → 1.1); fixes come with the next one."),
+                    Triple(UpdateFrequency.BETA, "Beta", "Every build as soon as it's made. Expect more updates and the odd rough edge."),
+                ).forEach { (f, title, text) ->
+                    tile {
+                        Row(
+                            Modifier.fillMaxWidth()
+                                .selectable(selected = frequency == f, role = Role.RadioButton) {
+                                    Prefs.setUpdateFrequency(f)
+                                    scope.launch { Updater.check(context) }
+                                }
+                                .padding(horizontal = 16.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.Top,
+                        ) {
+                            RadioButton(selected = frequency == f, onClick = null)
+                            Spacer(Modifier.width(16.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(title, style = MaterialTheme.typography.bodyLarge)
+                                Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                         }
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.Top,
-                ) {
-                    RadioButton(selected = frequency == f, onClick = null)
-                    Spacer(Modifier.width(16.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(title, style = MaterialTheme.typography.bodyLarge)
-                        Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
-            Spacer(Modifier.height(8.dp))
-            SwitchRow(
-                "Update automatically",
-                "Checks when the app opens and every 6 hours, downloads new versions and installs them once you've left " +
-                    "the app. The first update asks you to confirm.",
-                auto, Prefs::setAutoUpdate,
-            )
-            SwitchRow("Download on Wi-Fi only", "Updates are about 13 MB. On mobile data you'll get a notification instead.",
-                wifiOnly, Prefs::setUpdateWifiOnly, enabled = auto)
+            SettingsGroup("Downloads") {
+                tile {
+                    SettingRow(
+                        R.drawable.ic_system_update, "Update automatically",
+                        "Checks when the app opens and every 6 hours, downloads new versions and installs them once you've left " +
+                            "the app. The first update asks you to confirm.",
+                        checked = auto, onChecked = Prefs::setAutoUpdate,
+                    )
+                }
+                tile {
+                    SettingRow(R.drawable.ic_wifi, "Download on Wi-Fi only", "Updates are about 13 MB. On mobile data you'll get a notification instead.",
+                        checked = wifiOnly, onChecked = Prefs::setUpdateWifiOnly, enabled = auto)
+                }
+            }
             if (!canInstall) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -233,18 +241,6 @@ fun UpdatesScreen(onBack: () -> Unit) {
             }
             Spacer(Modifier.height(24.dp))
         }
-    }
-}
-
-@Composable
-private fun SwitchRow(title: String, text: String, checked: Boolean, onChecked: (Boolean) -> Unit, enabled: Boolean = true) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
-            Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Spacer(Modifier.width(12.dp))
-        Switch(checked = checked, onCheckedChange = onChecked, enabled = enabled)
     }
 }
 

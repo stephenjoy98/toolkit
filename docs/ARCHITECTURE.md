@@ -22,6 +22,13 @@ back pops (with predictive back). Every screen is a composable taking `onBack` a
 `open`. To add a screen: add a `Page`, give it a key in `Page.key`/`fromKey`, and draw it in the `when` in
 `MainActivity`.
 
+## Settings pages
+
+Every settings page is built from `ui/SettingsGroup.kt` (the same file in Mycopi and heat-map): `SettingsGroup("Title")
+{ tile { SettingRow(...) } }` draws each row as its own tile, Gmail-style, with big corners at the ends of a group.
+`tile(highlight = true)` plus `SettingRow(new = true)` marks a new feature (theme `primaryContainer` + NEW badge);
+drop both once people have tried it. The group block may skip tiles with plain `if`s.
+
 ## Adding a tool
 
 1. Add an entry to `Tools.ALL` in `tools/Tools.kt` (name, one-line description, icon, group, page).
