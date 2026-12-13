@@ -210,6 +210,9 @@ back
 back
 tap desc "Link cleaner settings"
 shot 13-link-settings 3
+tap text "Remove every parameter"
+shot 13b-remove-every-parameter-on 2
+tap text "Remove every parameter"
 tap_scrolling text "Keep links"
 shot 14-keep-links 2
 tap text "Last 50 links"

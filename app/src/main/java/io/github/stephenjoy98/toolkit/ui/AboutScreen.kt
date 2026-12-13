@@ -73,6 +73,7 @@ private val FEATURES = listOf(
     R.drawable.ic_cleaning_services to "Link cleaner: removes trackers from links as you copy them (utm_ tags, fbclid, share IDs, affiliate tags), so what you paste is clean",
     R.drawable.ic_insights to "Your recap of links cleaned by week, month, quarter or year: top sites, top trackers and the kinds of trackers",
     R.drawable.ic_link_off to "Unwraps redirect links (Google, Facebook…) and can expand short links",
+    R.drawable.ic_rule to "Optional strict mode that removes every parameter a page doesn't need, like linkcleaner.app",
     R.drawable.ic_smart_display to "Optional link changes: FxTwitter and FxBluesky previews, short YouTube links, Shorts as normal videos, YouTube Music to YouTube, readable letters, your own Amazon tag",
     R.drawable.ic_content_paste to "Clean links from a Quick Settings tile, the Share menu, or \"Clean link\" when you select text",
     R.drawable.ic_history to "History of cleaned links, kept as long as you choose, and your own rules",

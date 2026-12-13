@@ -4,6 +4,18 @@ Everything that changes in Toolkit, newest first. Versions follow [Semantic Vers
 first number goes up when something you rely on stops working the same way, the second for new features, the
 third for fixes. This file is shown in the app as "What's new" and under About › Changelog.
 
+## [0.2.0] - 2026-12-13
+
+### Added
+- **Remove every parameter** (Link cleaner settings, off by default): works like linkcleaner.app, taking out every
+  part of a link after the `?` except what the page needs, such as which video, which search, product variants,
+  dates and meeting passwords. It catches trackers no list knows yet.
+- If a link breaks with it on, **"Link broken? Keep parameters on example.com"** on the result card keeps that
+  site's parameters from then on and copies the link again. The list is under Your own rules.
+
+### Fixed
+- More trackers removed in the usual mode too: TikTok `web_id`, Google Docs `usp`, CBC `cmp` and others.
+
 ## [0.1.2] - 2026-12-13
 
 ### Fixed

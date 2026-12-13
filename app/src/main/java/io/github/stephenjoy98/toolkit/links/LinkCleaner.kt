@@ -29,6 +29,14 @@ data class CleanOptions(
     val extraParams: Set<String> = emptySet(),
     /** The user's own rules: sites (as [Sites.siteOf] names them) to leave exactly as they are. */
     val skipSites: Set<String> = emptySet(),
+    /**
+     * "Remove every parameter": take out every query parameter except those [KeepParams] says a page needs, like
+     * linkcleaner.app. Catches trackers no list knows yet, but can break a site that needs an unlisted name. Off by
+     * default.
+     */
+    val removeAll: Boolean = false,
+    /** Sites where [removeAll] doesn't apply (the result card's "Link broken? Keep parameters on …"). */
+    val keepParamsSites: Set<String> = emptySet(),
 )
 
 /** One parameter taken out of a link, with its kind for the recap. */
@@ -66,6 +74,8 @@ data class TextCleanResult(val original: String, val cleaned: String, val links:
  * 4. Query and `#key=value` fragment parameters whose name matches a provider's `rules`, Toolkit's own list
  *    ([ToolkitRules]), the user's [CleanOptions.extraParams], or (when [CleanOptions.affiliate] is on) a provider's
  *    `referralMarketing` are removed.
+ *    With [CleanOptions.removeAll], every other query parameter goes too, unless [KeepParams] keeps it or the site
+ *    is in [CleanOptions.keepParamsSites]. `#fragment` parameters are left to the lists (web apps keep state there).
  * 5. "Change links" options ([LinkTransforms]) in a fixed order, then the Amazon tag.
  */
 class LinkCleaner(private val rules: ClearUrlsRules) {
@@ -108,12 +118,17 @@ class LinkCleaner(private val rules: ClearUrlsRules) {
             }
             return null
         }
-        fun filter(params: List<UrlParts.Param>): List<UrlParts.Param> = params.filter { param ->
+        val site = Sites.siteOf(parts.host)
+        val strict = options.removeAll && site !in options.keepParamsSites
+        fun filter(params: List<UrlParts.Param>, inQuery: Boolean): List<UrlParts.Param> = params.filter { param ->
             val why = reason(param.key)
+                ?: if (inQuery && strict && param.key.isNotEmpty() && !KeepParams.keeps(site, param.key)) {
+                    RemovedParam(param.key, TrackerKinds.kindOf(param.key))
+                } else null
             if (why != null) removed += why
             why == null
         }
-        parts = parts.copy(query = filter(parts.query), fragmentParams = parts.fragmentParams?.let(::filter))
+        parts = parts.copy(query = filter(parts.query, true), fragmentParams = parts.fragmentParams?.let { filter(it, false) })
 
         // Step 5: the user's "Change links" options.
         val changes = mutableListOf<String>()

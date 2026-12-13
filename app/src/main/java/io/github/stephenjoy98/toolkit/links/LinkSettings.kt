@@ -52,7 +52,7 @@ object LinkSettings {
     private val SWITCHES = mapOf(
         "trackers" to true, "affiliate" to true, "unwrap" to true,
         "fx_bluesky" to false, "fx_twitter" to false, "short_youtube" to false, "shorts_video" to false,
-        "music_youtube" to false, "decode" to false,
+        "music_youtube" to false, "decode" to false, "remove_all" to false,
     )
 
     fun init(context: Context) {
@@ -84,6 +84,8 @@ object LinkSettings {
             amazonTag = prefs.getString("amazon_tag", null)?.trim()?.ifEmpty { null },
             extraParams = prefs.getStringSet("extra_params", emptySet())!!.map { it.lowercase() }.toSet(),
             skipSites = prefs.getStringSet("skip_sites", emptySet())!!.toSet(),
+            removeAll = on("remove_all"),
+            keepParamsSites = prefs.getStringSet("keep_params_sites", emptySet())!!.toSet(),
         )
     }
 
@@ -97,6 +99,8 @@ object LinkSettings {
     fun setAmazonTag(tag: String?) { prefs.edit().putString("amazon_tag", tag?.trim()).apply(); rebuild() }
     fun setExtraParams(names: Set<String>) { prefs.edit().putStringSet("extra_params", names).apply(); rebuild() }
     fun setSkipSites(sites: Set<String>) { prefs.edit().putStringSet("skip_sites", sites).apply(); rebuild() }
+    /** Sites where "Remove every parameter" is off (see [CleanOptions.keepParamsSites]). */
+    fun setKeepParamsSites(sites: Set<String>) { prefs.edit().putStringSet("keep_params_sites", sites).apply(); rebuild() }
 
     fun setWatchPaused(v: Boolean) { _watchPaused.value = v; prefs.edit().putBoolean("watch_paused", v).apply() }
     fun setExpandShort(v: Boolean) { _expandShort.value = v; prefs.edit().putBoolean("expand_short", v).apply() }

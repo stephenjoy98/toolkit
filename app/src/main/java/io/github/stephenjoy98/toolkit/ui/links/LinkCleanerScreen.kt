@@ -1,5 +1,7 @@
 package io.github.stephenjoy98.toolkit.ui.links
 
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.selection.toggleable
 import android.content.Intent
@@ -208,6 +210,8 @@ fun LinkCleanerScreen(onBack: () -> Unit, open: (Page) -> Unit) {
 @Composable
 private fun LastCopied(entry: HistoryEntry) {
     val context = LocalContext.current
+    val options by LinkSettings.options.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
     Column {
         Text("Last cleaned", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(bottom = 8.dp))
@@ -240,6 +244,24 @@ private fun LastCopied(entry: HistoryEntry) {
                         MaterialIcon(R.drawable.ic_open_in_new, null, Modifier.size(18.dp))
                         Spacer(Modifier.size(8.dp))
                         Text("Open cleaned", maxLines = 1)
+                    }
+                }
+                // The way out of "Remove every parameter" when it broke a link: keep that site's parameters from now
+                // on and put the link back on the clipboard cleaned the gentler way.
+                if (options.removeAll && entry.site.isNotEmpty() && entry.site !in options.keepParamsSites) {
+                    TextButton(onClick = {
+                        LinkSettings.setKeepParamsSites(options.keepParamsSites + entry.site)
+                        scope.launch {
+                            val fixed = withContext(Dispatchers.Default) {
+                                RulesStore.cleaner(context).cleanText(entry.original, LinkSettings.options.value).cleaned
+                            }
+                            ClipboardCleaner.write(context, fixed)
+                            Toast.makeText(context, "Parameters kept on ${entry.site} · link copied", Toast.LENGTH_SHORT).show()
+                        }
+                    }) {
+                        MaterialIcon(R.drawable.ic_rule, null, Modifier.size(18.dp))
+                        Spacer(Modifier.size(8.dp))
+                        Text("Link broken? Keep parameters on ${entry.site}")
                     }
                 }
             }

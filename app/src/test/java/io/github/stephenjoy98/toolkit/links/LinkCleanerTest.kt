@@ -133,4 +133,30 @@ class LinkCleanerTest {
         val r = clean("https://shop.example.com/products/boot?variant=4012&utm_source=ig&nbt=x&page=2")
         assertEquals("https://shop.example.com/products/boot?variant=4012&page=2", r.cleaned)
     }
+
+    private val strict = CleanOptions(removeAll = true)
+
+    /** "Remove every parameter" takes out names no list knows (Etsy's pro/frs, Booking's aid/label/sid)… */
+    @Test fun removeAllCatchesUnknownTrackers() {
+        assertEquals("https://www.etsy.com/ca/listing/123/socks", clean("https://www.etsy.com/ca/listing/123/socks?ref=hp&pro=1&frs=1&sts=1", strict).cleaned)
+        assertEquals(
+            "https://www.booking.com/hotel/ca/f.html?checkin=2026-12-20&checkout=2026-12-22&group_adults=2",
+            clean("https://www.booking.com/hotel/ca/f.html?aid=304142&label=gen1&sid=abc&checkin=2026-12-20&checkout=2026-12-22&group_adults=2", strict).cleaned,
+        )
+    }
+
+    /** …but keeps what pages need: video and time, meeting passwords, sheet tabs, search terms. */
+    @Test fun removeAllKeepsWhatPagesNeed() {
+        assertEquals("https://youtube.com/watch?v=dQw4w9WgXcQ&t=42", clean("https://youtube.com/watch?v=dQw4w9WgXcQ&si=AbC&t=42", strict).cleaned)
+        assertEquals("https://us02web.zoom.us/j/8123?pwd=AbC", clean("https://us02web.zoom.us/j/8123?pwd=AbC", strict).cleaned)
+        assertEquals("https://docs.google.com/spreadsheets/d/1A/edit?gid=5", clean("https://docs.google.com/spreadsheets/d/1A/edit?usp=sharing&gid=5", strict).cleaned)
+        assertEquals("https://www.google.com/search?q=boots", clean("https://www.google.com/search?q=boots&sca_esv=a&ei=b&oq=bo", strict).cleaned)
+    }
+
+    /** Sites the user kept are cleaned the gentler way (known trackers only). */
+    @Test fun removeAllSkipsKeptSites() {
+        val o = strict.copy(keepParamsSites = setOf("etsy.com"))
+        assertEquals("https://www.etsy.com/ca/listing/123/socks?pro=1", clean("https://www.etsy.com/ca/listing/123/socks?ref=hp&pro=1", o).cleaned)
+        assertFalse(clean("https://www.etsy.com/x?pro=1").changed)
+    }
 }

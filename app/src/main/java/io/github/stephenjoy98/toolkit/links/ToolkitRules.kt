@@ -29,7 +29,9 @@ object ToolkitRules {
         "trk_[a-z_]+", "bsft_[a-z_]+", "_bta_[a-z_]+", "ss_(?:source|campaign_id|campaign_name|email_id)", "mc_[a-z]+",
         // Analytics hand-offs: Branch, Adobe, Yandex, Snowplow, Segment, Hotjar.
         "_branch_match_id", "_branch_referrer", "s_kwcid", "ef_id", "ysclid", "_sp", "ajs_[a-z_]+", "hj_[a-z_]+",
-        "trkid", "trackingid",
+        "trkid", "trackingid", "web_id", "__vfz", "sclient", "cmp",
+        // Google Docs/Drive "shared via" marker.
+        "usp",
         // Share and referral codes apps add to links.
         "igshid", "igsh", "share_(?:id|source|medium|app_id|link_id)", "sender_device", "is_from_webapp",
     )

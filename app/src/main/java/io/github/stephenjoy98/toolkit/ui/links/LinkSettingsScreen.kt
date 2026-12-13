@@ -1,5 +1,14 @@
 package io.github.stephenjoy98.toolkit.ui.links
 
+import io.github.stephenjoy98.toolkit.ui.MaterialIcon
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.Alignment
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.BorderStroke
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -75,8 +84,9 @@ fun LinkSettingsScreen(onBack: () -> Unit, open: (Page) -> Unit) {
     PageScaffold("Link cleaner settings", onBack) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).navigationBarsPadding()) {
             SectionHeader("What gets removed")
-            SettingRow(R.drawable.ic_shield, "Trackers", "utm_…, fbclid, gclid, igsh, si, mc_eid…",
+            SettingRow(R.drawable.ic_shield, "Trackers", "utm_…, fbclid, gclid, igsh, si, nbt…",
                 checked = o.trackers, onChecked = { LinkSettings.setSwitch("trackers", it) })
+            RemoveAllRow(o.removeAll) { LinkSettings.setSwitch("remove_all", it) }
             SettingRow(R.drawable.ic_block, "Affiliate and referral tags", "Amazon tag=, ref=, eBay campid…",
                 checked = o.affiliate, onChecked = { LinkSettings.setSwitch("affiliate", it) })
             SettingRow(R.drawable.ic_link_off, "Unwrap redirect links", "google.com/url, l.facebook.com…",
@@ -116,7 +126,7 @@ fun LinkSettingsScreen(onBack: () -> Unit, open: (Page) -> Unit) {
             )
             SettingRow(R.drawable.ic_update, "Update rules every week", "Downloads the list from GitHub on Wi-Fi",
                 checked = updateRules, onChecked = { LinkSettings.setUpdateRules(it); RulesUpdateWorker.schedule(context) })
-            SettingRow(R.drawable.ic_tune, "Your own rules", "Extra parameters to remove, sites to leave alone",
+            SettingRow(R.drawable.ic_tune, "Your own rules", "Extra parameters to remove, sites to leave alone or keep parameters on",
                 onClick = { open(Page.LinkOwnRules) })
 
             SectionHeader("History and recap")
@@ -211,6 +221,45 @@ fun LinkHistoryScreen(onBack: () -> Unit) {
     }
 }
 
+/**
+ * "Remove every parameter" (mockup 8, approved 2026-12-13): off by default, but drawn as a highlighted card with a
+ * NEW badge so it stands out from the plain rows (the user's request).
+ */
+@Composable
+private fun RemoveAllRow(checked: Boolean, onChecked: (Boolean) -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    Surface(
+        onClick = { onChecked(!checked) },
+        shape = RoundedCornerShape(20.dp),
+        color = scheme.secondaryContainer,
+        border = BorderStroke(1.dp, scheme.primary.copy(alpha = 0.5f)),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+    ) {
+        Row(Modifier.padding(start = 12.dp, end = 16.dp, top = 14.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            MaterialIcon(R.drawable.ic_cleaning_services, null, tint = scheme.onSecondaryContainer)
+            Column(Modifier.weight(1f).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Remove every parameter", style = MaterialTheme.typography.bodyLarge, color = scheme.onSecondaryContainer)
+                    Spacer(Modifier.width(8.dp))
+                    Surface(shape = RoundedCornerShape(8.dp), color = Color.Transparent, border = BorderStroke(1.dp, NEW_GREEN)) {
+                        Text("NEW", style = MaterialTheme.typography.labelSmall, color = NEW_GREEN,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp))
+                    }
+                }
+                Text(
+                    "Like linkcleaner.app: catches trackers no list knows yet. Keeps only what a page needs (YouTube v=, " +
+                        "search q=, product variants). If a site breaks, keep its parameters from the result.",
+                    style = MaterialTheme.typography.bodyMedium, color = scheme.onSecondaryContainer.copy(alpha = 0.8f),
+                )
+            }
+            // The whole card toggles; the switch only shows the state.
+            Switch(checked = checked, onCheckedChange = null)
+        }
+    }
+}
+
+private val NEW_GREEN = Color(0xFF81C784)
+
 /** "Your own rules": extra parameter names to remove, and sites to leave exactly as they are. */
 @Composable
 fun OwnRulesScreen(onBack: () -> Unit) {
@@ -233,6 +282,15 @@ fun OwnRulesScreen(onBack: () -> Unit) {
                 values = o.skipSites,
                 normalise = { io.github.stephenjoy98.toolkit.links.Sites.siteOf(it.trim().lowercase().substringAfter("://").substringBefore('/')) },
                 onChange = LinkSettings::setSkipSites,
+            )
+            ChipEditor(
+                title = "Keep every parameter on these sites",
+                hint = "e.g. example.com",
+                body = "Only matters with \"Remove every parameter\" on: these sites keep their parameters, but known " +
+                    "trackers are still removed.",
+                values = o.keepParamsSites,
+                normalise = { io.github.stephenjoy98.toolkit.links.Sites.siteOf(it.trim().lowercase().substringAfter("://").substringBefore('/')) },
+                onChange = LinkSettings::setKeepParamsSites,
             )
         }
     }

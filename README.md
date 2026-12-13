@@ -23,6 +23,9 @@ Links you copy often carry trackers: `utm_source`, `fbclid`, `gclid`, YouTube's 
   bundled and refreshed weekly on Wi-Fi, plus Toolkit's own list of ad, email and analytics trackers ClearURLs
   doesn't know (`nbt`, `wm_source`, `campaign_id`…). Also unwraps redirect links (Google, Facebook, …) and can expand short
   links (bit.ly and others; off by default because it contacts the shortener).
+- **Remove every parameter** (off by default): like linkcleaner.app, removes everything after the `?` except what
+  a page needs (YouTube `v=` and `t=`, search `q=`, product `variant=`, dates, meeting passwords…), so trackers no
+  list knows yet go too. If a site breaks, keep its parameters with one tap from the result.
 - **Change links** (off by default): FxBluesky, FxTwitter, short `youtu.be` links, Shorts as normal videos,
   YouTube Music to YouTube, readable letters (`%C3%A9` → `é`), your own Amazon tracking ID.
 - **Your own rules**: extra parameters to remove and sites to leave alone.
