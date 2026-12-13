@@ -12,4 +12,4 @@ MIN_PEOPLE = "20"
 binding = "DB"
 database_name = "toolkit-recap"
 # Replace with the id printed by `npx wrangler d1 create toolkit-recap` (see README.md).
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "4087dcf8-c177-4d6b-9baa-745dd6f2ba30"

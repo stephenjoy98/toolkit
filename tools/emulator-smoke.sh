@@ -205,14 +205,19 @@ shot 10-recap-year 3
 tap_scrolling text "Campaign tags"
 shot 11-recap-kind 3
 back
-# The community recap is hidden until a server is set up (communityUrl); add its steps back then:
-# tap_scrolling text "Community recap ›"; shot 12-community 6; back
+tap_scrolling text "Community recap ›"
+shot 12-community 6
+back
 back
 tap desc "Link cleaner settings"
 shot 13-link-settings 3
 tap text "Remove every parameter"
 shot 13b-remove-every-parameter-on 2
 tap text "Remove every parameter"
+# Opens the opt-in sheet and declines: the emulator must never send a report to the real server.
+tap_scrolling text "Add to the community recap"
+shot 13c-community-opt-in 2
+tap text "No thanks"
 tap_scrolling text "Keep links"
 shot 14-keep-links 2
 tap text "Last 50 links"

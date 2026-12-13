@@ -4,6 +4,15 @@ Everything that changes in Toolkit, newest first. Versions follow [Semantic Vers
 first number goes up when something you rely on stops working the same way, the second for new features, the
 third for fixes. This file is shown in the app as "What's new" and under About › Changelog.
 
+## [0.3.0] - 2026-12-13
+
+### Added
+- **Community recap**: see which sites and trackers people using Toolkit clean most, by month, quarter or year
+  (Your recap › Community recap). To add your own counts, turn on "Add to the community recap" in Link cleaner
+  settings: it shows exactly what would be sent first. Once a month Toolkit sends only links per site, trackers
+  removed per name and the totals, with a random ID made new each month. Never links, never anything about you.
+  A site or tracker only appears once 20 or more people's reports include it, so the lists fill in as people join.
+
 ## [0.2.1] - 2026-12-13
 
 ### Changed

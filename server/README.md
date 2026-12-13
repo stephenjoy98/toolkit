@@ -30,6 +30,10 @@ npm run db:init                        # creates the tables (schema.sql)
 npm run deploy                         # prints the URL, e.g. https://toolkit-community-recap.<you>.workers.dev
 ```
 
+The live server is https://toolkit-community-recap.stephenjoy98.workers.dev (deployed 2026-12-13, set in
+`gradle.properties`). Redeploying with `npm run deploy` keeps the database; run `npm run db:init` again only after
+adding tables (schema.sql uses `IF NOT EXISTS`).
+
 Then give the app that URL. Either set `communityUrl=https://…` in the root `gradle.properties`, or add a
 repository variable `COMMUNITY_URL` (GitHub › Settings › Secrets and variables › Actions › Variables), which CI
 passes to the build. With no URL the app hides the community recap.

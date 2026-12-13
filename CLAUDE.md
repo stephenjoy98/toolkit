@@ -56,7 +56,7 @@ model; copy its files and adapt them). Keep them true with every release, alongs
   "platforms;android-36" "build-tools;36.0.0"`; `local.properties` has `sdk.dir`). `./gradlew --no-daemon -q
   assembleDebug testDebugUnitTest` (~3 min cold).
 - No emulator locally. CI's `emulator` job runs `tools/emulator-smoke.sh` (shares 5 tracked links to CleanActivity,
-  taps through home grid/list, Link cleaner, recap, kind page, settings, About; community steps commented out until the server exists) and pushes results to
+  taps through home grid/list, Link cleaner, recap, kind page, settings, About; Community recap and the opt-in sheet (declined)) and pushes results to
   the **`ci-screenshots`** branch: look at them before saying a change works. Keep tap labels in sync.
 - Server: `cd server && npm run check && npm test`.
 - Icons: `tools/make_icons.py` (outlined SVGs from npm `@material-design-icons/svg`). Launcher icon = Material
@@ -64,7 +64,7 @@ model; copy its files and adapt them). Keep them true with every release, alongs
 
 ## Versioning
 
-`gradle.properties` → `appVersion` (currently **0.2.1**). versionCode = MAJOR*10000 + MINOR*100 + PATCH. Build
+`gradle.properties` → `appVersion` (currently **0.3.0**). versionCode = MAJOR*10000 + MINOR*100 + PATCH. Build
 fails without a `## [x.y.z]` CHANGELOG entry. Before 1.0 the update channel defaults to BETA. Keep README,
 THIRD_PARTY_NOTICES and About `FEATURES` in sync. Signing: `app/signing/dev.keystore` (pkcs12, alias dev, password
 toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
@@ -102,11 +102,14 @@ toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
 - Community recap (user chose **Cloudflare**): `server/` Worker + D1, monthly reports with a random per-month id,
   sites + tracker names + counts only, published at ≥ `MIN_PEOPLE` 20 reports. App side `CommunityRecap.kt`,
   `CommunityUploadWorker`. URL from Gradle `communityUrl` / CI repo variable `COMMUNITY_URL`; empty hides it.
-  **Not deployed yet**: needs the user's Cloudflare account (server/README.md). The user (2026-12-12) chose to
-  ship without it for now (CI has no `COMMUNITY_URL`, so the app hides every community entry point) and asked to
-  be **reminded about it until it's done**: mention it at the end of every session's final report, as a short
-  "Reminder: Cloudflare community recap still to deploy" line with the steps link (server/README.md). When it's
-  deployed: set repo variable `COMMUNITY_URL`, add the community steps back to the smoke test, the CHANGELOG
-  entry and README note, then drop this reminder.
+  **Deployed 2026-12-13 (0.3.0)** on the user's Cloudflare account (id 93daf99eb041c945204a04e6fd4a5663, not secret):
+  Worker `toolkit-community-recap` at https://toolkit-community-recap.stephenjoy98.workers.dev, D1 `toolkit-recap`
+  (id in wrangler.toml). `communityUrl` is set in gradle.properties (the proxy refuses repo-variable writes; a
+  `COMMUNITY_URL` repo variable would override it). Redeploy from `server/`: the user's API token is a network secret
+  for api.cloudflare.com in the "Main" environment, injected by the proxy, so run wrangler with
+  `CLOUDFLARE_API_TOKEN=proxy-injected CLOUDFLARE_ACCOUNT_ID=<id> npm run deploy` (curl needs a placeholder
+  `Authorization: Bearer proxy-injected` header). Never let the smoke test opt in: it declines the sheet ("No thanks")
+  so the emulator never sends a report to the live server. Delete any test rows you POST (reports, site_counts,
+  param_counts by id).
 - Toolkit isn't in https://github.com/stephenjoy98/apps `apps.json` yet (that repo isn't in this session's scope);
   add it with a 256 px icon when possible.

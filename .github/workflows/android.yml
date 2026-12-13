@@ -40,11 +40,12 @@ jobs:
           echo "Channel: $ch"
 
       # COMMUNITY_URL is a repository variable (Settings › Secrets and variables › Actions › Variables) holding
-      # the address of the community recap server (server/README.md). Empty means the app hides that feature.
+      # the address of the community recap server (server/README.md). When set it overrides communityUrl in
+      # gradle.properties; when unset the build uses gradle.properties.
       - name: Build APKs and run the unit tests
         env:
           COMMUNITY_URL: ${{ vars.COMMUNITY_URL }}
-        run: ./gradlew --no-daemon -PcommunityUrl="$COMMUNITY_URL" testDebugUnitTest assembleDebug assembleRelease
+        run: ./gradlew --no-daemon ${COMMUNITY_URL:+-PcommunityUrl="$COMMUNITY_URL"} testDebugUnitTest assembleDebug assembleRelease
 
       - name: Read app version
         id: version
