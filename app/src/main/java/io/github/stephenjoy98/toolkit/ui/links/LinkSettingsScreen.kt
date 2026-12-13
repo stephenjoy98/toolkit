@@ -50,8 +50,6 @@ import io.github.stephenjoy98.toolkit.ui.EmptyState
 import io.github.stephenjoy98.toolkit.ui.Page
 import io.github.stephenjoy98.toolkit.ui.PageScaffold
 import io.github.stephenjoy98.toolkit.ui.SectionHeader
-import io.github.stephenjoy98.toolkit.ui.SettingRow
-import io.github.stephenjoy98.toolkit.ui.SettingsGroup
 import androidx.compose.foundation.layout.height
 import io.github.stephenjoy98.toolkit.ui.WideAlertDialog
 import kotlinx.coroutines.Dispatchers
@@ -59,6 +57,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.DateFormat
 import java.util.Date
+import io.github.stephenjoy98.common.settings.*
 
 /**
  * Link cleaner settings (mockups 11-13). Every switch here maps to one key in [LinkSettings]; the switches under

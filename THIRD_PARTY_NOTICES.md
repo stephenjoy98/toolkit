@@ -4,6 +4,7 @@ Toolkit is licensed under GPL-3.0-or-later (see LICENSE and NOTICE). It includes
 
 | Component | Licence | Use |
 | --- | --- | --- |
+| [app-common](https://github.com/stephenjoy98/app-common) (the owner's shared theme, settings tiles, About parts, apps list and icons; a git submodule) | GPL-3.0-or-later | Shared look of every app by @stephenjoy98 |
 | [ClearURLs rules](https://github.com/ClearURLs/Rules) (`data.min.json`) | LGPL-3.0 | The list of tracking parameters and redirects per site, bundled as `assets/links/clearurls.json` and refreshed weekly |
 | [link-cleaner-js](https://github.com/corbindavenport/link-cleaner-js) (Corbin Davenport, the engine of linkcleaner.app) | MIT | Ideas and site rules adapted for "Remove every parameter": product-link shortening and per-site parameters to keep (`KeepParams`, `ProductPaths`) |
 | AndroidX: Core, Activity, Lifecycle, WorkManager, Compose (UI, Foundation, Material 3) | Apache-2.0 | App framework and interface |

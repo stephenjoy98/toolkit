@@ -11,9 +11,20 @@ app/src/main/java/io/github/stephenjoy98/toolkit/
 ├── links/               The link cleaner: engine, rules, clipboard, history, recap data
 ├── data/                App-wide settings (Prefs) and the changelog parser
 ├── update/              Self-update from GitHub releases
-├── apps/                "My apps" list on the About page (shared verbatim with the owner's other apps)
-└── ui/                  Screens; ui/links/ holds the link cleaner's screens
+└── ui/                  Screens; ui/links/ holds the link cleaner's screens; Theme.kt feeds prefs to AppTheme
+
+app-common/              Git submodule (https://github.com/stephenjoy98/app-common), Gradle module :common:
+                         theme, settings tiles, About parts, apps list, every ic_* icon, shared by all the apps
 ```
+
+## Shared code (app-common)
+
+Anything that looks the same in all of the owner's apps lives in the `app-common` submodule, package
+`io.github.stephenjoy98.common`: `theme.AppTheme` (Toolkit's `ToolkitTheme` passes it the theme, wallpaper-colour
+and expressive prefs), `settings.*` (tiles), `about.*` (About page parts), `apps.*` (the apps list and its install
+receiver, declared in the library's manifest), `ui.SwipeSnackbarHost` and all `R.drawable.ic_*` icons
+(`android.nonTransitiveRClass=false` merges them into Toolkit's `R`). Change them there, not here: see
+app-common's README. After cloning run `git submodule update --init`.
 
 ## Pages
 
@@ -24,7 +35,7 @@ back pops (with predictive back). Every screen is a composable taking `onBack` a
 
 ## Settings pages
 
-Every settings page is built from `ui/SettingsGroup.kt` (the same file in Mycopi and heat-map): `SettingsGroup("Title")
+Every settings page is built from app-common's `SettingsGroup` (shared with every app): `SettingsGroup("Title")
 { tile { SettingRow(...) } }` draws each row as its own tile, Gmail-style, with big corners at the ends of a group.
 `tile(highlight = true)` plus `SettingRow(new = true)` marks a new feature (theme `primaryContainer` + NEW badge);
 drop both once people have tried it. The group block may skip tiles with plain `if`s.

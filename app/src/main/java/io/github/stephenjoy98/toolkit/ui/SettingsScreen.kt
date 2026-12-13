@@ -29,6 +29,8 @@ import io.github.stephenjoy98.toolkit.BuildConfig
 import io.github.stephenjoy98.toolkit.R
 import io.github.stephenjoy98.toolkit.data.Prefs
 import io.github.stephenjoy98.toolkit.data.ThemeMode
+import io.github.stephenjoy98.common.settings.*
+import io.github.stephenjoy98.common.theme.dynamicColorSupported
 
 /**
  * App settings: look, the tools' own settings pages, updates and About. Each tool's detailed settings live on its

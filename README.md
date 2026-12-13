@@ -51,7 +51,9 @@ later.
 
 ## Build
 
-JDK 17 and the Android SDK (platform 36). `./gradlew assembleDebug testDebugUnitTest`. To turn on the community
+JDK 17 and the Android SDK (platform 36). Clone with `git clone --recurse-submodules` (the shared
+[app-common](https://github.com/stephenjoy98/app-common) library is a submodule; or run `git submodule update --init`),
+then `./gradlew assembleDebug testDebugUnitTest`. To turn on the community
 recap in your build, deploy the server ([server/README.md](server/README.md)) and set `communityUrl` in
 `gradle.properties` (or `-PcommunityUrl=…`).
 

@@ -1,0 +1,7 @@
+# Opens a pull request when app-common (the shared theme, settings tiles, About parts and icons) moves on.
+version: 2
+updates:
+  - package-ecosystem: gitsubmodule
+    directory: /
+    schedule:
+      interval: daily

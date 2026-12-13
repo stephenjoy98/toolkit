@@ -12,6 +12,8 @@ third for fixes. This file is shown in the app as "What's new" and under About â
 - New features stand out in the theme's own colour (your wallpaper's, with "Colours from wallpaper" on) with a
   NEW badge, until you've tried them. "Remove every parameter" is the first.
 - **Filled icons** with rounded corners everywhere, instead of outlines, the same in all my apps.
+- Under the hood: the look all my apps share (theme, settings tiles, About page, icons) now comes from one shared
+  library, app-common, so they stay alike.
 
 ## [0.3.0] - 2026-12-13
 

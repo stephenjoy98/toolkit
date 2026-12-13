@@ -50,15 +50,25 @@ model; copy its files and adapt them). Keep them true with every release, alongs
 - Any **server or extra component** gets its own README: endpoints, privacy rules it enforces, step-by-step
   setup/deploy, local development and test commands, and how to change its format safely.
 
-## Settings tiles in every app (user's rule, 2026-12-13)
+## Shared code: app-common (user's request, 2026-12-13)
 
-- Settings are Gmail-style tiles (approved mockup): `ui/SettingsGroup.kt`, the **same file in every app** (Toolkit's
-  is the master; copy it and change only the package line). `SettingsGroup(title) { tile(highlight) { SettingRow(...,
-  new = true) } }`; block-built pages (heat-map) use `TiledCard` + `TileGap()`. Each row its own tile, 2 dp gaps,
-  outer corners 24 dp (expressive) / 16 dp, inner 4 dp, `surfaceContainer`; a new feature's tile is
-  `primaryContainer` with a `NewBadge` until people have tried it. Theme buttons: Light · Dark · System.
-- Icons: Material **Round** (filled, rounded corners) everywhere: drawables from `tools/make_icons.py` with
-  `package/round`, Compose `Icons.Rounded` / `Icons.AutoMirrored.Rounded`.
+- **https://github.com/stephenjoy98/app-common** (public) holds everything the apps share, so one change reaches every
+  app: `AppTheme` (neutral schemes, Colours from wallpaper, Material expressive, `LocalExpressive`, `spatialSpring`),
+  Gmail-style settings tiles (`SettingsGroup(title) { tile(highlight) { SettingRow(..., new = true) } }`, `TiledCard` +
+  `TileGap()`, `NewBadge`), About parts (`AboutCard`, `LinkRow`, `FeaturesCard`, `FeatureRow`, `CreditsCard`, `MadeWith`,
+  `ClaudeMark`, `GITHUB_USER`), the apps list (`AppsSection`, `AppCatalog`, `CatalogInstallReceiver` + its manifest
+  entries), `SwipeSnackbarHost`, the JoyPixels flag and **every `ic_*` icon** (Material **Round**: filled, rounded
+  corners; new ones with app-common's `tools/make_icons.py`; Compose `Icons.Rounded` / `Icons.AutoMirrored.Rounded`).
+- It is the `app-common/` git submodule, built from source as Gradle module `:common` (settings.gradle.kts), with
+  `android.nonTransitiveRClass=false` so app code keeps writing `R.drawable.ic_*`. CI checks it out with
+  `submodules: recursive`; Dependabot (`gitsubmodule`) opens a PR when it moves. Clone with `--recurse-submodules` or
+  run `git submodule update --init`.
+- Change shared things **in app-common** (never fork a copy into an app): edit, build, push its `main`, then in each
+  app `git submodule update --remote app-common`, build, commit (version + CHANGELOG if people will see it). Keep its
+  API stable (new parameters get defaults). The app keeps only its own bits: a thin `ui/Theme.kt` that feeds its prefs
+  to `AppTheme`, its About text, `FEATURES` and `LIBRARIES`. Rules still apply: settings rows are tiles (outer corners
+  24 dp expressive / 16 dp, inner 4 dp, 2 dp gaps), a new feature's tile is highlighted with a NEW badge until people
+  have tried it, theme buttons Light · Dark · System.
 
 ## How to work here
 
@@ -69,8 +79,8 @@ model; copy its files and adapt them). Keep them true with every release, alongs
   taps through home grid/list, Link cleaner, recap, kind page, settings, About; Community recap and the opt-in sheet (declined)) and pushes results to
   the **`ci-screenshots`** branch: look at them before saying a change works. Keep tap labels in sync.
 - Server: `cd server && npm run check && npm test`.
-- Icons: `tools/make_icons.py` (Round = filled, rounded SVGs from npm `@material-design-icons/svg`). Launcher icon = Material
-  filled "handyman" in `ic_launcher_foreground/monochrome.xml`.
+- Icons live in app-common (`tools/make_icons.py` there). Launcher icon = Material filled "handyman" in
+  `ic_launcher_foreground/monochrome.xml` (stays in the app).
 
 ## Versioning
 
@@ -124,7 +134,7 @@ toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
 - Settings tiles (0.4.0, mockup approved 2026-12-13, shared with Mycopi and heat-map): `ui/SettingsGroup.kt`
   (`SettingsGroup(title) { tile(highlight) { SettingRow(..., new = true) } }`, Gmail-style: own tile per row, 2 dp gaps,
   outer corners 24 dp expressive / 16 dp, inner 4 dp, `surfaceContainer`; highlight = `primaryContainer` + `NewBadge`
-  in `primary`). Copy the file verbatim to other apps (package line only). Theme order Light · Dark · System
+  in `primary`), now in app-common. Theme order Light · Dark · System
   (`ThemeChoice`). "Remove every parameter" is highlighted until first turned on (`LinkSettings.removeAllTried`).
   Icons: Material **Round** (filled, rounded corners) everywhere since 0.4.0, the user's pick from 6 styles (2026-12-13).
 - Toolkit isn't in https://github.com/stephenjoy98/apps `apps.json` yet (that repo isn't in this session's scope);

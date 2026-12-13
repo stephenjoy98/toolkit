@@ -4,7 +4,8 @@ Thanks for helping. A few house rules keep Toolkit consistent with the owner's o
 
 - **Design first.** For a new or changed screen, open an issue with a sketch or mockup before writing code.
 - **Material 3, Material icons.** No emoji in the interface. Icons are vector drawables made from the Round set (filled, rounded corners)
-  of `@material-design-icons/svg` with `tools/make_icons.py`. Icon buttons get a tooltip (`TipIconButton`), every
+  of `@material-design-icons/svg`, kept in [app-common](https://github.com/stephenjoy98/app-common) with its
+  `tools/make_icons.py`. Shared look (theme, settings tiles, About parts) is changed there too, not copied here. Icon buttons get a tooltip (`TipIconButton`), every
   dialog is wide (`WideAlertDialog`).
 - **Private by default.** Nothing leaves the phone unless the user turns it on, and the app says exactly what.
 - **Versions.** The version lives only in `gradle.properties` (`appVersion`, SemVer). Every user-visible change

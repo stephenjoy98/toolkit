@@ -10,14 +10,6 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <!-- To see which of @stephenjoy98's other apps are installed (About › My apps) and open them. -->
-    <queries>
-        <intent>
-            <action android:name="android.intent.action.MAIN" />
-            <category android:name="android.intent.category.LAUNCHER" />
-        </intent>
-    </queries>
-
     <application
         android:name=".ToolkitApp"
         android:allowBackup="true"
@@ -87,9 +79,6 @@
             </intent-filter>
         </service>
 
-        <receiver
-            android:name=".apps.CatalogInstallReceiver"
-            android:exported="false" />
         <receiver
             android:name=".update.InstallReceiver"
             android:exported="false" />

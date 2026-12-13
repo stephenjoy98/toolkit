@@ -56,6 +56,7 @@ import io.github.stephenjoy98.toolkit.data.Prefs
 import io.github.stephenjoy98.toolkit.data.UpdateFrequency
 import io.github.stephenjoy98.toolkit.update.Updater
 import kotlinx.coroutines.launch
+import io.github.stephenjoy98.common.settings.*
 
 /** The update sheet is offered once per app session (MainActivity resets this after a while away). */
 internal object UpdatePrompt {
