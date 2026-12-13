@@ -4,6 +4,13 @@ Everything that changes in Toolkit, newest first. Versions follow [Semantic Vers
 first number goes up when something you rely on stops working the same way, the second for new features, the
 third for fixes. This file is shown in the app as "What's new" and under About › Changelog.
 
+## [0.4.1] - 2026-12-13
+
+### Changed
+
+- The list of my other apps on the About page shows straight away, even offline on a new install. It now comes from
+  the same shared library as the rest of the look.
+
 ## [0.4.0] - 2026-12-13
 
 ### Changed
