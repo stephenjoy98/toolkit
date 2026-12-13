@@ -1,8 +1,8 @@
 package io.github.stephenjoy98.toolkit.ui
 
 // Gmail-style settings tiles (approved from a mockup, 2026-12-13). The same file is used in every app (Toolkit,
-// Mycopi, heat-map): copy it verbatim and change only the package line. It needs MaterialIcon and LocalExpressive
-// from the app's own ui package.
+// Mycopi, heat-map): copy it verbatim and change only the package line. It needs LocalExpressive from the app's
+// own Theme.kt and nothing else from the app.
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
@@ -10,12 +10,16 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -25,7 +29,11 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -139,7 +147,7 @@ fun SettingRow(
             .padding(horizontal = 16.dp, vertical = if (subtitle == null) 16.dp else 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        MaterialIcon(icon, null, tint = sub)
+        Icon(painterResource(icon), contentDescription = null, tint = sub, modifier = Modifier.size(24.dp))
         Column(Modifier.weight(1f).padding(start = 16.dp, end = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(title, style = MaterialTheme.typography.bodyLarge, color = if (enabled) Color.Unspecified else sub,
@@ -151,4 +159,47 @@ fun SettingRow(
         if (dot) Box(Modifier.size(10.dp).background(MaterialTheme.colorScheme.error, CircleShape))
         if (checked != null) Switch(checked = checked, onCheckedChange = onChecked, enabled = enabled)
     }
+}
+
+/** The colour of the enclosing [TiledCard], which [TileGap] needs to round the tiles' inner corners. */
+val LocalTileCardColor = compositionLocalOf { Color.Unspecified }
+
+/**
+ * For pages written as one block of rows rather than a list of tiles (heat-map's settings sections): a card with
+ * the group's outer corners whose rows are split by [TileGap], so it looks exactly like a [SettingsGroup].
+ */
+@Composable
+fun TiledCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val color = MaterialTheme.colorScheme.surfaceContainer
+    Surface(
+        shape = RoundedCornerShape(if (LocalExpressive.current) 24.dp else 16.dp),
+        color = color,
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        CompositionLocalProvider(LocalTileCardColor provides color) { Column(content = content) }
+    }
+}
+
+/**
+ * The 2 dp break between two rows of a [TiledCard], in the page colour, with the 4 dp inner corners of the tiles
+ * above and below drawn in. Drawing just outside its own 2 dp is fine: the card clips to its shape.
+ */
+@Composable
+fun TileGap() {
+    val page = MaterialTheme.colorScheme.background
+    val card = LocalTileCardColor.current.takeIf { it != Color.Unspecified } ?: MaterialTheme.colorScheme.surfaceContainer
+    Spacer(
+        Modifier.fillMaxWidth().height(2.dp).drawBehind {
+            val r = 4.dp.toPx()
+            val w = size.width
+            val g = size.height
+            drawRect(page)
+            for ((left, centre) in listOf(0f to r, (w - r) to (w - r))) {
+                drawRect(page, Offset(left, -r), Size(r, r))
+                drawRect(page, Offset(left, g), Size(r, r))
+                drawCircle(card, r, Offset(centre, -r))
+                drawCircle(card, r, Offset(centre, g + r))
+            }
+        },
+    )
 }

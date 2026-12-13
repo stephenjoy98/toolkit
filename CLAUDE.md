@@ -50,6 +50,16 @@ model; copy its files and adapt them). Keep them true with every release, alongs
 - Any **server or extra component** gets its own README: endpoints, privacy rules it enforces, step-by-step
   setup/deploy, local development and test commands, and how to change its format safely.
 
+## Settings tiles in every app (user's rule, 2026-12-13)
+
+- Settings are Gmail-style tiles (approved mockup): `ui/SettingsGroup.kt`, the **same file in every app** (Toolkit's
+  is the master; copy it and change only the package line). `SettingsGroup(title) { tile(highlight) { SettingRow(...,
+  new = true) } }`; block-built pages (heat-map) use `TiledCard` + `TileGap()`. Each row its own tile, 2 dp gaps,
+  outer corners 24 dp (expressive) / 16 dp, inner 4 dp, `surfaceContainer`; a new feature's tile is
+  `primaryContainer` with a `NewBadge` until people have tried it. Theme buttons: Light · Dark · System.
+- Icons: Material **Round** (filled, rounded corners) everywhere: drawables from `tools/make_icons.py` with
+  `package/round`, Compose `Icons.Rounded` / `Icons.AutoMirrored.Rounded`.
+
 ## How to work here
 
 - Android SDK at `/opt/android-sdk` (reinstall in a new container: cmdline-tools + `sdkmanager "platform-tools"
