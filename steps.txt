@@ -1,0 +1,78 @@
+Toolkit 0.6.0 on 14 (API 34)
+Performing Streamed Install
+Success
+shared https://www.amazon.ca/dp/B0C1234567?tag=someone-20&ref_=nav_signin&th=1
+shared https://youtu.be/dQw4w9WgXcQ?si=AbCdEf123456
+shared https://www.instagram.com/p/C1abcDEF/?igsh=MTc4MmM1YmI2Ng==
+shared https://example.com/article?utm_source=newsletter&utm_medium=email&utm_campaign=december
+shared https://www.nytimes.com/2026/12/01/world/story.html?smid=tw-share&fbclid=IwAR0abc
+screenshot 00-share-toast
+Starting: Intent { cmp=io.github.stephenjoy98.toolkit/.ui.MainActivity }
+Status: ok
+LaunchState: WARM
+Activity: io.github.stephenjoy98.toolkit/.ui.MainActivity
+TotalTime: 4269
+WaitTime: 4289
+Complete
+dismissed a system 'not responding' dialog
+screenshot 01-home
+tapped desc "View: grid or list" at 880 212
+screenshot 02-view-menu
+tapped text "List" at 701 485
+screenshot 03-home-list
+tapped desc "View: grid or list" at 880 212
+tapped text "Group by kind" at 695 614
+screenshot 04-home-a-to-z
+tapped desc "View: grid or list" at 880 212
+tapped text "Group by kind" at 695 614
+tapped text "Grid" at 705 359
+tapped text "Link cleaner" at 159 1223
+screenshot 05-link-cleaner
+tapped text "Clean as you copy" at 437 602
+screenshot 06-setup-dialog
+tapped text "Not now" at 542 1700
+tapped text "See all" at 947 1948
+screenshot 07-history
+tapped desc "Your recap" at 880 212
+screenshot 08-recap-week
+tapped text "Month" at 415 590
+screenshot 09-recap-month
+tapped text "Year" at 915 590
+screenshot 10-recap-year
+tapped text "Campaign tags" at 271 1268
+screenshot 11-recap-kind
+tapped text "Community recap ›" at 540 2149
+screenshot 12-community-ask
+tapped text "No thanks" at 294 2212
+screenshot 12b-community
+tapped desc "Link cleaner settings" at 1006 212
+screenshot 13-link-settings
+tapped text "Remove every parameter" at 421 935
+screenshot 13b-remove-every-parameter-on
+tapped text "Remove every parameter" at 421 935
+tapped text "Add to the community recap" at 455 1813
+screenshot 13c-community-opt-in
+tapped text "No thanks" at 294 2212
+tapped text "Keep links" at 279 1340
+screenshot 14-keep-links
+tapped text "Last 50 links" at 334 906
+tapped text "Your own rules" at 323 946
+screenshot 15-own-rules
+screenshot 16-link-settings-bottom
+tapped desc "Settings" at 1006 212
+screenshot 17-settings
+tapped text "Light" at 316 872
+screenshot 18-settings-light
+screenshot 19-home-light
+tapped desc "Settings" at 1006 212
+tapped text "Dark" at 593 872
+tapped text "About Toolkit" at 309 2080
+screenshot 20-about
+screenshot 21-about-bottom
+screenshot 22-copy-watcher-toast
+logcat: 12-15 13:58:28.718  3297  3297 I CopyWatcher: Debug copy; service running: true
+logcat: 12-15 13:58:29.632  3297  3297 I CopyWatcher: Read the clipboard from the focus window: Cleaned
+copy watcher: cleaned from the focus window
+MISSING text "Link cleaner" (UI tree saved as missing-Link-cleaner-.xml)
+screenshot 23-after-copy
+No crashes
