@@ -11,6 +11,9 @@ third for fixes. This file is shown in the app as "What's new" and under About â
 - **Material 3 expressive everywhere**: single choices (Theme and the recap periods) are connected button groups: separate
   buttons, the chosen one filled and fully round, corners that morph with a little bounce. Pages and other moving
   parts animate on Material 3 expressive springs, and colours fade without bouncing.
+- **Predictive back, Material 3 expressive style**: swiping back from a page shrinks it, rounds its corners and leans
+  it with your finger, with the page you're going back to already showing behind it. Let go and it finishes from
+  there; change your mind and it springs back.
 - **Firmer vibration**: every kind of haptic is a step stronger.
 
 ## [0.5.0] - 2026-12-15
