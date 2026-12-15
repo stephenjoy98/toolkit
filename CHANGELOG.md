@@ -4,6 +4,17 @@ Everything that changes in Toolkit, newest first. Versions follow [Semantic Vers
 first number goes up when something you rely on stops working the same way, the second for new features, the
 third for fixes. This file is shown in the app as "What's new" and under About › Changelog.
 
+## [0.5.0] - 2026-12-15
+
+### Added
+
+- Vibration: every button, switch, tab and list row now buzzes, and each kind of action has its own feel: a light
+  tick for a tap, a softer one for picking from a list, a click for switching on and a low tick for switching off,
+  a double click when something worked, a rising buzz before something you can't undo, and a double thud when
+  something failed or was deleted. A cleaned link that's copied clicks twice and "nothing to clean" thuds (also from
+  the Quick Settings tile, share and the text menu); Clear history warns first. Settings → Feel → Vibration turns it
+  off (it also follows the phone's own touch feedback setting).
+
 ## [0.4.1] - 2026-12-13
 
 ### Changed

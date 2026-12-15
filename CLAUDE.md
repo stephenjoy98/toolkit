@@ -63,6 +63,10 @@ model; copy its files and adapt them). Keep them true with every release, alongs
   `android.nonTransitiveRClass=false` so app code keeps writing `R.drawable.ic_*`. CI checks it out with
   `submodules: recursive`; Dependabot (`gitsubmodule`) opens a PR when it moves. Clone with `--recurse-submodules` or
   run `git submodule update --init`.
+- **Haptics** (user, 2026-12-15: "different type of actions must have different haptic feel"): app-common's engine,
+  `tapped { }` / `tapped(Haptic.X) { }` / `switched { }` on every control, `Haptics.play(Haptic.X)` for outcomes
+  (CONFIRM copied/updated, REJECT nothing to clean/failed/cleared, WARNING before a destructive question, DONE);
+  never wrap `SettingRow`/About parts (they buzz already); Settings → Feel → `vibrationTile()`.
 - Change shared things **in app-common** (never fork a copy into an app): edit, build, push its `main`, then in each
   app `git submodule update --remote app-common`, build, commit (version + CHANGELOG if people will see it). Keep its
   API stable (new parameters get defaults). The app keeps only its own bits: a thin `ui/Theme.kt` that feeds its prefs

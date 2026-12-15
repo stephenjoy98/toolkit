@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.toolkit.ui.links
 
+import io.github.stephenjoy98.common.haptics.*
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.semantics.Role
@@ -117,7 +118,7 @@ fun LinkCleanerScreen(onBack: () -> Unit, open: (Page) -> Unit) {
             }
             RecapCard(color = MaterialTheme.colorScheme.surfaceContainerHigh) {
                 Row(
-                    Modifier.toggleable(value = on, role = Role.Switch, onValueChange = toggle),
+                    Modifier.toggleable(value = on, role = Role.Switch, onValueChange = switched(toggle)),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(
@@ -148,13 +149,13 @@ fun LinkCleanerScreen(onBack: () -> Unit, open: (Page) -> Unit) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("Recent", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.weight(1f))
-                        TextButton(onClick = { open(Page.LinkHistory) }) { Text("See all") }
+                        TextButton(onClick = tapped { open(Page.LinkHistory) }) { Text("See all") }
                     }
                     recent.forEach { HistoryRow(it) }
                 }
             }
 
-            RecapCard(Modifier.clickable { open(Page.Recap) }) {
+            RecapCard(Modifier.clickable(onClick = tapped { open(Page.Recap) })) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     MaterialIcon(R.drawable.ic_insights, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
@@ -195,13 +196,13 @@ fun LinkCleanerScreen(onBack: () -> Unit, open: (Page) -> Unit) {
                 }
             },
             confirm = {
-                TextButton(onClick = {
+                TextButton(onClick = tapped {
                     setup = false
                     LinkSettings.setWatchPaused(false)
                     runCatching { context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
                 }) { Text("Open settings") }
             },
-            dismiss = { TextButton(onClick = { setup = false }) { Text("Not now") } },
+            dismiss = { TextButton(onClick = tapped { setup = false }) { Text("Not now") } },
         )
     }
 }
@@ -225,12 +226,12 @@ private fun LastCopied(entry: HistoryEntry) {
                 MaterialIcon(R.drawable.ic_arrow_downward, null, Modifier.size(20.dp), MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(entry.cleaned, style = MaterialTheme.typography.bodyMedium)
                 AssistChip(
-                    onClick = {},
+                    onClick = tapped {},
                     label = { Text(removedLabel(entry)) },
                     leadingIcon = { MaterialIcon(R.drawable.ic_shield, null, Modifier.size(18.dp), Color(0xFF81C784)) },
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = {
+                    OutlinedButton(onClick = tapped(Haptic.CONFIRM) {
                         ClipboardCleaner.write(context, entry.original)
                         Toast.makeText(context, "Original link copied", Toast.LENGTH_SHORT).show()
                     }, modifier = Modifier.weight(1f)) {
@@ -238,7 +239,7 @@ private fun LastCopied(entry: HistoryEntry) {
                         Spacer(Modifier.size(8.dp))
                         Text("Copy original", maxLines = 1)
                     }
-                    OutlinedButton(onClick = {
+                    OutlinedButton(onClick = tapped {
                         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(entry.cleaned))) }
                     }, modifier = Modifier.weight(1f)) {
                         MaterialIcon(R.drawable.ic_open_in_new, null, Modifier.size(18.dp))
@@ -249,7 +250,7 @@ private fun LastCopied(entry: HistoryEntry) {
                 // The way out of "Remove every parameter" when it broke a link: keep that site's parameters from now
                 // on and put the link back on the clipboard cleaned the gentler way.
                 if (options.removeAll && entry.site.isNotEmpty() && entry.site !in options.keepParamsSites) {
-                    TextButton(onClick = {
+                    TextButton(onClick = tapped {
                         LinkSettings.setKeepParamsSites(options.keepParamsSites + entry.site)
                         scope.launch {
                             val fixed = withContext(Dispatchers.Default) {
@@ -315,7 +316,7 @@ private fun TestField() {
                                 r.links.flatMap { it.changes }
                             Text("Removed: " + names.joinToString(", ").ifEmpty { "nothing" }, style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            TextButton(onClick = {
+                            TextButton(onClick = tapped(Haptic.CONFIRM) {
                                 ClipboardCleaner.write(context, r.cleaned)
                                 Toast.makeText(context, "Cleaned link copied", Toast.LENGTH_SHORT).show()
                             }) { Text("Copy cleaned link") }
@@ -332,10 +333,10 @@ private fun TestField() {
 fun HistoryRow(entry: HistoryEntry, onDelete: (() -> Unit)? = null) {
     val context = LocalContext.current
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable {
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = tapped(Haptic.CONFIRM) {
             ClipboardCleaner.write(context, entry.cleaned)
             Toast.makeText(context, "Cleaned link copied", Toast.LENGTH_SHORT).show()
-        }.padding(vertical = 8.dp),
+        }).padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest), contentAlignment = Alignment.Center) {

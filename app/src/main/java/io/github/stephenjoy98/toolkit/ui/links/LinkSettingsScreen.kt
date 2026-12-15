@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.toolkit.ui.links
 
+import io.github.stephenjoy98.common.haptics.*
 import io.github.stephenjoy98.toolkit.ui.MaterialIcon
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Alignment
@@ -129,6 +130,7 @@ fun LinkSettingsScreen(onBack: () -> Unit, open: (Page) -> Unit) {
                             scope.launch {
                                 val error = RulesStore.update(context)
                                 rulesInfo++
+                                Haptics.play(if (error == null) Haptic.CONFIRM else Haptic.REJECT)
                                 Toast.makeText(context, error?.let { "Couldn't update: $it" } ?: "Rules updated", Toast.LENGTH_SHORT).show()
                             }
                         },
@@ -153,7 +155,7 @@ fun LinkSettingsScreen(onBack: () -> Unit, open: (Page) -> Unit) {
                         )
                     }
                 }
-                tile { SettingRow(R.drawable.ic_delete, "Clear history and counts", "Deletes every saved link and your recap", onClick = { confirmClear = true }) }
+                tile { SettingRow(R.drawable.ic_delete, "Clear history and counts", "Deletes every saved link and your recap", onClick = { Haptics.play(Haptic.WARNING); confirmClear = true }) }
             }
             SettingsGroup("When a link is cleaned") {
                 tile { SettingRow(R.drawable.ic_notifications, "Say \"Link cleaned\"", "A short pop-up with how many were removed",
@@ -186,8 +188,8 @@ fun LinkSettingsScreen(onBack: () -> Unit, open: (Page) -> Unit) {
                     OutlinedTextField(text, { text = it.trim() }, singleLine = true, placeholder = { Text("yourtag-20") }, modifier = Modifier.fillMaxWidth())
                 }
             },
-            confirm = { TextButton(onClick = { LinkSettings.setAmazonTag(text.ifEmpty { null }); editTag = false }) { Text("Save") } },
-            dismiss = { TextButton(onClick = { editTag = false }) { Text("Cancel") } },
+            confirm = { TextButton(onClick = tapped { LinkSettings.setAmazonTag(text.ifEmpty { null }); editTag = false }) { Text("Save") } },
+            dismiss = { TextButton(onClick = tapped { editTag = false }) { Text("Cancel") } },
         )
     }
     if (askCommunity) {
@@ -199,9 +201,9 @@ fun LinkSettingsScreen(onBack: () -> Unit, open: (Page) -> Unit) {
             title = "Clear history and counts?",
             text = { Text("Every saved link and all recap counts on this phone are deleted. This can't be undone.") },
             confirm = {
-                TextButton(onClick = { scope.launch(Dispatchers.IO) { LinkStore.clearAll() }; confirmClear = false }) { Text("Clear") }
+                TextButton(onClick = tapped(Haptic.REJECT) { scope.launch(Dispatchers.IO) { LinkStore.clearAll() }; confirmClear = false }) { Text("Clear") }
             },
-            dismiss = { TextButton(onClick = { confirmClear = false }) { Text("Cancel") } },
+            dismiss = { TextButton(onClick = tapped { confirmClear = false }) { Text("Cancel") } },
         )
     }
 }
@@ -281,7 +283,7 @@ private fun ChipEditor(title: String, hint: String, body: String, values: Set<St
             Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 OutlinedTextField(text, { text = it }, singleLine = true, placeholder = { Text(hint) }, modifier = Modifier.weight(1f))
-                TextButton(onClick = {
+                TextButton(onClick = tapped {
                     val v = normalise(text)
                     if (v.isNotEmpty()) onChange(values + v)
                     text = ""
@@ -289,7 +291,7 @@ private fun ChipEditor(title: String, hint: String, body: String, values: Set<St
             }
             androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 values.sorted().forEach { v ->
-                    InputChip(selected = false, onClick = { onChange(values - v) }, label = { Text(v) },
+                    InputChip(selected = false, onClick = tapped(Haptic.SELECT) { onChange(values - v) }, label = { Text(v) },
                         trailingIcon = { io.github.stephenjoy98.toolkit.ui.MaterialIcon(R.drawable.ic_close, "Remove $v") })
                 }
             }

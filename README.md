@@ -41,6 +41,8 @@ Links you copy often carry trackers: `utm_source`, `fbclid`, `gclid`, YouTube's 
 
 - Home screen with every tool in a grid or a list, grouped by kind or A to Z, with search.
 - Light, dark or system theme; colours from your wallpaper (Android 12+); Material expressive.
+- Vibration: a different buzz for each kind of action (tap, choose, switch on or off, link copied, nothing to
+  clean, clear history), from app-common's haptics engine; Settings → Feel → Vibration turns it off.
 - Updates from GitHub releases (stable, stable features only, or beta), and a list of my other apps on the About
   page.
 

@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.toolkit.ui.links
 
+import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -144,7 +145,7 @@ fun RecapScreen(onBack: () -> Unit, open: (Page) -> Unit) {
 
             // Only when this build has a community recap server (gradle property communityUrl).
             if (CommunityRecap.available) {
-                TextButton(onClick = { open(Page.Community) }, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 24.dp)) {
+                TextButton(onClick = tapped { open(Page.Community) }, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 24.dp)) {
                     Text("Community recap ›")
                 }
             }

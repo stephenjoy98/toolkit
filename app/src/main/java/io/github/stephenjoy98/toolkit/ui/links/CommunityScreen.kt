@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.toolkit.ui.links
 
+import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -91,7 +92,7 @@ fun CommunityScreen(onBack: () -> Unit) {
                 !CommunityRecap.available -> EmptyState(R.drawable.ic_groups, "Not set up", "This build of Toolkit has no community recap server.")
                 result == null -> Text("Loading…", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 data == null -> EmptyState(R.drawable.ic_groups, "Couldn't load the recap", result?.exceptionOrNull()?.message ?: "") {
-                    OutlinedButton(onClick = { retry++ }) { Text("Try again") }
+                    OutlinedButton(onClick = tapped { retry++ }) { Text("Try again") }
                 }
                 data.people == 0 -> EmptyState(R.drawable.ic_groups, "No reports yet", "Counts arrive once a month from people who chose to add theirs.")
                 else -> CommunityBody(data, mine, span)
@@ -190,7 +191,7 @@ private fun CommunityBody(data: CommunityData, mine: io.github.stephenjoy98.tool
 
         Text("Most removed trackers", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            data.params.take(12).forEach { SuggestionChip(onClick = {}, label = { Text(it.name) }) }
+            data.params.take(12).forEach { SuggestionChip(onClick = tapped {}, label = { Text(it.name) }) }
         }
     }
 }
@@ -256,8 +257,8 @@ fun CommunityOptInSheet(onDismiss: () -> Unit) {
             }
             Text("You can turn it off any time in Link cleaner settings.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedButton(onClick = { answer(false) }, modifier = Modifier.weight(1f)) { Text("No thanks") }
-                Button(onClick = { answer(true) }, modifier = Modifier.weight(1f)) { Text("Add my counts") }
+                OutlinedButton(onClick = tapped { answer(false) }, modifier = Modifier.weight(1f)) { Text("No thanks") }
+                Button(onClick = tapped { answer(true) }, modifier = Modifier.weight(1f)) { Text("Add my counts") }
             }
         }
     }
