@@ -88,7 +88,7 @@ model; copy its files and adapt them). Keep them true with every release, alongs
 
 ## Versioning
 
-`gradle.properties` → `appVersion` (currently **0.4.1**). versionCode = MAJOR*10000 + MINOR*100 + PATCH. Build
+`gradle.properties` → `appVersion` (currently **0.6.0**). versionCode = MAJOR*10000 + MINOR*100 + PATCH. Build
 fails without a `## [x.y.z]` CHANGELOG entry. Before 1.0 the update channel defaults to BETA. Keep README,
 THIRD_PARTY_NOTICES and About `FEATURES` in sync. Signing: `app/signing/dev.keystore` (pkcs12, alias dev, password
 toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
@@ -143,3 +143,12 @@ toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
   Icons: Material **Round** (filled, rounded corners) everywhere since 0.4.0, the user's pick from 6 styles (2026-12-13).
 - Listed in app-common's apps list (`common/src/main/assets/apps/apps.json` id `toolkit`, `icons/toolkit.png` from the launcher
   icon's safe zone, 2026-12-13). First stable release: v0.4.0 (2026-12-13).
+
+## M3 Expressive (user, 2026-12-15: "All UI, UX and animations follow M3 Expressive", in every app)
+
+- Motion: app-common's `spatialSpring()` (moves, sizes), `fastSpatialSpring()` (small parts, corners) and
+  `effectsSpring()` (colour, fades); no `tween`. Single choices: app-common's `ConnectedButtonGroup`, never
+  segmented buttons. material3 1.4.0 has no public expressive components, so build missing ones in app-common on the
+  M3 Expressive specs. Waypoint did it first (1.11.0); haptic strengths were raised a step in app-common the same day.
+- Predictive back: app-common's `PredictiveBackPages` (seekable: previous page behind, top page shrinks, rounds and
+  leans with the gesture) holds the page stack in `MainActivity`; Location Ticker's `PageHost` does the same its own way.
