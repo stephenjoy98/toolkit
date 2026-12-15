@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.toolkit.ui
 
+import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -67,6 +68,7 @@ fun SettingsScreen(onBack: () -> Unit, open: (Page) -> Unit) {
                     )
                 }
             }
+            SettingsGroup("Feel") { vibrationTile() }
             SettingsGroup("Tools") {
                 tile { SettingRow(R.drawable.ic_cleaning_services, "Link cleaner", "What gets removed, history and recap", onClick = { open(Page.LinkSettings) }) }
             }
@@ -89,7 +91,7 @@ fun <T> ChoiceDialog(title: String, options: List<T>, current: T, label: (T) -> 
             Column {
                 options.forEach { option ->
                     Row(
-                        Modifier.fillMaxWidth().selectable(option == current, onClick = { onPick(option) }, role = Role.RadioButton)
+                        Modifier.fillMaxWidth().selectable(option == current, onClick = tapped(Haptic.SELECT) { onPick(option) }, role = Role.RadioButton)
                             .padding(vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -99,7 +101,7 @@ fun <T> ChoiceDialog(title: String, options: List<T>, current: T, label: (T) -> 
                 }
             }
         },
-        confirm = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirm = { TextButton(onClick = tapped(onClick = onDismiss)) { Text("Cancel") } },
     )
 }
 
@@ -114,7 +116,7 @@ fun ThemeChoice(theme: ThemeMode, onPick: (ThemeMode) -> Unit) {
         modes.forEachIndexed { i, (mode, label) ->
             SegmentedButton(
                 selected = theme == mode,
-                onClick = { onPick(mode) },
+                onClick = tapped(Haptic.SELECT) { onPick(mode) },
                 shape = SegmentedButtonDefaults.itemShape(i, modes.size),
             ) { Text(label) }
         }

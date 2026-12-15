@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.toolkit.ui.links
 
+import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -112,7 +113,7 @@ object ChartColors {
 fun SpanPicker(spans: List<RecapSpan>, selected: RecapSpan, onPick: (RecapSpan) -> Unit, modifier: Modifier = Modifier) {
     SingleChoiceSegmentedButtonRow(modifier.fillMaxWidth()) {
         spans.forEachIndexed { i, span ->
-            SegmentedButton(selected = span == selected, onClick = { onPick(span) }, shape = SegmentedButtonDefaults.itemShape(i, spans.size)) {
+            SegmentedButton(selected = span == selected, onClick = tapped(Haptic.SELECT) { onPick(span) }, shape = SegmentedButtonDefaults.itemShape(i, spans.size)) {
                 Text(span.label)
             }
         }
@@ -194,7 +195,7 @@ fun KindBar(parts: List<Pair<TrackerKind, Long>>, modifier: Modifier = Modifier)
 @Composable
 fun KindRow(kind: TrackerKind, count: Long, total: Long, onClick: (() -> Unit)?) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).let { if (onClick != null) it.clickable(onClick = onClick) else it }
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).let { if (onClick != null) it.clickable(onClick = tapped(onClick = onClick)) else it }
             .padding(vertical = 10.dp, horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

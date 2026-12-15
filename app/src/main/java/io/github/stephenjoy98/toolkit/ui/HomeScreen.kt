@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.toolkit.ui
 
+import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -94,19 +95,19 @@ fun HomeScreen(open: (Page) -> Unit) {
                                 text = { Text("Grid") },
                                 leadingIcon = { MaterialIcon(R.drawable.ic_grid_view, null) },
                                 trailingIcon = { if (layout == HomeLayout.GRID) MaterialIcon(R.drawable.ic_check, null) },
-                                onClick = { Prefs.setHomeLayout(HomeLayout.GRID); viewMenu = false },
+                                onClick = tapped { Prefs.setHomeLayout(HomeLayout.GRID); viewMenu = false },
                             )
                             DropdownMenuItem(
                                 text = { Text("List") },
                                 leadingIcon = { MaterialIcon(R.drawable.ic_view_list, null) },
                                 trailingIcon = { if (layout == HomeLayout.LIST) MaterialIcon(R.drawable.ic_check, null) },
-                                onClick = { Prefs.setHomeLayout(HomeLayout.LIST); viewMenu = false },
+                                onClick = tapped { Prefs.setHomeLayout(HomeLayout.LIST); viewMenu = false },
                             )
                             HorizontalDivider()
                             DropdownMenuItem(
                                 text = { Text("Group by kind") },
                                 trailingIcon = { Checkbox(checked = grouped, onCheckedChange = null) },
-                                onClick = { Prefs.setHomeGrouped(!grouped) },
+                                onClick = tapped { Prefs.setHomeGrouped(!grouped) },
                             )
                         }
                     }
@@ -131,9 +132,9 @@ fun HomeScreen(open: (Page) -> Unit) {
                         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 12.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        FilterChip(groupFilter == null, onClick = { groupFilter = null }, label = { Text("All") })
+                        FilterChip(groupFilter == null, onClick = tapped(Haptic.SELECT) { groupFilter = null }, label = { Text("All") })
                         groupsPresent.forEach { g ->
-                            FilterChip(groupFilter == g.name, onClick = { groupFilter = if (groupFilter == g.name) null else g.name }, label = { Text(g.label) })
+                            FilterChip(groupFilter == g.name, onClick = tapped(Haptic.SELECT) { groupFilter = if (groupFilter == g.name) null else g.name }, label = { Text(g.label) })
                         }
                     }
                 }
@@ -193,7 +194,7 @@ private fun SearchField(value: String, onChange: (String) -> Unit) {
 @Composable
 private fun ToolTile(tool: Tool, onClick: () -> Unit) {
     Column(
-        Modifier.clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceContainer).clickable(onClick = onClick)
+        Modifier.clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceContainer).clickable(onClick = tapped(onClick = onClick))
             .padding(vertical = 12.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -214,7 +215,7 @@ private fun ToolTile(tool: Tool, onClick: () -> Unit) {
 private fun ToolRow(tool: Tool, showGroup: Boolean, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainer)
-            .clickable(onClick = onClick).padding(12.dp),
+            .clickable(onClick = tapped(onClick = onClick)).padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(

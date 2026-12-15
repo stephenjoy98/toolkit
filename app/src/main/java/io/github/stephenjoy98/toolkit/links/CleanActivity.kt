@@ -1,5 +1,7 @@
 package io.github.stephenjoy98.toolkit.links
 
+import io.github.stephenjoy98.common.haptics.*
+
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -52,6 +54,7 @@ class CleanActivity : Activity() {
         scope.launch {
             val outcome = ClipboardCleaner.cleanClipboard(applicationContext, source)
             // From the tile the user asked explicitly, so say something even when there was nothing to do.
+            Haptics.play(applicationContext, if (outcome is ClipboardCleaner.Outcome.Cleaned) Haptic.CONFIRM else Haptic.REJECT)
             if (fromTile && outcome !is ClipboardCleaner.Outcome.Cleaned) {
                 val text = if (outcome is ClipboardCleaner.Outcome.AlreadyClean) "Link is already clean" else "No link on the clipboard"
                 Toast.makeText(applicationContext, text, Toast.LENGTH_SHORT).show()
@@ -66,14 +69,19 @@ class CleanActivity : Activity() {
         scope.launch {
             when (val outcome = ClipboardCleaner.clean(applicationContext, text, callingPackage)) {
                 is ClipboardCleaner.Outcome.Cleaned -> {
+                    Haptics.play(applicationContext, Haptic.CONFIRM)
                     ClipboardCleaner.write(applicationContext, outcome.result.cleaned)
                     Toast.makeText(applicationContext, ClipboardCleaner.summary(outcome.result) + " · copied", Toast.LENGTH_SHORT).show()
                 }
                 ClipboardCleaner.Outcome.AlreadyClean -> {
+                    Haptics.play(applicationContext, Haptic.TAP)
                     ClipboardCleaner.write(applicationContext, text)
                     Toast.makeText(applicationContext, "Link is already clean · copied", Toast.LENGTH_SHORT).show()
                 }
-                ClipboardCleaner.Outcome.NoLink -> Toast.makeText(applicationContext, "No link to clean", Toast.LENGTH_SHORT).show()
+                ClipboardCleaner.Outcome.NoLink -> {
+                    Haptics.play(applicationContext, Haptic.REJECT)
+                    Toast.makeText(applicationContext, "No link to clean", Toast.LENGTH_SHORT).show()
+                }
             }
             finish()
         }
@@ -85,6 +93,7 @@ class CleanActivity : Activity() {
         started = true
         scope.launch {
             val outcome = ClipboardCleaner.clean(applicationContext, text, callingPackage)
+            Haptics.play(applicationContext, if (outcome is ClipboardCleaner.Outcome.Cleaned) Haptic.CONFIRM else Haptic.REJECT)
             if (outcome is ClipboardCleaner.Outcome.Cleaned) {
                 if (readOnly) {
                     ClipboardCleaner.write(applicationContext, outcome.result.cleaned)
