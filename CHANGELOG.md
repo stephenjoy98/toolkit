@@ -4,6 +4,15 @@ Everything that changes in Toolkit, newest first. Versions follow [Semantic Vers
 first number goes up when something you rely on stops working the same way, the second for new features, the
 third for fixes. This file is shown in the app as "What's new" and under About › Changelog.
 
+## [0.6.0] - 2026-12-15
+
+### Changed
+
+- **Material 3 expressive everywhere**: single choices (Theme and the recap periods) are connected button groups: separate
+  buttons, the chosen one filled and fully round, corners that morph with a little bounce. Pages and other moving
+  parts animate on Material 3 expressive springs, and colours fade without bouncing.
+- **Firmer vibration**: every kind of haptic is a step stronger.
+
 ## [0.5.0] - 2026-12-15
 
 ### Added

@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.toolkit.ui.links
 
+import io.github.stephenjoy98.common.ui.ConnectedButtonGroup
 import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -15,9 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -111,13 +109,13 @@ object ChartColors {
 /** Week / Month / Quarter / Year buttons. */
 @Composable
 fun SpanPicker(spans: List<RecapSpan>, selected: RecapSpan, onPick: (RecapSpan) -> Unit, modifier: Modifier = Modifier) {
-    SingleChoiceSegmentedButtonRow(modifier.fillMaxWidth()) {
-        spans.forEachIndexed { i, span ->
-            SegmentedButton(selected = span == selected, onClick = tapped(Haptic.SELECT) { onPick(span) }, shape = SegmentedButtonDefaults.itemShape(i, spans.size)) {
-                Text(span.label)
-            }
-        }
-    }
+    ConnectedButtonGroup(
+        labels = spans.map { it.label },
+        selected = spans.indexOf(selected),
+        onSelect = { onPick(spans[it]) },
+        modifier = modifier.fillMaxWidth(),
+        showCheck = false,
+    )
 }
 
 /** "‹ December 2026 ›" with arrows that stop at [canBack] / [canForward]. */

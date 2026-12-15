@@ -1,5 +1,9 @@
 package io.github.stephenjoy98.toolkit.ui
 
+import androidx.compose.animation.core.spring
+import androidx.compose.ui.unit.IntOffset
+import io.github.stephenjoy98.common.theme.effectsSpring
+import io.github.stephenjoy98.common.theme.LocalExpressive
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -9,7 +13,6 @@ import androidx.activity.compose.PredictiveBackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -246,12 +249,19 @@ private fun App(requested: String?, onHandled: () -> Unit) {
         }
     }
 
+    // Material 3 expressive motion: pages slide on the spatial spring (a little bounce with Material expressive) and
+
+    // fade on the effects spring.
+
+    val expressive = LocalExpressive.current
+
     AnimatedContent(
         targetState = stack.lastOrNull(),
         transitionSpec = {
             val dir = if (popping) -1 else 1
-            (slideInHorizontally(tween(300)) { dir * it / 5 } + fadeIn(tween(300)))
-                .togetherWith(slideOutHorizontally(tween(300)) { -dir * it / 5 } + fadeOut(tween(200)))
+            val slide = if (expressive) spring<IntOffset>(dampingRatio = 0.8f, stiffness = 380f) else spring(stiffness = 600f)
+            (slideInHorizontally(slide) { dir * it / 5 } + fadeIn(effectsSpring()))
+                .togetherWith(slideOutHorizontally(slide) { -dir * it / 5 } + fadeOut(effectsSpring()))
         },
         label = "pages",
     ) { page ->
