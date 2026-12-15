@@ -106,8 +106,11 @@ jobs:
   # Installs the debug APK on an Android emulator, taps through the main screens and saves screenshots, a
   # screen recording and the logs (tools/emulator-smoke.sh). Results are uploaded as an artifact and pushed to
   # the ci-screenshots branch, so they can be looked at without signing in. Fails only if the app crashes.
+  # Runs on work branches (every pull request's head) only: a merge to main brings the same code the pull request
+  # already ran, so main just builds and publishes.
   emulator:
     needs: build
+    if: github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
