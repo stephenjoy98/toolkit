@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.toolkit.ui
 
+import io.github.stephenjoy98.common.winter.ProvideSnow
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,5 +28,5 @@ fun isDarkTheme(): Boolean {
 fun ToolkitTheme(dark: Boolean = isDarkTheme(), content: @Composable () -> Unit) {
     val dynamic by Prefs.dynamicColor.collectAsStateWithLifecycle()
     val expressive by Prefs.expressive.collectAsStateWithLifecycle()
-    AppTheme(dark = dark, dynamicColor = dynamic, expressive = expressive, content = content)
+    AppTheme(dark = dark, dynamicColor = dynamic, expressive = expressive) { ProvideSnow(content) }
 }

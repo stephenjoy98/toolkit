@@ -4,6 +4,19 @@ Everything that changes in Toolkit, newest first. Versions follow [Semantic Vers
 first number goes up when something you rely on stops working the same way, the second for new features, the
 third for fixes. This file is shown in the app as "What's new" and under About › Changelog.
 
+## [0.7.0] - 2026-12-22
+
+### Added
+
+- A winter theme: snow falls slowly in front of the pages and settles in a drift of its own on top of every card,
+  chip and button. It's on by itself from December to February; Settings → Appearance → Winter turns it off or on.
+
+### Changed
+
+- A floating dock at the bottom, the same in all my apps: Tools · Settings, with Tools always on the left and Settings
+  always on the right. Settings moved there from the top bar.
+- What's new after an update is short: each change in a few words, newest first; All the notes shows them in full.
+
 ## [0.6.0] - 2026-12-15
 
 ### Changed

@@ -273,6 +273,26 @@ tap text "Link cleaner"
 shot 23-after-copy 3
 back
 
+# 1.x (2026-12-22): the winter switch, then What's new after an update (short, then all the notes). Pretends the
+# last version seen was 0.5.0 and opens the app again.
+adb shell am force-stop "$PKG"; sleep 1
+adb shell am start -W -n "$PKG/.ui.MainActivity" > /dev/null
+sleep 3
+shot 90-home-dock 2
+tap desc "Settings"
+tap_scrolling text "Winter"
+shot 91-winter-switched 2
+tap_scrolling text "Winter"
+shot 92-winter-back 2
+adb shell am force-stop "$PKG"; sleep 1
+adb shell "run-as $PKG sed -i 's|name=\"last_seen_version\">[^<]*<|name=\"last_seen_version\">0.5.0<|' shared_prefs/toolkit.xml"
+adb shell am start -W -n "$PKG/.ui.MainActivity" > /dev/null
+shot 93-whats-new-short 6
+tap text "All the notes"
+shot 94-whats-new-all 3
+tap text "Got it"
+shot 95-after-whats-new 2
+
 kill "$REC" 2> /dev/null
 sleep 3
 adb pull /sdcard/run.mp4 "$OUT/run.mp4" > /dev/null 2>&1 || note "no screen recording"
