@@ -1,5 +1,7 @@
 package io.github.stephenjoy98.toolkit.ui
 
+import io.github.stephenjoy98.common.ui.LocalDockInset
+import io.github.stephenjoy98.common.winter.winterTile
 import io.github.stephenjoy98.common.ui.ConnectedButtonGroup
 import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.foundation.layout.Column
@@ -59,6 +61,7 @@ fun SettingsScreen(onBack: () -> Unit, open: (Page) -> Unit) {
                         onChecked = Prefs::setDynamicColor,
                     )
                 }
+                winterTile()
                 tile {
                     SettingRow(
                         R.drawable.ic_auto_awesome, "Material expressive", "Rounder shapes and springier motion",
@@ -74,7 +77,7 @@ fun SettingsScreen(onBack: () -> Unit, open: (Page) -> Unit) {
                 tile { SettingRow(R.drawable.ic_system_update, "Updates", updateStatus(), dot = updateWaiting(), onClick = { open(Page.Updates) }) }
                 tile { SettingRow(R.drawable.ic_info, "About Toolkit", "Version ${BuildConfig.VERSION_NAME}", onClick = { open(Page.About) }) }
             }
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(24.dp + LocalDockInset.current))
         }
     }
 }

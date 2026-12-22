@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.toolkit.ui
 
+import io.github.stephenjoy98.common.ui.LocalDockInset
 import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -111,7 +112,6 @@ fun HomeScreen(open: (Page) -> Unit) {
                             )
                         }
                     }
-                    TipIconButton(R.drawable.ic_settings, "Settings", { open(Page.Settings) })
                 },
                 scrollBehavior = scroll,
             )
@@ -121,7 +121,7 @@ fun HomeScreen(open: (Page) -> Unit) {
         LazyVerticalGrid(
             columns = columns,
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp + LocalDockInset.current),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
