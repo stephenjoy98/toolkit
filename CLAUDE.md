@@ -156,4 +156,4 @@ toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
   `AppDock` (Tools · Settings; home always left, Settings always right, the rest is this app's), shown on the first page and
   on Settings; the top bar's gear is gone. What's new is app-common's short `WhatsNewSheet` (`changelog/`, this app's
   own `data/Changelog.kt` removed). Winter theme: `ProvideSnow` in the theme, `Snowfall()` over the app,
-  `winterTile()` in Settings → Look.
+  `winterTile()` in Settings → Appearance.

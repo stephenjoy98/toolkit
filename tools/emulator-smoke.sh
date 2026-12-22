@@ -274,7 +274,7 @@ shot 23-after-copy 3
 back
 
 # 1.x (2026-12-22): the winter switch, then What's new after an update (short, then all the notes). Pretends the
-# last version seen was 1.0.0 and opens the app again.
+# last version seen was 0.5.0 and opens the app again.
 adb shell am force-stop "$PKG"; sleep 1
 adb shell am start -W -n "$PKG/.ui.MainActivity" > /dev/null
 sleep 3
@@ -285,7 +285,7 @@ shot 91-winter-switched 2
 tap_scrolling text "Winter"
 shot 92-winter-back 2
 adb shell am force-stop "$PKG"; sleep 1
-adb shell "run-as $PKG sed -i 's|name=\"last_seen_version\">[^<]*<|name=\"last_seen_version\">1.0.0<|' shared_prefs/toolkit.xml"
+adb shell "run-as $PKG sed -i 's|name=\"last_seen_version\">[^<]*<|name=\"last_seen_version\">0.5.0<|' shared_prefs/toolkit.xml"
 adb shell am start -W -n "$PKG/.ui.MainActivity" > /dev/null
 shot 93-whats-new-short 6
 tap text "All the notes"
