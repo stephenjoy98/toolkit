@@ -42,12 +42,14 @@ Links you copy often carry trackers: `utm_source`, `fbclid`, `gclid`, YouTube's 
 - Home screen with every tool in a grid or a list, grouped by kind or A to Z, with search.
 - Light, dark or system theme; colours from your wallpaper (Android 12+); Material expressive.
 - Vibration: a different buzz for each kind of action (tap, choose, switch on or off, link copied, nothing to
-  clean, clear history), from app-common's haptics engine; Settings → Feel → Vibration turns it off.
+  clean, clear history), from app-common's haptics engine; Settings → Look and feel → Vibration turns it off.
 - Updates from GitHub releases (stable, stable features only, or beta), and a list of my other apps on the About
   page.
+- **Settings**: one short page of sections, each with a page of its own, in the same order in all my apps: Look and feel,
+  Link cleaner, Updates, About.
 - **Dock**: a floating dock at the bottom, the same in all my apps: Tools · Settings.
-- **Winter**: from December to February snow falls over the pages and settles on the cards (Settings → Appearance
-  → Winter turns it off or on).
+- **Winter**: from December to February snow falls over the pages and settles on the cards (Settings → Look and
+  feel → Winter turns it off or on).
 
 ## Install
 

@@ -4,6 +4,15 @@ Everything that changes in Toolkit, newest first. Versions follow [Semantic Vers
 first number goes up when something you rely on stops working the same way, the second for new features, the
 third for fixes. This file is shown in the app as "What's new" and under About › Changelog.
 
+## [0.8.0] - 2026-12-23
+
+### Changed
+
+- **Settings is one short page** of sections instead of a long list, in the same order in all my apps: Look and feel first, then
+  Link cleaner, and Updates and About last. Nothing was removed.
+- Link cleaner's own settings are five short pages: What gets removed, Change links, Rules, History and recap, and When
+  a link is cleaned.
+
 ## [0.7.0] - 2026-12-22
 
 ### Added
