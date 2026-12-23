@@ -112,4 +112,11 @@ The first page and Settings share app-common's `AppDock` (home tab on the left, 
 app), drawn by `MainActivity` over the page stack; pages leave `LocalDockInset` free at the bottom. What's new after
 an update is app-common's short `WhatsNewSheet`, reading the bundled CHANGELOG.md with app-common's `Changelog`.
 The winter theme is app-common's `winter` package: `ProvideSnow` in the theme, `Snowfall()` over the app and
-`winterTile()` in Settings → Look.
+`winterTile()` in Settings → Look and feel.
+
+## Settings as a tree
+
+The first page is app-common's `SettingsTree`, which decides the order in every app. All of it is in `ui/SettingsScreen.kt`:
+`SettingsScreen`: Look and feel (`LookScreen`), Link cleaner (`ui/links/LinkSettingsScreen.kt`: `LinkSettingsScreen` opens
+`LinkRemovedScreen`, `LinkChangeScreen`, `LinkRulesScreen`, `LinkKeptScreen` and `LinkAfterScreen`), Updates, About. A new
+tool with settings gets a `section(…)` in `SettingsScreen`, or a new `section(…)` with its own `Page` in `MainActivity`; never as a tile on the first page.

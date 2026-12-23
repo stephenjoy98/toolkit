@@ -214,9 +214,15 @@ back
 back
 tap desc "Link cleaner settings"
 shot 13-link-settings 3
+# Its five short pages (0.8.0).
+tap text "What gets removed"
+shot 13a-what-gets-removed 2
 tap text "Remove every parameter"
 shot 13b-remove-every-parameter-on 2
 tap text "Remove every parameter"
+back
+tap text "History and recap"
+shot 13d-history-and-recap 2
 # Opens the opt-in sheet and declines: the emulator must never send a report to the real server.
 tap_scrolling text "Add to the community recap"
 shot 13c-community-opt-in 2
@@ -225,24 +231,38 @@ tap_scrolling text "Keep links"
 shot 14-keep-links 2
 tap text "Last 50 links"
 sleep 1
-tap_scrolling text "Your own rules"
+back
+tap text "Change links"
+shot 14b-change-links 2
+back
+tap text "Rules"
+shot 14c-rules 2
+tap text "Your own rules"
 shot 15-own-rules 3
 back
-adb shell input swipe 540 1700 540 400 300
-shot 16-link-settings-bottom 2
+back
+tap text "When a link is cleaned"
+shot 16-when-cleaned 2
+back
 back
 back
 
 # Settings, the light theme, About and the changelog.
 tap desc "Settings"
 shot 17-settings 3
+tap text "Look and feel"
+shot 17b-look 2
 tap text "Light"
-shot 18-settings-light 3
+shot 18-look-light 3
+back
+shot 18b-settings-light 2
 back
 shot 19-home-light 3
 tap desc "Settings"
+tap text "Look and feel"
 tap text "Dark"
 sleep 1
+back
 tap_scrolling text "About Toolkit"
 shot 20-about 4
 adb shell input swipe 540 1700 540 400 300
@@ -280,6 +300,7 @@ adb shell am start -W -n "$PKG/.ui.MainActivity" > /dev/null
 sleep 3
 shot 90-home-dock 2
 tap desc "Settings"
+tap text "Look and feel"
 tap_scrolling text "Winter"
 shot 91-winter-switched 2
 tap_scrolling text "Winter"

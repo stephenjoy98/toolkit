@@ -1,15 +1,10 @@
 package io.github.stephenjoy98.toolkit.ui.links
 
+import io.github.stephenjoy98.toolkit.ui.SettingsPage
 import io.github.stephenjoy98.common.haptics.*
 import io.github.stephenjoy98.toolkit.ui.MaterialIcon
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Alignment
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Surface
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.BorderStroke
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -50,7 +45,6 @@ import io.github.stephenjoy98.toolkit.ui.ChoiceDialog
 import io.github.stephenjoy98.toolkit.ui.EmptyState
 import io.github.stephenjoy98.toolkit.ui.Page
 import io.github.stephenjoy98.toolkit.ui.PageScaffold
-import io.github.stephenjoy98.toolkit.ui.SectionHeader
 import androidx.compose.foundation.layout.height
 import io.github.stephenjoy98.toolkit.ui.WideAlertDialog
 import kotlinx.coroutines.Dispatchers
@@ -61,122 +55,76 @@ import java.util.Date
 import io.github.stephenjoy98.common.settings.*
 
 /**
- * Link cleaner settings (mockups 11-13). Every switch here maps to one key in [LinkSettings]; the switches under
- * "What gets removed" and "Change links" end up in [io.github.stephenjoy98.toolkit.links.CleanOptions].
+ * Settings › Link cleaner, also behind the gear on the Link cleaner's page: its settings in five short pages (user,
+ * 2026-12-23). Every switch in them maps to one key in [LinkSettings]; those in [LinkRemovedScreen] and
+ * [LinkChangeScreen] end up in [io.github.stephenjoy98.toolkit.links.CleanOptions].
  */
 @Composable
-fun LinkSettingsScreen(onBack: () -> Unit, open: (Page) -> Unit) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
+fun LinkSettingsScreen(onBack: () -> Unit, open: (Page) -> Unit) = SettingsPage("Link cleaner", onBack) {
+    SettingsGroup(null) {
+        // Marked new until "Remove every parameter", which is in there, has been turned on once.
+        section(R.drawable.ic_shield, "What gets removed", "Trackers, affiliate tags, redirects", new = !LinkSettings.removeAllTried) { open(Page.LinkRemoved) }
+        section(R.drawable.ic_link, "Change links", "FxBluesky, short YouTube, Amazon tag") { open(Page.LinkChange) }
+        section(R.drawable.ic_rule, "Rules", "ClearURLs list, your own rules") { open(Page.LinkRules) }
+    }
+    Spacer(Modifier.height(14.dp))
+    SettingsGroup(null) {
+        section(R.drawable.ic_history, "History and recap", if (CommunityRecap.available) "What's kept, community recap, clear" else "What's kept, clear") { open(Page.LinkKept) }
+        section(R.drawable.ic_content_paste, "When a link is cleaned", "Pop-up, clean when Toolkit opens") { open(Page.LinkAfter) }
+    }
+}
+
+/** Link cleaner › What gets removed. */
+@Composable
+fun LinkRemovedScreen(onBack: () -> Unit) {
     val o by LinkSettings.options.collectAsStateWithLifecycle()
     val expand by LinkSettings.expandShort.collectAsStateWithLifecycle()
-    val updateRules by LinkSettings.updateRules.collectAsStateWithLifecycle()
-    val keep by LinkSettings.keep.collectAsStateWithLifecycle()
-    val countStats by LinkSettings.countStats.collectAsStateWithLifecycle()
-    val community by LinkSettings.community.collectAsStateWithLifecycle()
-    val toast by LinkSettings.toast.collectAsStateWithLifecycle()
-    val cleanOnOpen by LinkSettings.cleanOnOpen.collectAsStateWithLifecycle()
-    var pickKeep by remember { mutableStateOf(false) }
-    var editTag by remember { mutableStateOf(false) }
-    var askCommunity by remember { mutableStateOf(false) }
-    var confirmClear by remember { mutableStateOf(false) }
-    var rulesInfo by remember { mutableStateOf(0) } // bumped after an update to re-read the site count
-    val sites by produceState(0, rulesInfo) { value = withContext(Dispatchers.Default) { RulesStore.siteCount(context) } }
+    SettingsPage("What gets removed", onBack) {
+        SettingsGroup(null) {
+            tile { SettingRow(R.drawable.ic_shield, "Trackers", "utm_…, fbclid, gclid, igsh, si, nbt…",
+                checked = o.trackers, onChecked = { LinkSettings.setSwitch("trackers", it) }) }
+            // Highlighted with a NEW badge until it has been turned on once (approved mockup, 2026-12-13).
+            val newRemoveAll = !LinkSettings.removeAllTried
+            tile(highlight = newRemoveAll) {
+                SettingRow(R.drawable.ic_cleaning_services, "Remove every parameter",
+                    "Like linkcleaner.app: catches trackers no list knows yet. Keeps only what a page needs (YouTube v=, " +
+                        "search q=, product variants). If a site breaks, keep its parameters from the result.",
+                    checked = o.removeAll, onChecked = { LinkSettings.setSwitch("remove_all", it) }, new = newRemoveAll)
+            }
+            tile { SettingRow(R.drawable.ic_block, "Affiliate and referral tags", "Amazon tag=, ref=, eBay campid…",
+                checked = o.affiliate, onChecked = { LinkSettings.setSwitch("affiliate", it) }) }
+            tile { SettingRow(R.drawable.ic_link_off, "Unwrap redirect links", "google.com/url, l.facebook.com…",
+                checked = o.unwrapRedirects, onChecked = { LinkSettings.setSwitch("unwrap", it) }) }
+            tile { SettingRow(R.drawable.ic_travel_explore, "Expand short links", "bit.ly, tinyurl… asks the short-link site, so it needs the internet",
+                checked = expand, onChecked = LinkSettings::setExpandShort) }
+        }
+    }
+}
 
-    PageScaffold("Link cleaner settings", onBack) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).navigationBarsPadding()) {
-            SettingsGroup("What gets removed") {
-                tile { SettingRow(R.drawable.ic_shield, "Trackers", "utm_…, fbclid, gclid, igsh, si, nbt…",
-                    checked = o.trackers, onChecked = { LinkSettings.setSwitch("trackers", it) }) }
-                // Highlighted with a NEW badge until it has been turned on once (approved mockup, 2026-12-13).
-                val newRemoveAll = !LinkSettings.removeAllTried
-                tile(highlight = newRemoveAll) {
-                    SettingRow(R.drawable.ic_cleaning_services, "Remove every parameter",
-                        "Like linkcleaner.app: catches trackers no list knows yet. Keeps only what a page needs (YouTube v=, " +
-                            "search q=, product variants). If a site breaks, keep its parameters from the result.",
-                        checked = o.removeAll, onChecked = { LinkSettings.setSwitch("remove_all", it) }, new = newRemoveAll)
-                }
-                tile { SettingRow(R.drawable.ic_block, "Affiliate and referral tags", "Amazon tag=, ref=, eBay campid…",
-                    checked = o.affiliate, onChecked = { LinkSettings.setSwitch("affiliate", it) }) }
-                tile { SettingRow(R.drawable.ic_link_off, "Unwrap redirect links", "google.com/url, l.facebook.com…",
-                    checked = o.unwrapRedirects, onChecked = { LinkSettings.setSwitch("unwrap", it) }) }
-                tile { SettingRow(R.drawable.ic_travel_explore, "Expand short links", "bit.ly, tinyurl… asks the short-link site, so it needs the internet",
-                    checked = expand, onChecked = LinkSettings::setExpandShort) }
-            }
-            SettingsGroup("Change links") {
-                tile { SettingRow(R.drawable.ic_alternate_email, "Bluesky → FxBluesky", "Rich previews in Discord, Slack, Telegram",
-                    checked = o.fxBluesky, onChecked = { LinkSettings.setSwitch("fx_bluesky", it) }) }
-                tile { SettingRow(R.drawable.ic_tag, "X / Twitter → FxTwitter", "Rich previews via FxEmbed",
-                    checked = o.fxTwitter, onChecked = { LinkSettings.setSwitch("fx_twitter", it) }) }
-                tile { SettingRow(R.drawable.ic_smart_display, "Shorten YouTube links", "youtube.com/watch?v=… → youtu.be/…",
-                    checked = o.shortenYouTube, onChecked = { LinkSettings.setSwitch("short_youtube", it) }) }
-                tile { SettingRow(R.drawable.ic_smart_display, "YouTube Shorts → normal video", "Opens without the vertical player",
-                    checked = o.shortsToVideo, onChecked = { LinkSettings.setSwitch("shorts_video", it) }) }
-                tile { SettingRow(R.drawable.ic_music_note, "YouTube Music → YouTube", "music.youtube.com → youtube.com",
-                    checked = o.musicToYouTube, onChecked = { LinkSettings.setSwitch("music_youtube", it) }) }
-                tile { SettingRow(R.drawable.ic_translate, "Decode letters", "…/Wikip%C3%A9dia → …/Wikipédia",
-                    checked = o.decodeLetters, onChecked = { LinkSettings.setSwitch("decode", it) }) }
-                tile { SettingRow(R.drawable.ic_shopping_cart, "Your Amazon tracking ID", o.amazonTag ?: "Not set · added to cleaned Amazon links",
-                    onClick = { editTag = true }) }
-            }
-            SettingsGroup("Rules") {
-                tile {
-                    SettingRow(
-                        R.drawable.ic_rule, "ClearURLs rules · $sites sites",
-                        (LinkSettings.rulesUpdatedAt.takeIf { it > 0 }?.let { "Updated " + DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(it)) }
-                            ?: "The copy that came with the app") + " · tap to update now",
-                        onClick = {
-                            Toast.makeText(context, "Updating rules…", Toast.LENGTH_SHORT).show()
-                            scope.launch {
-                                val error = RulesStore.update(context)
-                                rulesInfo++
-                                Haptics.play(if (error == null) Haptic.CONFIRM else Haptic.REJECT)
-                                Toast.makeText(context, error?.let { "Couldn't update: $it" } ?: "Rules updated", Toast.LENGTH_SHORT).show()
-                            }
-                        },
-                    )
-                }
-                tile { SettingRow(R.drawable.ic_update, "Update rules every week", "Downloads the list from GitHub on Wi-Fi",
-                    checked = updateRules, onChecked = { LinkSettings.setUpdateRules(it); RulesUpdateWorker.schedule(context) }) }
-                tile { SettingRow(R.drawable.ic_tune, "Your own rules", "Extra parameters to remove, sites to leave alone or keep parameters on",
-                    onClick = { open(Page.LinkOwnRules) }) }
-            }
-            SettingsGroup("History and recap") {
-                tile { SettingRow(R.drawable.ic_history, "Keep links", keep.label + " · the links themselves, on this phone", onClick = { pickKeep = true }) }
-                tile { SettingRow(R.drawable.ic_insights, "Count what gets cleaned", "Sites and trackers, for your recap",
-                    checked = countStats, onChecked = LinkSettings::setCountStats) }
-                // Hidden in builds without a community recap server (gradle property communityUrl is empty).
-                if (CommunityRecap.available) {
-                    tile {
-                        SettingRow(
-                            R.drawable.ic_groups, "Add to the community recap", "Anonymous counts only · tap to see what's sent",
-                            checked = community,
-                            onChecked = { on -> if (on) askCommunity = true else { LinkSettings.setCommunity(false); CommunityUploadWorker.schedule(context) } },
-                        )
-                    }
-                }
-                tile { SettingRow(R.drawable.ic_delete, "Clear history and counts", "Deletes every saved link and your recap", onClick = { Haptics.play(Haptic.WARNING); confirmClear = true }) }
-            }
-            SettingsGroup("When a link is cleaned") {
-                tile { SettingRow(R.drawable.ic_notifications, "Say \"Link cleaned\"", "A short pop-up with how many were removed",
-                    checked = toast, onChecked = LinkSettings::setToast) }
-                tile { SettingRow(R.drawable.ic_content_paste, "Clean when Toolkit opens", "Also cleans the clipboard when you open the app",
-                    checked = cleanOnOpen, onChecked = LinkSettings::setCleanOnOpen) }
-            }
-            Spacer(Modifier.height(24.dp))
+/** Link cleaner › Change links. */
+@Composable
+fun LinkChangeScreen(onBack: () -> Unit) {
+    val o by LinkSettings.options.collectAsStateWithLifecycle()
+    var editTag by remember { mutableStateOf(false) }
+    SettingsPage("Change links", onBack) {
+        SettingsGroup(null) {
+            tile { SettingRow(R.drawable.ic_alternate_email, "Bluesky → FxBluesky", "Rich previews in Discord, Slack, Telegram",
+                checked = o.fxBluesky, onChecked = { LinkSettings.setSwitch("fx_bluesky", it) }) }
+            tile { SettingRow(R.drawable.ic_tag, "X / Twitter → FxTwitter", "Rich previews via FxEmbed",
+                checked = o.fxTwitter, onChecked = { LinkSettings.setSwitch("fx_twitter", it) }) }
+            tile { SettingRow(R.drawable.ic_smart_display, "Shorten YouTube links", "youtube.com/watch?v=… → youtu.be/…",
+                checked = o.shortenYouTube, onChecked = { LinkSettings.setSwitch("short_youtube", it) }) }
+            tile { SettingRow(R.drawable.ic_smart_display, "YouTube Shorts → normal video", "Opens without the vertical player",
+                checked = o.shortsToVideo, onChecked = { LinkSettings.setSwitch("shorts_video", it) }) }
+            tile { SettingRow(R.drawable.ic_music_note, "YouTube Music → YouTube", "music.youtube.com → youtube.com",
+                checked = o.musicToYouTube, onChecked = { LinkSettings.setSwitch("music_youtube", it) }) }
+            tile { SettingRow(R.drawable.ic_translate, "Decode letters", "…/Wikip%C3%A9dia → …/Wikipédia",
+                checked = o.decodeLetters, onChecked = { LinkSettings.setSwitch("decode", it) }) }
+            tile { SettingRow(R.drawable.ic_shopping_cart, "Your Amazon tracking ID", o.amazonTag ?: "Not set · added to cleaned Amazon links",
+                onClick = { editTag = true }) }
         }
     }
 
-    if (pickKeep) {
-        ChoiceDialog(
-            "Keep links", KeepLinks.entries.toList(), keep, { it.label },
-            onPick = { k ->
-                LinkSettings.setKeep(k)
-                scope.launch(Dispatchers.IO) { LinkStore.prune(k) }
-                pickKeep = false
-            },
-        ) { pickKeep = false }
-    }
     if (editTag) {
         var text by remember { mutableStateOf(o.amazonTag.orEmpty()) }
         WideAlertDialog(
@@ -192,6 +140,82 @@ fun LinkSettingsScreen(onBack: () -> Unit, open: (Page) -> Unit) {
             dismiss = { TextButton(onClick = tapped { editTag = false }) { Text("Cancel") } },
         )
     }
+}
+
+/** Link cleaner › Rules. */
+@Composable
+fun LinkRulesScreen(onBack: () -> Unit, open: (Page) -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val updateRules by LinkSettings.updateRules.collectAsStateWithLifecycle()
+    var rulesInfo by remember { mutableStateOf(0) } // bumped after an update to re-read the site count
+    val sites by produceState(0, rulesInfo) { value = withContext(Dispatchers.Default) { RulesStore.siteCount(context) } }
+    SettingsPage("Rules", onBack) {
+        SettingsGroup(null) {
+            tile {
+                SettingRow(
+                    R.drawable.ic_rule, "ClearURLs rules · $sites sites",
+                    (LinkSettings.rulesUpdatedAt.takeIf { it > 0 }?.let { "Updated " + DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(it)) }
+                        ?: "The copy that came with the app") + " · tap to update now",
+                    onClick = {
+                        Toast.makeText(context, "Updating rules…", Toast.LENGTH_SHORT).show()
+                        scope.launch {
+                            val error = RulesStore.update(context)
+                            rulesInfo++
+                            Haptics.play(if (error == null) Haptic.CONFIRM else Haptic.REJECT)
+                            Toast.makeText(context, error?.let { "Couldn't update: $it" } ?: "Rules updated", Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                )
+            }
+            tile { SettingRow(R.drawable.ic_update, "Update rules every week", "Downloads the list from GitHub on Wi-Fi",
+                checked = updateRules, onChecked = { LinkSettings.setUpdateRules(it); RulesUpdateWorker.schedule(context) }) }
+            tile { SettingRow(R.drawable.ic_tune, "Your own rules", "Extra parameters to remove, sites to leave alone or keep parameters on",
+                chevron = true, onClick = { open(Page.LinkOwnRules) }) }
+        }
+    }
+}
+
+/** Link cleaner › History and recap: what is kept, and clearing it. */
+@Composable
+fun LinkKeptScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val keep by LinkSettings.keep.collectAsStateWithLifecycle()
+    val countStats by LinkSettings.countStats.collectAsStateWithLifecycle()
+    val community by LinkSettings.community.collectAsStateWithLifecycle()
+    var pickKeep by remember { mutableStateOf(false) }
+    var askCommunity by remember { mutableStateOf(false) }
+    var confirmClear by remember { mutableStateOf(false) }
+    SettingsPage("History and recap", onBack) {
+        SettingsGroup(null) {
+            tile { SettingRow(R.drawable.ic_history, "Keep links", keep.label + " · the links themselves, on this phone", onClick = { pickKeep = true }) }
+            tile { SettingRow(R.drawable.ic_insights, "Count what gets cleaned", "Sites and trackers, for your recap",
+                checked = countStats, onChecked = LinkSettings::setCountStats) }
+            // Hidden in builds without a community recap server (gradle property communityUrl is empty).
+            if (CommunityRecap.available) {
+                tile {
+                    SettingRow(
+                        R.drawable.ic_groups, "Add to the community recap", "Anonymous counts only · tap to see what's sent",
+                        checked = community,
+                        onChecked = { on -> if (on) askCommunity = true else { LinkSettings.setCommunity(false); CommunityUploadWorker.schedule(context) } },
+                    )
+                }
+            }
+            tile { SettingRow(R.drawable.ic_delete, "Clear history and counts", "Deletes every saved link and your recap", onClick = { Haptics.play(Haptic.WARNING); confirmClear = true }) }
+        }
+    }
+
+    if (pickKeep) {
+        ChoiceDialog(
+            "Keep links", KeepLinks.entries.toList(), keep, { it.label },
+            onPick = { k ->
+                LinkSettings.setKeep(k)
+                scope.launch(Dispatchers.IO) { LinkStore.prune(k) }
+                pickKeep = false
+            },
+        ) { pickKeep = false }
+    }
     if (askCommunity) {
         CommunityOptInSheet(onDismiss = { askCommunity = false })
     }
@@ -205,6 +229,21 @@ fun LinkSettingsScreen(onBack: () -> Unit, open: (Page) -> Unit) {
             },
             dismiss = { TextButton(onClick = tapped { confirmClear = false }) { Text("Cancel") } },
         )
+    }
+}
+
+/** Link cleaner › When a link is cleaned. */
+@Composable
+fun LinkAfterScreen(onBack: () -> Unit) {
+    val toast by LinkSettings.toast.collectAsStateWithLifecycle()
+    val cleanOnOpen by LinkSettings.cleanOnOpen.collectAsStateWithLifecycle()
+    SettingsPage("When a link is cleaned", onBack) {
+        SettingsGroup(null) {
+            tile { SettingRow(R.drawable.ic_notifications, "Say \"Link cleaned\"", "A short pop-up with how many were removed",
+                checked = toast, onChecked = LinkSettings::setToast) }
+            tile { SettingRow(R.drawable.ic_content_paste, "Clean when Toolkit opens", "Also cleans the clipboard when you open the app",
+                checked = cleanOnOpen, onChecked = LinkSettings::setCleanOnOpen) }
+        }
     }
 }
 

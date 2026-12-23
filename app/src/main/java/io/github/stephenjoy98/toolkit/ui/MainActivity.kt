@@ -1,5 +1,10 @@
 package io.github.stephenjoy98.toolkit.ui
 
+import io.github.stephenjoy98.toolkit.ui.links.LinkAfterScreen
+import io.github.stephenjoy98.toolkit.ui.links.LinkKeptScreen
+import io.github.stephenjoy98.toolkit.ui.links.LinkRulesScreen
+import io.github.stephenjoy98.toolkit.ui.links.LinkChangeScreen
+import io.github.stephenjoy98.toolkit.ui.links.LinkRemovedScreen
 import io.github.stephenjoy98.toolkit.R
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
@@ -79,6 +84,12 @@ import kotlinx.coroutines.launch
  */
 sealed interface Page {
     data object Settings : Page
+    data object Look : Page
+    data object LinkRemoved : Page
+    data object LinkChange : Page
+    data object LinkRules : Page
+    data object LinkKept : Page
+    data object LinkAfter : Page
     data object About : Page
     data object Changelog : Page
     data object Features : Page
@@ -96,6 +107,12 @@ sealed interface Page {
 
     fun key(): String = when (this) {
         Settings -> "settings"
+        Look -> "look"
+        LinkRemoved -> "links/settings/removed"
+        LinkChange -> "links/settings/change"
+        LinkRules -> "links/settings/rules"
+        LinkKept -> "links/settings/kept"
+        LinkAfter -> "links/settings/after"
         About -> "about"
         Changelog -> "changelog"
         Features -> "features"
@@ -114,7 +131,7 @@ sealed interface Page {
             key.startsWith("links/kind:") -> key.removePrefix("links/kind:").split(':').let { p ->
                 if (p.size == 3) RecapKind(p[0], p[1].toIntOrNull() ?: 0, p[2].toIntOrNull() ?: 0) else null
             }
-            else -> listOf(Settings, About, Changelog, Features, Updates, LinkCleaner, LinkSettings, LinkHistory, LinkOwnRules, Recap, Community)
+            else -> listOf(Settings, Look, LinkRemoved, LinkChange, LinkRules, LinkKept, LinkAfter, About, Changelog, Features, Updates, LinkCleaner, LinkSettings, LinkHistory, LinkOwnRules, Recap, Community)
                 .firstOrNull { it.key() == key }
         }
     }
@@ -269,6 +286,12 @@ private fun App(requested: String?, onHandled: () -> Unit) {
                         when (page) {
                             null -> HomeScreen(::open)
                             Page.Settings -> SettingsScreen(::pop, ::open)
+                            Page.Look -> LookScreen(::pop)
+                            Page.LinkRemoved -> LinkRemovedScreen(::pop)
+                            Page.LinkChange -> LinkChangeScreen(::pop)
+                            Page.LinkRules -> LinkRulesScreen(::pop, ::open)
+                            Page.LinkKept -> LinkKeptScreen(::pop)
+                            Page.LinkAfter -> LinkAfterScreen(::pop)
                             Page.About -> AboutScreen(::pop, ::open)
                             Page.Changelog -> ChangelogScreen(::pop)
                             Page.Features -> FeaturesScreen(::pop)
