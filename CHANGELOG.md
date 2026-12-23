@@ -4,6 +4,13 @@ Everything that changes in Toolkit, newest first. Versions follow [Semantic Vers
 first number goes up when something you rely on stops working the same way, the second for new features, the
 third for fixes. This file is shown in the app as "What's new" and under About › Changelog.
 
+## [0.9.0] - 2026-12-23
+
+### Removed
+
+- The Vibration switch in Look and feel. Buttons and switches always give their buzz now, unless touch feedback is off in your
+  phone's own settings.
+
 ## [0.8.0] - 2026-12-23
 
 ### Changed
