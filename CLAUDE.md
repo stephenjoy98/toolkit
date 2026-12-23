@@ -66,7 +66,7 @@ model; copy its files and adapt them). Keep them true with every release, alongs
 - **Haptics** (user, 2026-12-15: "different type of actions must have different haptic feel"): app-common's engine,
   `tapped { }` / `tapped(Haptic.X) { }` / `switched { }` on every control, `Haptics.play(Haptic.X)` for outcomes
   (CONFIRM copied/updated, REJECT nothing to clean/failed/cleared, WARNING before a destructive question, DONE);
-  never wrap `SettingRow`/About parts (they buzz already); Settings → Feel → `vibrationTile()`.
+  never wrap `SettingRow`/About parts (they buzz already).
 - Change shared things **in app-common** (never fork a copy into an app): edit, build, push its `main`, then in each
   app `git submodule update --remote app-common`, build, commit (version + CHANGELOG if people will see it). Keep its
   API stable (new parameters get defaults). The app keeps only its own bits: a thin `ui/Theme.kt` that feeds its prefs
@@ -88,7 +88,7 @@ model; copy its files and adapt them). Keep them true with every release, alongs
 
 ## Versioning
 
-`gradle.properties` → `appVersion` (currently **0.8.0**). versionCode = MAJOR*10000 + MINOR*100 + PATCH. Build
+`gradle.properties` → `appVersion` (currently **0.9.0**). versionCode = MAJOR*10000 + MINOR*100 + PATCH. Build
 fails without a `## [x.y.z]` CHANGELOG entry. Before 1.0 the update channel defaults to BETA. Keep README,
 THIRD_PARTY_NOTICES and About `FEATURES` in sync. Signing: `app/signing/dev.keystore` (pkcs12, alias dev, password
 toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
@@ -160,3 +160,5 @@ toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
 - **0.8.0, the settings tree (user, 2026-12-23: "Build the settings tree as you suggested, have the same sequence, settings
   names and icons")**: app-common's `SettingsTree`, mockups there in `docs/design/settings-tree-1.png` and `-2.png`. New
   settings go inside a section's page, never on the first one.
+- **0.9.0 (user, 2026-12-23)**: no Vibration switch in Look and feel any more ("Remove the vibration buttons"); the buzzing stays and
+  follows the phone's touch feedback.

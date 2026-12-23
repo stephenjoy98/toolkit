@@ -65,7 +65,7 @@ fun LookScreen(onBack: () -> Unit) = SettingsPage("Look and feel", onBack) {
     SettingsGroup(null) {
         lookTiles(
             ThemeOption.valueOf(theme.name), { Prefs.setTheme(ThemeMode.valueOf(it.name)) },
-            wallpaper, Prefs::setDynamicColor, expressive, Prefs::setExpressive, winter = true,
+            wallpaper, Prefs::setDynamicColor, expressive, Prefs::setExpressive,
         )
     }
 }

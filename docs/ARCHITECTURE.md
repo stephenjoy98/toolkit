@@ -29,8 +29,8 @@ app-common's README. After cloning run `git submodule update --init`.
 Haptics: app-common's `haptics` package. Buttons use `onClick = tapped { … }` (TAP; `tapped(Haptic.SELECT)` for chips,
 segmented buttons and radio rows; `tapped(Haptic.CONFIRM)` where the tap copies a link), switches `switched { … }`,
 and outcomes `Haptics.play(…)` (CleanActivity: CONFIRM when a link was cleaned, REJECT when there was none; rules
-updated or not; Clear history WARNING then REJECT). `SettingRow` and the About parts buzz by themselves. Settings →
-Feel holds `vibrationTile()`.
+updated or not; Clear history WARNING then REJECT). `SettingRow` and the About parts buzz by themselves. There's
+no switch: it follows the phone's touch feedback setting.
 
 ## Pages
 
