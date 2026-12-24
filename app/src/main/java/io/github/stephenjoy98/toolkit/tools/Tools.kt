@@ -12,6 +12,7 @@ enum class ToolGroup(val label: String) {
     MEASURE("Measure"),
     SENSORS("Sensors"),
     TIME("Time"),
+    VIDEO("Video"),
 }
 
 /** One tool on the home screen. [page] is what opens when it's tapped. */
@@ -25,6 +26,8 @@ data class Tool(
     val page: Page,
     /** Extra words that should find this tool in search, besides its name, summary and group. */
     val keywords: List<String> = emptyList(),
+    /** True while the tool is new to this person: its tile is highlighted with a NEW badge until they've used it. */
+    val isNew: () -> Boolean = { false },
 )
 
 /**
@@ -41,6 +44,16 @@ object Tools {
             summary = "Removes trackers from copied links",
             page = Page.LinkCleaner,
             keywords = listOf("url", "clipboard", "utm", "tracking", "privacy", "clean"),
+        ),
+        Tool(
+            id = "video_splitter",
+            name = "Video splitter",
+            group = ToolGroup.VIDEO,
+            icon = R.drawable.ic_content_cut,
+            summary = "Splits a video at markers or into equal parts",
+            page = Page.VideoSplitter,
+            keywords = listOf("cut", "trim", "split", "clip", "chunks", "parts", "movie", "segment"),
+            isNew = { !io.github.stephenjoy98.toolkit.video.VideoSettings.tried.value },
         ),
     )
 

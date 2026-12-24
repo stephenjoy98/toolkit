@@ -10,18 +10,42 @@ on:
         type: boolean
         default: false
 
+# A newer push to the same work branch cancels the run still going for the older one. Never on main, where every
+# run publishes a release.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
-    # Writing a release (and its tag) needs write access to the repository's contents.
-    permissions:
-      contents: write
     outputs:
       version: ${{ steps.version.outputs.name }}
+      app_changed: ${{ steps.changes.outputs.app }}
     steps:
       - uses: actions/checkout@v5
         with:
           submodules: recursive
+          fetch-depth: 0
+
+      # Did this push change anything the app is built from? Pushes that only touch docs (Markdown, docs/, the
+      # server) skip the emulator. CHANGELOG.md is bundled into the app, so it counts. A new branch, a forced push
+      # or a manual run always counts as changed.
+      - name: What changed
+        id: changes
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          app=true
+          if [ "${{ github.event_name }}" = push ] && [ -n "$BEFORE" ] && ! echo "$BEFORE" | grep -qx '0*' && git cat-file -e "$BEFORE^{commit}" 2> /dev/null; then
+            files=$(git diff --name-only "$BEFORE" "$GITHUB_SHA")
+            echo "$files"
+            if [ -n "$files" ] && ! echo "$files" | grep -vE '\.md$|^docs/|^server/' | grep -q . && ! echo "$files" | grep -qx 'CHANGELOG.md'; then
+              app=false
+            fi
+          fi
+          echo "app=$app" >> "$GITHUB_OUTPUT"
+          echo "App changed: $app"
 
       - uses: actions/setup-java@v5
         with:
@@ -30,24 +54,15 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v5
 
-      # Every push to main is a beta. A stable release is made on purpose: run the workflow with "stable"
-      # ticked, or push a commit whose message contains [stable].
-      - name: Choose the release channel
-        env:
-          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
-          STABLE_INPUT: ${{ inputs.stable }}
-        run: |
-          if [ "$STABLE_INPUT" = "true" ] || printf '%s' "$COMMIT_MESSAGE" | grep -q '\[stable\]'; then ch=stable; else ch=beta; fi
-          echo "BUILD_CHANNEL=$ch" >> "$GITHUB_ENV"
-          echo "Channel: $ch"
-
       # COMMUNITY_URL is a repository variable (Settings › Secrets and variables › Actions › Variables) holding
       # the address of the community recap server (server/README.md). When set it overrides communityUrl in
       # gradle.properties; when unset the build uses gradle.properties.
-      - name: Build APKs and run the unit tests
+      # Work branches build only the debug APK (the emulator tests it); main also builds the release APK it publishes.
+      - name: Build APKs
         env:
           COMMUNITY_URL: ${{ vars.COMMUNITY_URL }}
-        run: ./gradlew --no-daemon ${COMMUNITY_URL:+-PcommunityUrl="$COMMUNITY_URL"} testDebugUnitTest assembleDebug assembleRelease
+          RELEASE: ${{ github.ref == 'refs/heads/main' && 'assembleRelease' || '' }}
+        run: ./gradlew --no-daemon ${COMMUNITY_URL:+-PcommunityUrl="$COMMUNITY_URL"} assembleDebug $RELEASE
 
       - name: Read app version
         id: version
@@ -60,17 +75,57 @@ jobs:
             app/build/outputs/apk/debug/app-debug.apk
             app/build/outputs/apk/release/app-release.apk
 
-      # On main, publish the build. A beta is a pre-release tagged vX.Y.Z-beta.N (N = run number), with the
-      # changes since the last stable release; only the newest few betas are kept. A stable release is tagged
-      # vX.Y.Z, marked latest, with every changelog entry since the previous stable release. A stable re-run of
-      # the same version refreshes its APKs and notes. The build marker lets the app's updater tell builds apart.
+  # The JUnit tests, beside the build rather than after it, so they add no time.
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Run the unit tests
+        run: ./gradlew --no-daemon testDebugUnitTest
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: unit-test-report
+          path: app/build/reports/tests
+
+  # On main, publish the build once it and the unit tests passed. A beta is a pre-release tagged vX.Y.Z-beta.N
+  # (N = run number), with the changes since the last stable release; only the newest few betas are kept. A stable
+  # release is tagged vX.Y.Z, marked latest, with every changelog entry since the previous stable release. A stable
+  # re-run of the same version refreshes its APKs and notes. The build marker lets the app's updater tell builds apart.
+  publish:
+    needs: [build, unit-tests]
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    # Writing a release (and its tag) needs write access to the repository's contents.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: toolkit-${{ needs.build.outputs.version }}-apk
+          path: apk
+
+      # Every push to main is a beta. A stable release is made on purpose: run the workflow with "stable"
+      # ticked, or push a commit whose message contains [stable].
       - name: Publish release
-        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.name }}
+          VERSION: ${{ needs.build.outputs.version }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+          STABLE_INPUT: ${{ inputs.stable }}
         run: |
           set -euo pipefail
+          if [ "$STABLE_INPUT" = "true" ] || printf '%s' "$COMMIT_MESSAGE" | grep -q '\[stable\]'; then BUILD_CHANNEL=stable; else BUILD_CHANNEL=beta; fi
+          echo "Channel: $BUILD_CHANNEL"
           last_stable=$(gh release list --exclude-pre-releases --exclude-drafts --limit 20 --json tagName -q '.[].tagName' \
             | grep -vx "v$VERSION" | head -n1 | sed 's/^v//' || true)
           python3 -I tools/release_notes.py CHANGELOG.md "$VERSION" "$last_stable" > notes.md
@@ -87,8 +142,8 @@ jobs:
           python3 -I tools/release_shots.py docs/screenshots "$VERSION" "$last_stable" "$GITHUB_SHA" "$GITHUB_REPOSITORY" >> notes.md
           printf '\n<!-- build: %s -->\n' "$GITHUB_SHA" >> notes.md
           mkdir -p dist
-          cp app/build/outputs/apk/release/app-release.apk "dist/toolkit-$VERSION.apk"
-          cp app/build/outputs/apk/debug/app-debug.apk "dist/toolkit-$VERSION-debug.apk"
+          cp "$(find apk -name app-release.apk | head -n1)" "dist/toolkit-$VERSION.apk"
+          cp "$(find apk -name app-debug.apk | head -n1)" "dist/toolkit-$VERSION-debug.apk"
           if gh release view "$tag" > /dev/null 2>&1; then
             # APKs first, then the notes with the build marker, so the app never sees a marker for APKs that
             # didn't upload.
@@ -104,17 +159,21 @@ jobs:
             | tail -n +4 | while read -r old; do gh release delete "$old" --yes --cleanup-tag; done
 
   # Installs the debug APK on an Android emulator, taps through the main screens and saves screenshots, a
-  # screen recording and the logs (tools/emulator-smoke.sh). Results are uploaded as an artifact and pushed to
-  # the ci-screenshots branch, so they can be looked at without signing in. Fails only if the app crashes.
+  # screen recording and the logs (tools/emulator-smoke.sh). The smoke test is cut into suites that run at the same
+  # time, each on its own emulator: links, app (settings, About, copy watcher, winter, What's new) and video.
+  # Fails only if the app crashes. The screenshots job below puts every suite's results on the ci-screenshots branch.
   # Runs on work branches (every pull request's head) only: a merge to main brings the same code the pull request
   # already ran, so main just builds and publishes.
   emulator:
     needs: build
-    if: github.ref != 'refs/heads/main'
+    if: github.ref != 'refs/heads/main' && needs.build.outputs.app_changed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    permissions:
-      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [links, app, video]
+    name: emulator (${{ matrix.suite }})
     steps:
       - uses: actions/checkout@v5
         with:
@@ -132,6 +191,31 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      # A booted emulator saved as a snapshot, shared by every suite and run: later boots resume it in seconds
+      # instead of a cold boot. Made once (when the cache is empty) by booting and saving; bump the key's last part
+      # to make a fresh one.
+      - name: Emulator snapshot cache
+        uses: actions/cache@v4
+        id: avd-cache
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: avd-34-google_apis-x86_64-pixel_6-v1
+
+      - name: Make the emulator snapshot
+        if: steps.avd-cache.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          force-avd-creation: false
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: echo "Saved the emulator snapshot."
+
       # Downloading the emulator sometimes fails on GitHub's side ("unknown archive"), so a failed run is tried
       # once more; a second failure (a crash both times, say) fails the job.
       - name: Run on the emulator
@@ -143,9 +227,10 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
+          force-avd-creation: false
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash tools/emulator-smoke.sh "$(find apk -name app-debug.apk | head -n1)" "${{ needs.build.outputs.version }}" emulator-output
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash tools/emulator-smoke.sh "$(find apk -name app-debug.apk | head -n1)" "${{ needs.build.outputs.version }}" emulator-output ${{ matrix.suite }}
 
       - name: Run on the emulator (second try)
         if: steps.emu.outcome == 'failure'
@@ -155,26 +240,49 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
+          force-avd-creation: false
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: rm -rf emulator-output && bash tools/emulator-smoke.sh "$(find apk -name app-debug.apk | head -n1)" "${{ needs.build.outputs.version }}" emulator-output
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: rm -rf emulator-output && bash tools/emulator-smoke.sh "$(find apk -name app-debug.apk | head -n1)" "${{ needs.build.outputs.version }}" emulator-output ${{ matrix.suite }}
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: emulator-${{ needs.build.outputs.version }}
+          name: emulator-${{ needs.build.outputs.version }}-${{ matrix.suite }}
           path: emulator-output
 
-      # One commit, replaced each run, so the latest screenshots can be fetched with git.
+  # Gathers every suite's results into one commit on the ci-screenshots branch (replaced each run), so the latest
+  # screenshots can be fetched with git. Screenshot names don't overlap between suites; steps.txt joins the suites'
+  # notes, and logs and recordings keep the suite in their name.
+  screenshots:
+    needs: [build, emulator]
+    if: always() && github.ref != 'refs/heads/main' && needs.build.result == 'success' && needs.build.outputs.app_changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: emulator-${{ needs.build.outputs.version }}-*
+          path: suites
+
       - name: Publish to the ci-screenshots branch
-        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.build.outputs.version }}
         run: |
-          [ -d emulator-output ] || exit 0
-          cd emulator-output
-          printf '# Emulator run\n\nToolkit %s, commit %s on %s, run %s.\n\nSee steps.txt for what was tapped.\n' \
+          [ -d suites ] || exit 0
+          mkdir out
+          for dir in suites/*/; do
+            suite=${dir%/}; suite=${suite##*-}
+            cp "$dir"*.png out/ 2> /dev/null || true
+            [ -f "$dir/steps.txt" ] && { printf '\n===== %s =====\n' "$suite"; cat "$dir/steps.txt"; } >> out/steps.txt
+            for f in logcat.txt crash.txt run.mp4; do
+              [ -f "$dir/$f" ] && cp "$dir/$f" "out/${f%.*}-$suite.${f##*.}"
+            done
+          done
+          cd out
+          printf '# Emulator run\n\nToolkit %s, commit %s on %s, run %s.\n\nSee steps.txt for what was tapped in each suite.\n' \
             "$VERSION" "$GITHUB_SHA" "$GITHUB_REF_NAME" "$GITHUB_RUN_ID" > README.md
           git init -q
           git checkout -q -b ci-screenshots

@@ -9,9 +9,10 @@ app/src/main/java/io/github/stephenjoy98/toolkit/
 ├── ToolkitApp.kt        Application: starts prefs and stores, schedules background jobs
 ├── tools/Tools.kt       The list of tools on the home screen (add new tools here)
 ├── links/               The link cleaner: engine, rules, clipboard, history, recap data
+├── video/               The video splitter: cut plan and names, cutting, saving, background job, settings
 ├── data/                App-wide settings (Prefs) and the changelog parser
 ├── update/              Self-update from GitHub releases
-└── ui/                  Screens; ui/links/ holds the link cleaner's screens; Theme.kt feeds prefs to AppTheme
+└── ui/                  Screens; ui/links/ and ui/video/ hold each tool's screens; Theme.kt feeds prefs to AppTheme
 
 app-common/              Git submodule (https://github.com/stephenjoy98/app-common), Gradle module :common:
                          theme, settings tiles, About parts, apps list, every ic_* icon, shared by all the apps
@@ -91,6 +92,39 @@ kind, n)`, where a row with `param = ''` counts links. The recap screens read `L
 are separate from history, so the recap survives "Don't keep links". Settings for the cleaner live in
 `LinkSettings` (SharedPreferences `links`); app-wide ones in `data/Prefs` (`toolkit`).
 
+## Video splitter (`video/`, `ui/video/`)
+
+From picking a video to saved parts, in order:
+
+1. **Picking** (`VideoSplitterScreen`): `PickVisualMedia(VideoOnly)` (the photo picker; on older phones it falls back
+   to the document picker), a "Split video" share (`MainActivity.takeSharedVideo` → `VideoInbox` → the page), or a
+   recent video (`VideoSettings.recent`, kept where `takePersistableUriPermission` allows). `VideoInfo.load` reads
+   the name and size (OpenableColumns) and length and picture size (MediaMetadataRetriever, rotation applied).
+2. **Placing cuts** (`Editor`): ExoPlayer on a TextureView with EXACT seeking, so the frame shown is where a cut will
+   fall. `VideoTimeline` draws the filmstrip (`VideoInfo.frames`, keyframe thumbnails), flags, part bars and playhead
+   on one Canvas and handles taps (select a flag / seek), drags (scrub / move the selected flag) and pinch (zoom,
+   `TimelineZoom`). Markers are a `List<Long>` of milliseconds saved across rotation; Equal parts come from
+   `SplitPlan.equalCuts`. `SplitPlan.parts` turns cuts into `Part`s (cuts closer than `MIN_PART_MS` are dropped).
+3. **Split** (`rememberSplitStarter`): checks a picked folder still has its write permission (else asks for a folder)
+   and, on Android 8–9, WRITE_EXTERNAL_STORAGE; then `SplitWorker.start` saves a `SplitJob` (JSON in filesDir:
+   WorkManager's Data is capped at 10 KB) and enqueues the unique work `video-split`.
+4. **Cutting** (`SplitWorker`, a foreground CoroutineWorker, type dataSync): for each part, `Cutter.exact` (Media3
+   Transformer with `experimentalSetTrimOptimizationEnabled`, driven from its own HandlerThread looper, progress
+   polled every 150 ms) or `Cutter.fast` (MediaExtractor → MediaMuxer, from the keyframe at or before the start,
+   samples copied as they are, rotation kept) writes cacheDir/split/part.mp4.
+5. **Saving** (`Output`): MediaStore with RELATIVE_PATH `Movies/VideoSplits/` and IS_PENDING on Android 10+, plain
+   files plus a media scan on 8–9, or `DocumentsContract.createDocument` in a picked folder (persisted tree
+   permission). Names from `PartNames` (`Numbering`, `Separator`; padding grows with the number of parts; `unique`
+   adds " (2)"). The temporary file is deleted after each part.
+6. **Showing it** (`SplitProgress`): `SplitWorker.state` (Running with the whole job's fraction by video time and an
+   ETA; Done; Ended for Stop or an error). app-common's `WavyCircularProgress` and `ProgressHaptics(steps = 100)`;
+   CONFIRM per saved part, DONE at the end. `VideoActions` shares, plays and opens the folder (the external storage
+   provider's folder URI, which Files opens).
+
+Settings (`VideoSettings`, SharedPreferences "video"; `VideoSettingsScreen` with `SaveFolderDialog` and
+`PartNamesDialog`): folder, custom tree URI, folder per video, exact cuts, numbering, separator, merge short last
+part, recent videos, and `tried` (the home tile's NEW badge until the first split).
+
 ## Community recap
 
 `links/CommunityRecap.kt` builds one report per month from `counts` (the opt-in sheet shows this exact JSON) and
@@ -100,10 +134,12 @@ are separate from history, so the recap survives "Don't keep links". Settings fo
 
 ## Tests and checks
 
-- `app/src/test/…/LinkCleanerTest.kt`: JUnit tests of the cleaner against the real bundled rules.
-  `./gradlew testDebugUnitTest`.
-- `tools/emulator-smoke.sh`: CI installs the app on an emulator, shares tracked links to it, taps through every
-  screen and pushes screenshots to the `ci-screenshots` branch. Keep its tap labels in step with the UI text.
+- `app/src/test/…/LinkCleanerTest.kt`: JUnit tests of the cleaner against the real bundled rules;
+  `video/SplitPlanTest.kt`: cuts, parts, typed times and part names. `./gradlew testDebugUnitTest`.
+- `tools/emulator-smoke.sh`: in suites (`links`, `app`, `video`; `all` locally) that CI runs at the same time, each on
+  its own emulator, beside the build and the unit tests. CI installs the app on an emulator, shares tracked links to it, taps through every
+  screen, splits `tools/smoke-video.mp4` twice (exact at a marker, fast into equal parts; steps.txt lists the files
+  saved) and pushes screenshots to the `ci-screenshots` branch. Keep its tap labels in step with the UI text.
 - `server`: `npm run check && npm test`.
 
 ## Dock, What's new and winter (0.7.0)

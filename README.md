@@ -1,11 +1,11 @@
 # Toolkit
 
 An Android toolbox by [@stephenjoy98](https://github.com/stephenjoy98): small, private tools in one Material 3 app.
-Tools arrive one at a time, each finished before the next. The first is the **link cleaner**. Measuring, unit
-conversion, light and signal, time tools and the phone's sensors come next.
+Tools arrive one at a time, each finished before the next: the **link cleaner** and the **video splitter** so far.
+Measuring, unit conversion, light and signal, time tools and the phone's sensors come next.
 
 No account, no ads, no analytics. Toolkit has the internet permission only to update the tracker rules, check
-GitHub for app updates and list my other apps.
+GitHub for app updates and list my other apps. Videos are split on the phone and never uploaded.
 
 ## Link cleaner
 
@@ -37,6 +37,29 @@ Links you copy often carry trackers: `utm_source`, `fbclid`, `gclid`, YouTube's 
   per name, totals) with a random ID made for that month. Never links, never anything about you. Sites and
   trackers appear only once 20 or more people's reports include them. The server is in [`server/`](server).
 
+## Video splitter
+
+Pick a video (Android's photo picker, so Toolkit sees only that video), or share one to Toolkit with **Split video**
+in the Share menu, and split it into parts.
+
+- **Markers**: play or scrub the video and tap **Add marker** where a part should end. Pinch the timeline to zoom in
+  (down to about 5 seconds across the screen). Tap a flag to fine-tune it: **−** and **+** move it a second at a time
+  (hold to keep going), or type its time as `1:35`, `1:35.25` or `95`. Arrows jump between flags, Undo takes back the
+  last change, and the parts list plays any part on its own.
+- **Equal parts**: type a length in seconds or minutes, or pick 10 s, 15 s, 30 s, 1 min, 2 min, 5 min or 10 min. The
+  line under the timeline says what you'll get ("7 parts: six of 0:30, last one 0:10"); a short last part can be
+  added to the one before.
+- **Exact cuts** (on by default): each part starts on the very frame you marked. Only the few frames up to the next
+  keyframe are re-encoded (Media3 Transformer's trim optimisation), the rest is copied. Off: parts are copied
+  untouched and start at the keyframe just before your mark (usually under 2 seconds early), which is much faster.
+- **Where parts go**: Movies › VideoSplits (default, no permission needed from Android 10), Movies, or any folder you
+  pick; optionally a folder for each video. Android 8 and 9 ask for the storage permission once.
+- **Names**: after the video, numbered `-1`, `-01` (default; grows to `-001` past 99 parts) or `-001`, with a dash,
+  underscore or space. A name that's taken gets " (2)"; nothing is ever replaced.
+- Splitting keeps going in the background with a notification. The ring shows the progress to two decimals and you
+  can feel it fill (a light tick each 1%, a firmer one per saved part). Then share or play each part, share them all,
+  or open the folder.
+
 ## Everything else
 
 - Home screen with every tool in a grid or a list, grouped by kind or A to Z, with search.
@@ -46,7 +69,7 @@ Links you copy often carry trackers: `utm_source`, `fbclid`, `gclid`, YouTube's 
 - Updates from GitHub releases (stable, stable features only, or beta), and a list of my other apps on the About
   page.
 - **Settings**: one short page of sections, each with a page of its own, in the same order in all my apps: Look and feel,
-  Link cleaner, Updates, About.
+  Link cleaner, Video splitter, Updates, About.
 - **Dock**: a floating dock at the bottom, the same in all my apps: Tools · Settings.
 - **Winter**: from December to February snow falls over the pages and settles on the cards (Settings → Look and
   feel → Winter turns it off or on).

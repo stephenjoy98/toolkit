@@ -74,12 +74,14 @@ import io.github.stephenjoy98.common.about.*
  */
 private val FEATURES = listOf(
     R.drawable.ic_cleaning_services to "Link cleaner: removes trackers from links as you copy them (utm_ tags, fbclid, share IDs, affiliate tags), so what you paste is clean",
+    R.drawable.ic_content_cut to "Video splitter: split a video at markers you place on its timeline, or into equal parts of any length, on the phone",
     R.drawable.ic_insights to "Your recap of links cleaned by week, month, quarter or year: top sites, top trackers and the kinds of trackers",
     R.drawable.ic_link_off to "Unwraps redirect links (Google, Facebook…) and can expand short links",
     R.drawable.ic_rule to "Optional strict mode that removes every parameter a page doesn't need, like linkcleaner.app",
     R.drawable.ic_smart_display to "Optional link changes: FxTwitter and FxBluesky previews, short YouTube links, Shorts as normal videos, YouTube Music to YouTube, readable letters, your own Amazon tag",
     R.drawable.ic_content_paste to "Clean links from a Quick Settings tile, the Share menu, or \"Clean link\" when you select text",
     R.drawable.ic_history to "History of cleaned links, kept as long as you choose, and your own rules",
+    R.drawable.ic_folder to "Parts saved to Movies › VideoSplits or a folder you pick, named VideoName-1, -01 or -001, with exact cuts or fast keyframe cuts",
     R.drawable.ic_grid_view to "Every tool in a grid or a list, grouped or A to Z, with search",
     R.drawable.ic_touch_app to "A different vibration for each kind of action: tap, choose, switch, done, warning, failed, finished",
     R.drawable.ic_palette to "Light and dark themes, colours from your wallpaper, and Material expressive",
@@ -124,8 +126,8 @@ fun AboutScreen(onBack: () -> Unit, open: (Page) -> Unit) {
                 }
             }
             Text(
-                "Toolkit is a growing set of small, private tools for your phone. It starts with a link cleaner " +
-                    "that takes the trackers out of links before you share them.",
+                "Toolkit is a growing set of small, private tools for your phone: a link cleaner that takes the " +
+                    "trackers out of links before you share them, and a video splitter.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -163,7 +165,7 @@ fun AboutScreen(onBack: () -> Unit, open: (Page) -> Unit) {
             AppsSection(Modifier.fillMaxWidth())
             // Privacy line, then the credit: the same order and look in every app.
             Text(
-                "Your links are cleaned on your phone and never leave it.",
+                "Your links and videos are handled on your phone and never leave it.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -180,6 +182,7 @@ private val LIBRARIES = listOf(
     Credit("app-common (shared look of @stephenjoy98's apps)", "GNU GPL 3.0 or later", "https://github.com/stephenjoy98/app-common"),
     Credit("Jetpack Compose, Material 3 and AndroidX (incl. WorkManager)", "Apache License 2.0", "https://developer.android.com/jetpack/androidx"),
     Credit("Kotlin and kotlinx.coroutines", "Apache License 2.0", "https://github.com/Kotlin/kotlinx.coroutines"),
+    Credit("AndroidX Media3 (ExoPlayer, Transformer) and Guava", "Apache License 2.0", "https://github.com/androidx/media"),
     Credit("ClearURLs rules (tracker list)", "GNU LGPL 3.0", "https://github.com/ClearURLs/Rules"),
     Credit("link-cleaner-js (linkcleaner.app's rules, adapted)", "MIT License", "https://github.com/corbindavenport/link-cleaner-js"),
     Credit("Material icons", "Apache License 2.0", "https://github.com/google/material-design-icons"),

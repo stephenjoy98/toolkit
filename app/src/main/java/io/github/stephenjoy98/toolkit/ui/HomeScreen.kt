@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.toolkit.ui
 
+import io.github.stephenjoy98.common.settings.NewBadge
 import io.github.stephenjoy98.common.ui.LocalDockInset
 import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.foundation.background
@@ -69,6 +70,8 @@ import io.github.stephenjoy98.toolkit.tools.Tools
 fun HomeScreen(open: (Page) -> Unit) {
     val layout by Prefs.homeLayout.collectAsStateWithLifecycle()
     val grouped by Prefs.homeGrouped.collectAsStateWithLifecycle()
+    // Read so tiles recompose when a new tool has been tried and loses its NEW badge.
+    val videoTried by io.github.stephenjoy98.toolkit.video.VideoSettings.tried.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf("") }
     var groupFilter by rememberSaveable { mutableStateOf<String?>(null) }
     var viewMenu by remember { mutableStateOf(false) }
@@ -161,8 +164,9 @@ fun HomeScreen(open: (Page) -> Unit) {
                     }
                 }
                 items(tools, key = { it.id }) { tool ->
-                    if (layout == HomeLayout.GRID) ToolTile(tool) { open(tool.page) }
-                    else ToolRow(tool, showGroup = !showHeadings) { open(tool.page) }
+                    val new = videoTried.let { tool.isNew() }
+                    if (layout == HomeLayout.GRID) ToolTile(tool, new) { open(tool.page) }
+                    else ToolRow(tool, showGroup = !showHeadings, new) { open(tool.page) }
                 }
             }
         }
@@ -190,11 +194,17 @@ private fun SearchField(value: String, onChange: (String) -> Unit) {
     )
 }
 
-/** A grid tile: icon on a rounded square, name underneath. */
+/**
+ * A grid tile: icon on a rounded square, name underneath. A tool that's [new] to this person is highlighted in
+ * primaryContainer with app-common's NEW badge (the settings tiles' rule), until they've used it.
+ */
 @Composable
-private fun ToolTile(tool: Tool, onClick: () -> Unit) {
+private fun ToolTile(tool: Tool, new: Boolean, onClick: () -> Unit) {
+    Box {
     Column(
-        Modifier.clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceContainer).clickable(onClick = tapped(onClick = onClick))
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
+            .background(if (new) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer)
+            .clickable(onClick = tapped(onClick = onClick))
             .padding(vertical = 12.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -208,13 +218,16 @@ private fun ToolTile(tool: Tool, onClick: () -> Unit) {
             overflow = TextOverflow.Ellipsis,
         )
     }
+    if (new) NewBadge(Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = 6.dp))
+    }
 }
 
 /** A list row: icon, name, one-line summary, and the group on the right when there are no headings. */
 @Composable
-private fun ToolRow(tool: Tool, showGroup: Boolean, onClick: () -> Unit) {
+private fun ToolRow(tool: Tool, showGroup: Boolean, new: Boolean, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceContainer)
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+            .background(if (new) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer)
             .clickable(onClick = tapped(onClick = onClick)).padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -227,6 +240,7 @@ private fun ToolRow(tool: Tool, showGroup: Boolean, onClick: () -> Unit) {
             Text(tool.summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
+        if (new) NewBadge(Modifier.padding(end = if (showGroup) 8.dp else 0.dp))
         if (showGroup) Text(tool.group.label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

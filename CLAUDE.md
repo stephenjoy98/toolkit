@@ -8,7 +8,7 @@ every release.
 
 **Toolkit**: an Android toolbox app. The user (2026-12-10) picked these tools: Measure, Convert & calculate,
 Light & signal, Time, and tools built on every sensor on the phone, plus a **link cleaner** like linkcleaner.app.
-**One feature at a time, polished before the next** (user's rule). Done: Link cleaner (0.1.0). Next: whichever the
+**One feature at a time, polished before the next** (user's rule). Done: Link cleaner (0.1.0), Video splitter (0.10.0). Next: whichever the
 user picks; the approved early mockups (scratchpad, may be gone) showed home, all sensors, barometer, level, unit
 converter, stopwatch.
 
@@ -79,16 +79,29 @@ model; copy its files and adapt them). Keep them true with every release, alongs
 - Android SDK at `/opt/android-sdk` (reinstall in a new container: cmdline-tools + `sdkmanager "platform-tools"
   "platforms;android-36" "build-tools;36.0.0"`; `local.properties` has `sdk.dir`). `./gradlew --no-daemon -q
   assembleDebug testDebugUnitTest` (~3 min cold).
-- No emulator locally. CI's `emulator` job runs `tools/emulator-smoke.sh` (shares 5 tracked links to CleanActivity,
+- CI runs in parallel (2026-12-24, user: "break down tests into smaller chunks and run in parallel"): `build` (APKs) ‖
+  `unit-tests` ‖ then `emulator` as a matrix of suites `links` / `app` / `video` (one emulator each, `emulator-smoke.sh
+  <apk> <version> <out> <suite>`) → `screenshots` merges them onto ci-screenshots (steps.txt has a section per suite;
+  logcat-<suite>.txt, run-<suite>.mp4); `publish` (main only) needs build + unit-tests. A new screen's taps go in the
+  suite it belongs to, or a new suite (add it to the matrix).
+  Also (user: "Try all six"): emulator snapshot cached (`actions/cache` key `avd-34-…-v1`, made once, then
+  `-no-snapshot-save`); Gradle build + configuration cache + parallel in gradle.properties (clean rebuild 54 s → 8 s
+  locally); branches build only `assembleDebug`, main adds `assembleRelease`; pushes touching only *.md / docs/ /
+  server/ (not CHANGELOG.md) skip the emulator (`build` output `app_changed`); `concurrency` cancels older runs on
+  work branches, never on main; the smoke test does one UI dump per tap look, `shot` waits 2 s, `back` 1 s.
+- No emulator locally. CI's `emulator` jobs run `tools/emulator-smoke.sh` (shares 5 tracked links to CleanActivity,
   taps through home grid/list, Link cleaner, recap, kind page, settings, About; Community recap and the opt-in sheet (declined)) and pushes results to
   the **`ci-screenshots`** branch: look at them before saying a change works. Keep tap labels in sync.
 - Server: `cd server && npm run check && npm test`.
+- Progress in chat (user, 2026-12-24: "Show me the progress bar on every update and how long it will take"): every
+  update in chat starts with a 16-block bar, the percentage and the time left, e.g. `▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱ 57% · about 4 min
+  left`, then a line per job (`python3 -I app-common/tools/ci_progress.py stephenjoy98/toolkit <branch>`).
 - Icons live in app-common (`tools/make_icons.py` there). Launcher icon = Material filled "handyman" in
   `ic_launcher_foreground/monochrome.xml` (stays in the app).
 
 ## Versioning
 
-`gradle.properties` → `appVersion` (currently **0.9.0**). versionCode = MAJOR*10000 + MINOR*100 + PATCH. Build
+`gradle.properties` → `appVersion` (currently **0.10.0**). versionCode = MAJOR*10000 + MINOR*100 + PATCH. Build
 fails without a `## [x.y.z]` CHANGELOG entry. Before 1.0 the update channel defaults to BETA. Keep README,
 THIRD_PARTY_NOTICES and About `FEATURES` in sync. Signing: `app/signing/dev.keystore` (pkcs12, alias dev, password
 toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
@@ -162,3 +175,21 @@ toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
   settings go inside a section's page, never on the first one.
 - **0.9.0 (user, 2026-12-23)**: no Vibration switch in Look and feel any more ("Remove the vibration buttons"); the buzzing stays and
   follows the phone's touch feedback.
+
+## Video splitter (0.10.0, mockups approved 2026-12-24, scratchpad `vc/mock_vc.py`, may be gone)
+
+- User's asks: markers on the timeline + Split; equal parts by seconds/minutes; named **Video splitter**; parts to
+  **Movies › VideoSplits** by default, folder choice (Movies, any folder via SAF), optional folder per video; names
+  `VideoName-1` / `-01` (default) / `-001` (that order) with dash/underscore/space, no "start counting at"; progress to
+  2 decimals with a 1% tick (`ProgressHaptics(steps = 100)`) + CONFIRM per part; selected marker gets −/+ 1 s
+  (hold repeats) and a typed time box (m:ss, h:mm:ss, seconds); quick picks 10 s · 15 s · 30 s · 1 min · 2 min · 5 min ·
+  10 min; M3 Expressive (floating toolbar, connected buttons, grouped 24/4 dp lists, app-common `WavyCircularProgress`).
+- Code: `video/` (`SplitPlan` pure + `SplitPlanTest`, `PartNames`, `VideoSettings` prefs "video", `VideoInfo`,
+  `Cutter` exact = Media3 Transformer trim optimisation on a HandlerThread / fast = MediaExtractor→MediaMuxer from the
+  previous keyframe, `Output` MediaStore/Files/SAF, `SplitWorker` foreground dataSync + `SplitJob` JSON in filesDir +
+  `SplitState`, `VideoActions`, `VideoInbox` for "Split video" shares) and `ui/video/` (`VideoSplitterScreen`,
+  `VideoTimeline`, `SplitProgressScreen`, `VideoSettingsScreen`). Media3 1.11.2 (needs compileSdk 36). Home tile NEW
+  until the first split (`VideoSettings.tried`, `Tool.isNew`).
+- Smoke test: `tools/smoke-video.mp4` (20 s, keyframes every 2 s, made with ffmpeg testsrc2) is copied into the app's
+  files and shared as a file:// URI (the shell can't grant content URIs); split exact at a marker, then fast into 10 s
+  parts; steps.txt lists /sdcard/Movies/VideoSplits after each.

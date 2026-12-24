@@ -1,5 +1,8 @@
 package io.github.stephenjoy98.toolkit.ui
 
+import io.github.stephenjoy98.toolkit.ui.video.VideoSettingsScreen
+import io.github.stephenjoy98.toolkit.ui.video.VideoSplitterScreen
+import io.github.stephenjoy98.toolkit.video.VideoInbox
 import io.github.stephenjoy98.toolkit.ui.links.LinkAfterScreen
 import io.github.stephenjoy98.toolkit.ui.links.LinkKeptScreen
 import io.github.stephenjoy98.toolkit.ui.links.LinkRulesScreen
@@ -105,6 +108,10 @@ sealed interface Page {
     data class RecapKind(val kind: String, val fromDay: Int, val toDay: Int) : Page
     data object Community : Page
 
+    // Video splitter (ui/video/).
+    data object VideoSplitter : Page
+    data object VideoSettings : Page
+
     fun key(): String = when (this) {
         Settings -> "settings"
         Look -> "look"
@@ -124,6 +131,8 @@ sealed interface Page {
         Recap -> "links/recap"
         is RecapKind -> "links/kind:$kind:$fromDay:$toDay"
         Community -> "links/community"
+        VideoSplitter -> "video"
+        VideoSettings -> "video/settings"
     }
 
     companion object {
@@ -131,7 +140,7 @@ sealed interface Page {
             key.startsWith("links/kind:") -> key.removePrefix("links/kind:").split(':').let { p ->
                 if (p.size == 3) RecapKind(p[0], p[1].toIntOrNull() ?: 0, p[2].toIntOrNull() ?: 0) else null
             }
-            else -> listOf(Settings, Look, LinkRemoved, LinkChange, LinkRules, LinkKept, LinkAfter, About, Changelog, Features, Updates, LinkCleaner, LinkSettings, LinkHistory, LinkOwnRules, Recap, Community)
+            else -> listOf(Settings, Look, LinkRemoved, LinkChange, LinkRules, LinkKept, LinkAfter, About, Changelog, Features, Updates, LinkCleaner, LinkSettings, LinkHistory, LinkOwnRules, Recap, Community, VideoSplitter, VideoSettings)
                 .firstOrNull { it.key() == key }
         }
     }
@@ -145,7 +154,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null) requested.value = intent?.getStringExtra(EXTRA_OPEN)
+        if (savedInstanceState == null) requested.value = takeSharedVideo(intent) ?: intent?.getStringExtra(EXTRA_OPEN)
         setContent {
             ToolkitTheme {
                 Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
@@ -159,7 +168,19 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        requested.value = intent.getStringExtra(EXTRA_OPEN)
+        requested.value = takeSharedVideo(intent) ?: intent.getStringExtra(EXTRA_OPEN)
+    }
+
+    /**
+     * "Split video" in the Share menu: a video shared to Toolkit goes to the Video splitter through [VideoInbox].
+     * The read permission Android grants with the share lasts while this activity is alive, which covers the split.
+     */
+    private fun takeSharedVideo(intent: Intent?): String? {
+        if (intent?.action != Intent.ACTION_SEND || intent.type?.startsWith("video/") != true) return null
+        @Suppress("DEPRECATION")
+        val uri = (intent.getParcelableExtra<android.os.Parcelable>(Intent.EXTRA_STREAM) as? android.net.Uri) ?: return null
+        VideoInbox.pending.value = uri
+        return OPEN_VIDEO
     }
 
     override fun onResume() {
@@ -207,6 +228,7 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_OPEN = "open"
         const val OPEN_LINKS = "links"
         const val OPEN_UPDATES = "updates"
+        const val OPEN_VIDEO = "video"
         private const val NEW_SESSION_AFTER_MS = 30 * 60_000L
 
         /** A tap target for notifications; each page gets its own request code so their intents stay distinct. */
@@ -251,6 +273,7 @@ private fun App(requested: String?, onHandled: () -> Unit) {
         val target = when (requested) {
             MainActivity.OPEN_LINKS -> Page.LinkCleaner
             MainActivity.OPEN_UPDATES -> Page.Updates
+            MainActivity.OPEN_VIDEO -> Page.VideoSplitter
             else -> null
         }
         if (target != null) {
@@ -303,6 +326,8 @@ private fun App(requested: String?, onHandled: () -> Unit) {
                             Page.Recap -> RecapScreen(::pop, ::open)
                             is Page.RecapKind -> RecapKindScreen(page, ::pop)
                             Page.Community -> CommunityScreen(::pop)
+                            Page.VideoSplitter -> VideoSplitterScreen(::pop, ::open)
+                            Page.VideoSettings -> VideoSettingsScreen(::pop)
                         }
                     }
                 }

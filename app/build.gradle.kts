@@ -108,6 +108,12 @@ dependencies {
 
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
 
+    // Video splitter: ExoPlayer plays the video while you place markers; Transformer makes exact cuts.
+    val media3 = "1.11.2"
+    implementation("androidx.media3:media3-exoplayer:$media3")
+    implementation("androidx.media3:media3-transformer:$media3")
+    implementation("androidx.media3:media3-effect:$media3")
+
     // Unit tests (app/src/test) run on the build machine's JVM, where Android's org.json is only a stub.
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
