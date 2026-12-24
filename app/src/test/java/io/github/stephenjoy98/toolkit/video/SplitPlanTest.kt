@@ -27,6 +27,8 @@ class SplitPlanTest {
         assertEquals(listOf(30_000L, 60_000L), SplitPlan.equalCuts(90_000, 30_000, false))
         assertEquals("3 parts of 0:30", SplitPlan.summary(SplitPlan.parts(listOf(30_000L, 60_000L), 90_000)))
         assertEquals(emptyList<Long>(), SplitPlan.equalCuts(20_000, 30_000, false))
+        // A video a few milliseconds longer than 0:20 still reads as equal parts.
+        assertEquals("2 parts of 0:10", SplitPlan.summary(SplitPlan.parts(SplitPlan.equalCuts(20_010, 10_000, false), 20_010)))
     }
 
     @Test fun markersAreSortedAndTooCloseOnesDropped() {

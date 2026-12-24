@@ -358,8 +358,8 @@ suite_video() {
     tap desc "Forward 1 second"
     tap desc "Forward 1 second"
     shot 33-video-marker-moved 2
-    tap text "Done"
-    tap text "Parts"
+    tap_scrolling text "Done"
+    tap_scrolling text "Parts"
     shot 34-video-parts-sheet 3
     back
     tap text "Split into 2 parts"
@@ -378,7 +378,7 @@ suite_video() {
     tap text "Equal parts"
     tap text "10 s"
     shot 38-video-equal 3
-    tap text "Parts"
+    tap_scrolling text "Parts"
     tap_scrolling text "Exact cuts"
     shot 39-video-sheet-fast 2
     tap_scrolling text "Split into 2 parts"
@@ -390,6 +390,7 @@ suite_video() {
     shot 40-video-done-fast 2
     note "Movies/VideoSplits after the fast split: $(adb shell ls -l /sdcard/Movies/VideoSplits 2>&1 | tr '\n' ';')"
     adb logcat -d | grep -iE "Transformer|MediaMuxer|SplitWorker|video-split" | tail -20 | sed 's/^/logcat: /' >> "$NOTES"
+    tap text "Split another video"
     tap desc "Video splitter settings"
     shot 41-video-settings 3
     tap text "Save parts to"

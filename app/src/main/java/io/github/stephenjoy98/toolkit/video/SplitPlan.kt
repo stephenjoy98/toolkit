@@ -52,12 +52,13 @@ object SplitPlan {
     fun summary(parts: List<Part>): String {
         if (parts.isEmpty()) return ""
         if (parts.size == 1) return "1 part: the whole video"
-        val first = parts.first().durationMs
-        val sameButLast = parts.dropLast(1).all { it.durationMs == first }
-        val last = parts.last().durationMs
+        // Compared as shown (m:ss): a video that's really 20.01 s long still makes "2 parts of 0:10".
+        val first = clock(parts.first().durationMs)
+        val sameButLast = parts.dropLast(1).all { clock(it.durationMs) == first }
+        val last = clock(parts.last().durationMs)
         return when {
-            parts.all { it.durationMs == first } -> "${parts.size} parts of ${clock(first)}"
-            sameButLast -> "${parts.size} parts: ${count(parts.size - 1)} of ${clock(first)}, last one ${clock(last)}"
+            sameButLast && last == first -> "${parts.size} parts of $first"
+            sameButLast -> "${parts.size} parts: ${count(parts.size - 1)} of $first, last one $last"
             else -> "${parts.size} parts"
         }
     }

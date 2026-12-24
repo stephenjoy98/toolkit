@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.toolkit.ui.video
 
+import androidx.compose.runtime.withFrameNanos
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -298,8 +299,19 @@ private fun Editor(info: VideoInfo, snackbar: SnackbarHostState) {
 
     val start = rememberSplitStarter(snackbar)
 
+    // When a marker is picked, its Move card (with Remove and Done) opens below the timeline; on most phones that's
+    // under the fold, behind the Split button, so the page scrolls down to show all of it.
+    val scroll = rememberScrollState()
+    val scrollSpring = spatialSpring<Float>()
+    LaunchedEffect(selected) {
+        if (selected != null) {
+            withFrameNanos { }
+            scroll.animateScrollTo(scroll.maxValue, scrollSpring)
+        }
+    }
+
     Column(Modifier.fillMaxSize()) {
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+        Column(Modifier.weight(1f).verticalScroll(scroll).padding(horizontal = 16.dp)) {
             VideoBox(player, info, position, playing) {
                 if (player.isPlaying) player.pause() else { stopAt = null; if (position >= duration - 50) seek(0); player.play() }
             }
@@ -556,9 +568,10 @@ private fun EqualControls(amount: String, onAmount: (String) -> Unit, minutes: B
             textStyle = MaterialTheme.typography.headlineMedium,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
             shape = RoundedCornerShape(18.dp),
-            modifier = Modifier.width(150.dp).semantics { contentDescription = "Length of each part" },
+            modifier = Modifier.width(116.dp).semantics { contentDescription = "Length of each part" },
         )
-        ConnectedButtonGroup(listOf("Seconds", "Minutes"), if (minutes) 1 else 0, { onMinutes(it == 1) }, Modifier.weight(1f).padding(start = 12.dp))
+        // No tick inside the buttons: with it, "Seconds" doesn't fit beside the box on a normal phone.
+        ConnectedButtonGroup(listOf("Seconds", "Minutes"), if (minutes) 1 else 0, { onMinutes(it == 1) }, Modifier.weight(1f).padding(start = 12.dp), showCheck = false)
     }
     val haptic = rememberHaptic()
     Row(
