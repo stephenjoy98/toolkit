@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.contentDescription
@@ -442,16 +443,20 @@ private fun Editor(info: VideoInfo, snackbar: SnackbarHostState) {
             Spacer(Modifier.height(16.dp))
         }
 
-        // Split stays at the bottom, above the gesture bar.
+        // Split stays at the bottom on its own bar, above the gesture bar. A line shows when there's more page under it,
+        // so what scrolls beneath reads as going under the bar instead of being cut off against the button.
         val n = parts.size
-        Button(
-            onClick = tapped(Haptic.CONFIRM) { start(info, parts) },
-            enabled = n >= 2,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 12.dp).navigationBarsPadding().height(56.dp),
-        ) {
-            MaterialIcon(R.drawable.ic_content_cut, null)
-            Spacer(Modifier.width(10.dp))
-            Text(if (n >= 2) "Split into $n parts" else if (mode == Mode.MARKERS) "Add a marker to split" else "Split", style = MaterialTheme.typography.titleMedium)
+        Column(Modifier.background(MaterialTheme.colorScheme.background)) {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = if (scroll.canScrollForward) 1f else 0f))
+            Button(
+                onClick = tapped(Haptic.CONFIRM) { start(info, parts) },
+                enabled = n >= 2,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 10.dp, bottom = 12.dp).navigationBarsPadding().height(56.dp),
+            ) {
+                MaterialIcon(R.drawable.ic_content_cut, null)
+                Spacer(Modifier.width(10.dp))
+                Text(if (n >= 2) "Split into $n parts" else if (mode == Mode.MARKERS) "Add a marker to split" else "Split", style = MaterialTheme.typography.titleMedium)
+            }
         }
     }
 
@@ -464,7 +469,11 @@ private fun Editor(info: VideoInfo, snackbar: SnackbarHostState) {
 private fun VideoBox(player: ExoPlayer, info: VideoInfo, position: Long, playing: Boolean, onToggle: () -> Unit) {
     val ratio = if (info.width > 0 && info.height > 0) info.width.toFloat() / info.height else 16f / 9f
     Box(
-        Modifier.fillMaxWidth().aspectRatio(ratio.coerceIn(0.8f, 16f / 9f)).clip(RoundedCornerShape(24.dp)).background(Color.Black)
+        // At most ~38% of the screen's height: a portrait video was taller than the screen's width and pushed the
+        // timeline and the marker controls under the Split button. Narrow videos get black bars at the sides.
+        Modifier.fillMaxWidth().aspectRatio(ratio.coerceIn(0.8f, 16f / 9f), matchHeightConstraintsFirst = false)
+            .heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.38f).dp)
+            .clip(RoundedCornerShape(24.dp)).background(Color.Black)
             .clickable(onClick = tapped(onClick = onToggle)),
         contentAlignment = Alignment.Center,
     ) {

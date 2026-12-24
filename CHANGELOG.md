@@ -18,6 +18,13 @@ third for fixes. This file is shown in the app as "What's new" and under About â
 - Toolkit now also appears in **Open with** for videos, and takes the first video when you share several, so you
   can send a video to the Video splitter from more apps.
 
+### Fixed
+
+- Video splitter: flags on the timeline no longer change size when you tap a different one; the selected flag is
+  ringed in white instead.
+- Video splitter: a tall (portrait) video no longer pushes the timeline and the marker controls under the Split
+  button. The player takes at most about a third of the screen, and Split sits on its own bar.
+
 ## [0.10.1] - 2026-12-24
 
 ### Fixed
