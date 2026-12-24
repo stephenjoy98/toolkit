@@ -93,7 +93,9 @@ model; copy its files and adapt them). Keep them true with every release, alongs
   taps through home grid/list, Link cleaner, recap, kind page, settings, About; Community recap and the opt-in sheet (declined)) and pushes results to
   the **`ci-screenshots`** branch: look at them before saying a change works. Keep tap labels in sync.
 - Server: `cd server && npm run check && npm test`.
-- Progress in chat (user, 2026-12-24): show long builds' progress as a bar, e.g. `▰▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱ 62%`.
+- Progress in chat (user, 2026-12-24: "Show me the progress bar on every update and how long it will take"): every
+  update in chat starts with a 16-block bar, the percentage and the time left, e.g. `▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱ 57% · about 4 min
+  left`, then a line per job (`python3 -I app-common/tools/ci_progress.py stephenjoy98/toolkit <branch>`).
 - Icons live in app-common (`tools/make_icons.py` there). Launcher icon = Material filled "handyman" in
   `ic_launcher_foreground/monochrome.xml` (stays in the app).
 

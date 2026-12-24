@@ -347,7 +347,10 @@ suite_video() {
     VIDEO="$(dirname "$0")/smoke-video.mp4"
     adb push "$VIDEO" /data/local/tmp/smoke-test.mp4 > /dev/null
     adb shell chmod 644 /data/local/tmp/smoke-test.mp4
+    # The app's files folder doesn't exist until it first runs, and this suite starts on a fresh install.
+    adb shell "run-as $PKG mkdir -p files"
     adb shell "run-as $PKG cp /data/local/tmp/smoke-test.mp4 files/smoke-test.mp4"
+    adb shell "run-as $PKG ls -l files/smoke-test.mp4" > /dev/null 2>&1 || note "MISSING the test video in the app's files"
     share_video() {
         adb shell "am start -W -a android.intent.action.SEND -t video/mp4 -n $PKG/.ui.MainActivity --eu android.intent.extra.STREAM file:///data/data/$PKG/files/smoke-test.mp4" > /dev/null
         note "shared the test video"
