@@ -79,7 +79,12 @@ model; copy its files and adapt them). Keep them true with every release, alongs
 - Android SDK at `/opt/android-sdk` (reinstall in a new container: cmdline-tools + `sdkmanager "platform-tools"
   "platforms;android-36" "build-tools;36.0.0"`; `local.properties` has `sdk.dir`). `./gradlew --no-daemon -q
   assembleDebug testDebugUnitTest` (~3 min cold).
-- No emulator locally. CI's `emulator` job runs `tools/emulator-smoke.sh` (shares 5 tracked links to CleanActivity,
+- CI runs in parallel (2026-12-24, user: "break down tests into smaller chunks and run in parallel"): `build` (APKs) ‖
+  `unit-tests` ‖ then `emulator` as a matrix of suites `links` / `app` / `video` (one emulator each, `emulator-smoke.sh
+  <apk> <version> <out> <suite>`) → `screenshots` merges them onto ci-screenshots (steps.txt has a section per suite;
+  logcat-<suite>.txt, run-<suite>.mp4); `publish` (main only) needs build + unit-tests. A new screen's taps go in the
+  suite it belongs to, or a new suite (add it to the matrix).
+- No emulator locally. CI's `emulator` jobs run `tools/emulator-smoke.sh` (shares 5 tracked links to CleanActivity,
   taps through home grid/list, Link cleaner, recap, kind page, settings, About; Community recap and the opt-in sheet (declined)) and pushes results to
   the **`ci-screenshots`** branch: look at them before saying a change works. Keep tap labels in sync.
 - Server: `cd server && npm run check && npm test`.

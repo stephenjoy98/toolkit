@@ -5,12 +5,16 @@
 # light theme, About, Changelog) and saves a screenshot of each, a screen recording, the UI tree where a tap
 # missed, and the logs. Then the Video splitter: a test video split at a marker and into equal parts. Exits non-zero only if the app crashed. Keep the tap labels in step with the UI text.
 #
-#   tools/emulator-smoke.sh <debug.apk> <version> [output dir]
+#   tools/emulator-smoke.sh <debug.apk> <version> [output dir] [suite]
+#
+# suite = links, app, video or all (default). CI runs links, app and video at once, each on its own emulator, so
+# the whole check takes about as long as the slowest one; screenshot names don't overlap, so they share one folder.
 set -uo pipefail
 
 APK=$1
 VERSION=$2
 OUT=${3:-emulator-output}
+SUITE=${4:-all}
 PKG=io.github.stephenjoy98.toolkit
 mkdir -p "$OUT"
 NOTES="$OUT/steps.txt"
@@ -141,7 +145,7 @@ tap_scrolling() {
     tap "$mode" "$label"
 }
 
-note "Toolkit $VERSION on $(adb shell getprop ro.build.version.release | tr -d '\r') (API $(adb shell getprop ro.build.version.sdk | tr -d '\r'))"
+note "Suite $SUITE: Toolkit $VERSION on $(adb shell getprop ro.build.version.release | tr -d '\r') (API $(adb shell getprop ro.build.version.sdk | tr -d '\r'))"
 
 # -g grants the runtime permissions it asks for (notifications).
 adb install -r -g "$APK" | tee -a "$NOTES"
@@ -156,231 +160,256 @@ share() {
     note "shared $1"
     sleep 2
 }
-share "https://www.amazon.ca/dp/B0C1234567?tag=someone-20&ref_=nav_signin&th=1"
-share "https://youtu.be/dQw4w9WgXcQ?si=AbCdEf123456"
-share "https://www.instagram.com/p/C1abcDEF/?igsh=MTc4MmM1YmI2Ng=="
-share "https://example.com/article?utm_source=newsletter&utm_medium=email&utm_campaign=december"
-share "https://www.nytimes.com/2026/12/01/world/story.html?smid=tw-share&fbclid=IwAR0abc"
-shot 00-share-toast 1
 
-adb shell am start -W -n "$PKG/.ui.MainActivity" | tee -a "$NOTES"
-# Wait (up to a minute) until the home screen is really on screen before the first screenshot.
-for _ in $(seq 1 20); do
-    dismiss_system_dialogs
-    adb shell cat /sdcard/ui.xml | grep -q 'text="Search tools"' && break
-    sleep 3
-done
-shot 01-home 4
-
-# Grid or list, grouped or A to Z.
-tap desc "View: grid or list"
-shot 02-view-menu 2
-tap text "List"
-shot 03-home-list 2
-tap desc "View: grid or list"
-tap text "Group by kind"
-# "Group by kind" is a checkbox, so the menu stays open: close it with back.
-back 1
-shot 04-home-a-to-z 2
-tap desc "View: grid or list"
-tap text "Group by kind"
-tap text "Grid"
-sleep 1
-
-# The link cleaner and its pages.
-tap text "Link cleaner"
-shot 05-link-cleaner 3
-tap text "Clean as you copy"
-shot 06-setup-dialog 2
-tap text "Not now"
-tap_scrolling text "See all"
-shot 07-history 3
-back
-tap desc "Your recap"
-shot 08-recap-week 4
-tap text "Month"
-shot 09-recap-month 3
-tap text "Year"
-shot 10-recap-year 3
-tap_scrolling text "Campaign tags"
-shot 11-recap-kind 3
-back
-tap_scrolling text "Community recap ›"
-# The first visit asks "Add your counts?"; decline so the emulator never reports to the live server.
-shot 12-community-ask 6
-tap_scrolling text "No thanks"
-shot 12b-community 4
-back
-back
-tap desc "Link cleaner settings"
-shot 13-link-settings 3
-# Its five short pages (0.8.0).
-tap text "What gets removed"
-shot 13a-what-gets-removed 2
-tap text "Remove every parameter"
-shot 13b-remove-every-parameter-on 2
-tap text "Remove every parameter"
-back
-tap text "History and recap"
-shot 13d-history-and-recap 2
-# Opens the opt-in sheet and declines: the emulator must never send a report to the real server.
-tap_scrolling text "Add to the community recap"
-shot 13c-community-opt-in 2
-tap_scrolling text "No thanks"
-tap_scrolling text "Keep links"
-shot 14-keep-links 2
-tap text "Last 50 links"
-sleep 1
-back
-tap text "Change links"
-shot 14b-change-links 2
-back
-tap text "Rules"
-shot 14c-rules 2
-tap text "Your own rules"
-shot 15-own-rules 3
-back
-back
-tap text "When a link is cleaned"
-shot 16-when-cleaned 2
-back
-back
-back
-
-# Settings, the light theme, About and the changelog.
-tap desc "Settings"
-shot 17-settings 3
-tap text "Look and feel"
-shot 17b-look 2
-tap text "Light"
-shot 18-look-light 3
-back
-shot 18b-settings-light 2
-back
-shot 19-home-light 3
-tap desc "Settings"
-tap text "Look and feel"
-tap text "Dark"
-sleep 1
-back
-tap_scrolling text "About Toolkit"
-shot 20-about 4
-adb shell input swipe 540 1700 540 400 300
-shot 21-about-bottom 3
-back
-back
-
-# Clean as you copy, end to end: switch the accessibility service on, go to the home screen, put a tracked link on
-# the clipboard as another app would (debug-only DebugCopyReceiver), and check the service cleaned it from its
-# 1x1 focus window (no CleanActivity). The logcat lines tell which path ran.
-adb shell settings put secure enabled_accessibility_services "$PKG/$PKG.links.CopyWatcherService"
-adb shell settings put secure accessibility_enabled 1
-sleep 4
-adb shell input keyevent KEYCODE_HOME
-sleep 2
-adb logcat -c
-adb shell am broadcast -n "$PKG/.links.DebugCopyReceiver" --es text "'https://www.youtube.com/watch?v=dQw4w9WgXcQ&si=CopyTest123&feature=share'" > /dev/null
-shot 22-copy-watcher-toast 1
-sleep 2
-adb logcat -d | grep -E "CopyWatcher|Denying clipboard|CleanActivity" | sed 's/^/logcat: /' | tee -a "$NOTES"
-if adb logcat -d | grep -q "Read the clipboard from the focus window: Cleaned"; then
-    note "copy watcher: cleaned from the focus window"
-else
-    note "COPY WATCHER: the focus window didn't clean the link (see the logcat lines above)"
-fi
-adb shell am start -W -n "$PKG/.ui.MainActivity" > /dev/null
-tap text "Link cleaner"
-shot 23-after-copy 3
-back
-
-# 1.x (2026-12-22): the winter switch, then What's new after an update (short, then all the notes). Pretends the
-# last version seen was 0.5.0 and opens the app again.
-adb shell am force-stop "$PKG"; sleep 1
-adb shell am start -W -n "$PKG/.ui.MainActivity" > /dev/null
-sleep 3
-shot 90-home-dock 2
-tap desc "Settings"
-tap text "Look and feel"
-tap_scrolling text "Winter"
-shot 91-winter-switched 2
-tap_scrolling text "Winter"
-shot 92-winter-back 2
-adb shell am force-stop "$PKG"; sleep 1
-adb shell "run-as $PKG sed -i 's|name=\"last_seen_version\">[^<]*<|name=\"last_seen_version\">0.5.0<|' shared_prefs/toolkit.xml"
-adb shell am start -W -n "$PKG/.ui.MainActivity" > /dev/null
-shot 93-whats-new-short 6
-tap text "All the notes"
-shot 94-whats-new-all 3
-tap text "Got it"
-shot 95-after-whats-new 2
-
-# 0.10.0 Video splitter: a 20-second test video (tools/smoke-video.mp4, keyframes every 2 s) is put in the app's own
-# files and shared to Toolkit as a file:// URI ("Split video" in the Share menu takes a content URI from real apps;
-# the shell can't grant one, and every part of the splitter reads file URIs the same way). It's split twice: at a
-# marker with exact cuts (Media3 Transformer), then into equal parts with exact cuts off (MediaMuxer copy).
-VIDEO="$(dirname "$0")/smoke-video.mp4"
-adb push "$VIDEO" /data/local/tmp/smoke-test.mp4 > /dev/null
-adb shell chmod 644 /data/local/tmp/smoke-test.mp4
-adb shell "run-as $PKG cp /data/local/tmp/smoke-test.mp4 files/smoke-test.mp4"
-share_video() {
-    adb shell "am start -W -a android.intent.action.SEND -t video/mp4 -n $PKG/.ui.MainActivity --eu android.intent.extra.STREAM file:///data/data/$PKG/files/smoke-test.mp4" > /dev/null
-    note "shared the test video"
+# Opens Toolkit and waits (up to a minute) until the home screen is really on screen.
+open_home() {
+    adb shell am start -W -n "$PKG/.ui.MainActivity" | tee -a "$NOTES"
+    for _ in $(seq 1 20); do
+        dismiss_system_dialogs
+        adb shell cat /sdcard/ui.xml | grep -q 'text="Search tools"' && break
+        sleep 3
+    done
 }
-adb shell am force-stop "$PKG"; sleep 1
-adb shell rm -rf /sdcard/Movies/VideoSplits
-share_video
-shot 30-video-markers 6
-tap desc "Timeline"
-tap text "Add marker"
-shot 31-video-marker-added 2
-tap desc "Timeline"
-shot 32-video-marker-selected 2
-tap desc "Forward 1 second"
-tap desc "Forward 1 second"
-shot 33-video-marker-moved 2
-tap text "Done"
-tap text "Parts"
-shot 34-video-parts-sheet 3
-back
-tap text "Split into 2 parts"
-shot 35-video-saving 2
-for _ in $(seq 1 40); do
-    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
-    adb shell cat /sdcard/ui.xml | grep -q 'parts saved\|Couldn.t finish' && break
-    sleep 3
-done
-shot 36-video-done 2
-note "Movies/VideoSplits after the exact split: $(adb shell ls -l /sdcard/Movies/VideoSplits 2>&1 | tr '\n' ';')"
-tap text "Split another video"
-shot 37-video-pick 3
-share_video
-sleep 4
-tap text "Equal parts"
-tap text "10 s"
-shot 38-video-equal 3
-tap text "Parts"
-tap_scrolling text "Exact cuts"
-shot 39-video-sheet-fast 2
-tap_scrolling text "Split into 2 parts"
-for _ in $(seq 1 30); do
-    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
-    adb shell cat /sdcard/ui.xml | grep -q 'parts saved\|Couldn.t finish' && break
+
+# Links: shares tracked links (so history and the recap have data), home in grid and list, the link cleaner, its
+# settings pages, recap and community recap (declined).
+suite_links() {
+    share "https://www.amazon.ca/dp/B0C1234567?tag=someone-20&ref_=nav_signin&th=1"
+    share "https://youtu.be/dQw4w9WgXcQ?si=AbCdEf123456"
+    share "https://www.instagram.com/p/C1abcDEF/?igsh=MTc4MmM1YmI2Ng=="
+    share "https://example.com/article?utm_source=newsletter&utm_medium=email&utm_campaign=december"
+    share "https://www.nytimes.com/2026/12/01/world/story.html?smid=tw-share&fbclid=IwAR0abc"
+    shot 00-share-toast 1
+
+    open_home
+    shot 01-home 4
+
+    # Grid or list, grouped or A to Z.
+    tap desc "View: grid or list"
+    shot 02-view-menu 2
+    tap text "List"
+    shot 03-home-list 2
+    tap desc "View: grid or list"
+    tap text "Group by kind"
+    # "Group by kind" is a checkbox, so the menu stays open: close it with back.
+    back 1
+    shot 04-home-a-to-z 2
+    tap desc "View: grid or list"
+    tap text "Group by kind"
+    tap text "Grid"
+    sleep 1
+
+    # The link cleaner and its pages.
+    tap text "Link cleaner"
+    shot 05-link-cleaner 3
+    tap text "Clean as you copy"
+    shot 06-setup-dialog 2
+    tap text "Not now"
+    tap_scrolling text "See all"
+    shot 07-history 3
+    back
+    tap desc "Your recap"
+    shot 08-recap-week 4
+    tap text "Month"
+    shot 09-recap-month 3
+    tap text "Year"
+    shot 10-recap-year 3
+    tap_scrolling text "Campaign tags"
+    shot 11-recap-kind 3
+    back
+    tap_scrolling text "Community recap ›"
+    # The first visit asks "Add your counts?"; decline so the emulator never reports to the live server.
+    shot 12-community-ask 6
+    tap_scrolling text "No thanks"
+    shot 12b-community 4
+    back
+    back
+    tap desc "Link cleaner settings"
+    shot 13-link-settings 3
+    # Its five short pages (0.8.0).
+    tap text "What gets removed"
+    shot 13a-what-gets-removed 2
+    tap text "Remove every parameter"
+    shot 13b-remove-every-parameter-on 2
+    tap text "Remove every parameter"
+    back
+    tap text "History and recap"
+    shot 13d-history-and-recap 2
+    # Opens the opt-in sheet and declines: the emulator must never send a report to the real server.
+    tap_scrolling text "Add to the community recap"
+    shot 13c-community-opt-in 2
+    tap_scrolling text "No thanks"
+    tap_scrolling text "Keep links"
+    shot 14-keep-links 2
+    tap text "Last 50 links"
+    sleep 1
+    back
+    tap text "Change links"
+    shot 14b-change-links 2
+    back
+    tap text "Rules"
+    shot 14c-rules 2
+    tap text "Your own rules"
+    shot 15-own-rules 3
+    back
+    back
+    tap text "When a link is cleaned"
+    shot 16-when-cleaned 2
+    back
+    back
+    back
+
+}
+
+# The rest of the app: Settings, the light theme, About, clean as you copy, winter and What's new.
+suite_app() {
+    open_home
+    # Settings, the light theme, About and the changelog.
+    tap desc "Settings"
+    shot 17-settings 3
+    tap text "Look and feel"
+    shot 17b-look 2
+    tap text "Light"
+    shot 18-look-light 3
+    back
+    shot 18b-settings-light 2
+    back
+    shot 19-home-light 3
+    tap desc "Settings"
+    tap text "Look and feel"
+    tap text "Dark"
+    sleep 1
+    back
+    tap_scrolling text "About Toolkit"
+    shot 20-about 4
+    adb shell input swipe 540 1700 540 400 300
+    shot 21-about-bottom 3
+    back
+    back
+
+    # Clean as you copy, end to end: switch the accessibility service on, go to the home screen, put a tracked link on
+    # the clipboard as another app would (debug-only DebugCopyReceiver), and check the service cleaned it from its
+    # 1x1 focus window (no CleanActivity). The logcat lines tell which path ran.
+    adb shell settings put secure enabled_accessibility_services "$PKG/$PKG.links.CopyWatcherService"
+    adb shell settings put secure accessibility_enabled 1
+    sleep 4
+    adb shell input keyevent KEYCODE_HOME
     sleep 2
-done
-shot 40-video-done-fast 2
-note "Movies/VideoSplits after the fast split: $(adb shell ls -l /sdcard/Movies/VideoSplits 2>&1 | tr '\n' ';')"
-adb logcat -d | grep -iE "Transformer|MediaMuxer|SplitWorker|video-split" | tail -20 | sed 's/^/logcat: /' >> "$NOTES"
-tap desc "Video splitter settings"
-shot 41-video-settings 3
-tap text "Save parts to"
-shot 42-video-folder-dialog 2
-tap text "Cancel"
-tap text "Part names"
-shot 43-video-names-dialog 2
-tap text "Cancel"
-back
-back
-shot 44-home-video 3
+    adb logcat -c
+    adb shell am broadcast -n "$PKG/.links.DebugCopyReceiver" --es text "'https://www.youtube.com/watch?v=dQw4w9WgXcQ&si=CopyTest123&feature=share'" > /dev/null
+    shot 22-copy-watcher-toast 1
+    sleep 2
+    adb logcat -d | grep -E "CopyWatcher|Denying clipboard|CleanActivity" | sed 's/^/logcat: /' | tee -a "$NOTES"
+    if adb logcat -d | grep -q "Read the clipboard from the focus window: Cleaned"; then
+        note "copy watcher: cleaned from the focus window"
+    else
+        note "COPY WATCHER: the focus window didn't clean the link (see the logcat lines above)"
+    fi
+    adb shell am start -W -n "$PKG/.ui.MainActivity" > /dev/null
+    tap text "Link cleaner"
+    shot 23-after-copy 3
+    back
+
+    # 1.x (2026-12-22): the winter switch, then What's new after an update (short, then all the notes). Pretends the
+    # last version seen was 0.5.0 and opens the app again.
+    adb shell am force-stop "$PKG"; sleep 1
+    adb shell am start -W -n "$PKG/.ui.MainActivity" > /dev/null
+    sleep 3
+    shot 90-home-dock 2
+    tap desc "Settings"
+    tap text "Look and feel"
+    tap_scrolling text "Winter"
+    shot 91-winter-switched 2
+    tap_scrolling text "Winter"
+    shot 92-winter-back 2
+    adb shell am force-stop "$PKG"; sleep 1
+    adb shell "run-as $PKG sed -i 's|name=\"last_seen_version\">[^<]*<|name=\"last_seen_version\">0.5.0<|' shared_prefs/toolkit.xml"
+    adb shell am start -W -n "$PKG/.ui.MainActivity" > /dev/null
+    shot 93-whats-new-short 6
+    tap text "All the notes"
+    shot 94-whats-new-all 3
+    tap text "Got it"
+    shot 95-after-whats-new 2
+
+}
+
+suite_video() {
+    # 0.10.0 Video splitter: a 20-second test video (tools/smoke-video.mp4, keyframes every 2 s) is put in the app's own
+    # files and shared to Toolkit as a file:// URI ("Split video" in the Share menu takes a content URI from real apps;
+    # the shell can't grant one, and every part of the splitter reads file URIs the same way). It's split twice: at a
+    # marker with exact cuts (Media3 Transformer), then into equal parts with exact cuts off (MediaMuxer copy).
+    VIDEO="$(dirname "$0")/smoke-video.mp4"
+    adb push "$VIDEO" /data/local/tmp/smoke-test.mp4 > /dev/null
+    adb shell chmod 644 /data/local/tmp/smoke-test.mp4
+    adb shell "run-as $PKG cp /data/local/tmp/smoke-test.mp4 files/smoke-test.mp4"
+    share_video() {
+        adb shell "am start -W -a android.intent.action.SEND -t video/mp4 -n $PKG/.ui.MainActivity --eu android.intent.extra.STREAM file:///data/data/$PKG/files/smoke-test.mp4" > /dev/null
+        note "shared the test video"
+    }
+    adb shell am force-stop "$PKG"; sleep 1
+    adb shell rm -rf /sdcard/Movies/VideoSplits
+    share_video
+    shot 30-video-markers 6
+    tap desc "Timeline"
+    tap text "Add marker"
+    shot 31-video-marker-added 2
+    tap desc "Timeline"
+    shot 32-video-marker-selected 2
+    tap desc "Forward 1 second"
+    tap desc "Forward 1 second"
+    shot 33-video-marker-moved 2
+    tap text "Done"
+    tap text "Parts"
+    shot 34-video-parts-sheet 3
+    back
+    tap text "Split into 2 parts"
+    shot 35-video-saving 2
+    for _ in $(seq 1 40); do
+        adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+        adb shell cat /sdcard/ui.xml | grep -q 'parts saved\|Couldn.t finish' && break
+        sleep 3
+    done
+    shot 36-video-done 2
+    note "Movies/VideoSplits after the exact split: $(adb shell ls -l /sdcard/Movies/VideoSplits 2>&1 | tr '\n' ';')"
+    tap text "Split another video"
+    shot 37-video-pick 3
+    share_video
+    sleep 4
+    tap text "Equal parts"
+    tap text "10 s"
+    shot 38-video-equal 3
+    tap text "Parts"
+    tap_scrolling text "Exact cuts"
+    shot 39-video-sheet-fast 2
+    tap_scrolling text "Split into 2 parts"
+    for _ in $(seq 1 30); do
+        adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+        adb shell cat /sdcard/ui.xml | grep -q 'parts saved\|Couldn.t finish' && break
+        sleep 2
+    done
+    shot 40-video-done-fast 2
+    note "Movies/VideoSplits after the fast split: $(adb shell ls -l /sdcard/Movies/VideoSplits 2>&1 | tr '\n' ';')"
+    adb logcat -d | grep -iE "Transformer|MediaMuxer|SplitWorker|video-split" | tail -20 | sed 's/^/logcat: /' >> "$NOTES"
+    tap desc "Video splitter settings"
+    shot 41-video-settings 3
+    tap text "Save parts to"
+    shot 42-video-folder-dialog 2
+    tap text "Cancel"
+    tap text "Part names"
+    shot 43-video-names-dialog 2
+    tap text "Cancel"
+    back
+    back
+    shot 44-home-video 3
+}
+
+case "$SUITE" in
+    links) suite_links ;;
+    app) suite_app ;;
+    video) suite_video ;;
+    all) suite_links; suite_app; suite_video ;;
+    *) note "Unknown suite: $SUITE"; exit 2 ;;
+esac
 
 kill "$REC" 2> /dev/null
 sleep 3

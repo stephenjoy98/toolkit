@@ -136,7 +136,8 @@ part, recent videos, and `tried` (the home tile's NEW badge until the first spli
 
 - `app/src/test/…/LinkCleanerTest.kt`: JUnit tests of the cleaner against the real bundled rules;
   `video/SplitPlanTest.kt`: cuts, parts, typed times and part names. `./gradlew testDebugUnitTest`.
-- `tools/emulator-smoke.sh`: CI installs the app on an emulator, shares tracked links to it, taps through every
+- `tools/emulator-smoke.sh`: in suites (`links`, `app`, `video`; `all` locally) that CI runs at the same time, each on
+  its own emulator, beside the build and the unit tests. CI installs the app on an emulator, shares tracked links to it, taps through every
   screen, splits `tools/smoke-video.mp4` twice (exact at a marker, fast into equal parts; steps.txt lists the files
   saved) and pushes screenshots to the `ci-screenshots` branch. Keep its tap labels in step with the UI text.
 - `server`: `npm run check && npm test`.
