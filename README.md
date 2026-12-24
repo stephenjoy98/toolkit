@@ -39,8 +39,8 @@ Links you copy often carry trackers: `utm_source`, `fbclid`, `gclid`, YouTube's 
 
 ## Video splitter
 
-Pick a video (Android's photo picker, so Toolkit sees only that video), or share one to Toolkit with **Split video**
-in the Share menu, and split it into parts.
+Pick a video (Android's photo picker, so Toolkit sees only that video), or send one to Toolkit with **Split video**
+in the Share menu or **Open with** (of several shared videos the first is taken), and split it into parts.
 
 - **Markers**: play or scrub the video and tap **Add marker** where a part should end. Pinch the timeline to zoom in
   (down to about 5 seconds across the screen). Tap a flag to fine-tune it: **−** and **+** move it a second at a time
@@ -59,6 +59,11 @@ in the Share menu, and split it into parts.
 - Splitting keeps going in the background with a notification. The ring shows the progress to two decimals and you
   can feel it fill (a light tick each 1%, a firmer one per saved part). Then share or play each part, share them all,
   or open the folder.
+- **Share all and delete**: shares every part, then deletes them after 5 minutes, 1 hour, 1 day (default) or 1 week
+  (Settings › Video splitter › After sharing), so they don't fill the phone. The countdown starts only once you pick
+  an app; backing out of the share sheet deletes nothing. Each part shows when it goes, and **Keep them** cancels it.
+  No extra permission is needed because Toolkit made the files (after a reinstall Android no longer counts it as their
+  owner, and those parts simply stay).
 
 ## Everything else
 

@@ -172,13 +172,21 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * "Split video" in the Share menu: a video shared to Toolkit goes to the Video splitter through [VideoInbox].
-     * The read permission Android grants with the share lasts while this activity is alive, which covers the split.
+     * "Split video" in the Share menu and in "Open with": a video sent to Toolkit goes to the Video splitter through
+     * [VideoInbox]. Of several shared videos the first is taken (the splitter works on one at a time). The read
+     * permission Android grants with the share lasts while this activity is alive, which covers the split.
      */
+    @Suppress("DEPRECATION")
     private fun takeSharedVideo(intent: Intent?): String? {
-        if (intent?.action != Intent.ACTION_SEND || intent.type?.startsWith("video/") != true) return null
-        @Suppress("DEPRECATION")
-        val uri = (intent.getParcelableExtra<android.os.Parcelable>(Intent.EXTRA_STREAM) as? android.net.Uri) ?: return null
+        if (intent == null) return null
+        val video = intent.type?.startsWith("video/") == true
+        val uri = when {
+            intent.action == Intent.ACTION_SEND && video -> intent.getParcelableExtra<android.os.Parcelable>(Intent.EXTRA_STREAM) as? android.net.Uri
+            intent.action == Intent.ACTION_SEND_MULTIPLE && video ->
+                intent.getParcelableArrayListExtra<android.os.Parcelable>(Intent.EXTRA_STREAM)?.firstOrNull() as? android.net.Uri
+            intent.action == Intent.ACTION_VIEW && video -> intent.data
+            else -> null
+        } ?: return null
         VideoInbox.pending.value = uri
         return OPEN_VIDEO
     }

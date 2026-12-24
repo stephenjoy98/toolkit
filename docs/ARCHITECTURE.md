@@ -97,7 +97,8 @@ are separate from history, so the recap survives "Don't keep links". Settings fo
 From picking a video to saved parts, in order:
 
 1. **Picking** (`VideoSplitterScreen`): `PickVisualMedia(VideoOnly)` (the photo picker; on older phones it falls back
-   to the document picker), a "Split video" share (`MainActivity.takeSharedVideo` → `VideoInbox` → the page), or a
+   to the document picker), a "Split video" share or "Open with" (SEND, SEND_MULTIPLE's first video, VIEW:
+   `MainActivity.takeSharedVideo` → `VideoInbox` → the page), or a
    recent video (`VideoSettings.recent`, kept where `takePersistableUriPermission` allows). `VideoInfo.load` reads
    the name and size (OpenableColumns) and length and picture size (MediaMetadataRetriever, rotation applied).
 2. **Placing cuts** (`Editor`): ExoPlayer on a TextureView with EXACT seeking, so the frame shown is where a cut will
@@ -120,10 +121,18 @@ From picking a video to saved parts, in order:
    ETA; Done; Ended for Stop or an error). app-common's `WavyCircularProgress` and `ProgressHaptics(steps = 100)`;
    CONFIRM per saved part, DONE at the end. `VideoActions` shares, plays and opens the folder (the external storage
    provider's folder URI, which Files opens).
+7. **Share all and delete** (`ShareCleanup`): `shareAndDelete` stores the parts as the current offer (prefs
+   `share_offer`) and opens the share sheet with an IntentSender to `ChosenReceiver`, which Android calls only when an
+   app is picked. `scheduleOffer` → `schedule` keeps a `PendingDelete` (prefs `pending_deletes`: id, time, URIs) and
+   enqueues `DeleteSharedWorker` (unique work `delete-shared-<id>`, delay = `VideoSettings.deleteAfter`). The worker
+   deletes each URI by its kind (MediaStore row, file, or document in a picked folder) and forgets the entry; `keep`
+   cancels it. `SplitProgress` shows the countdown on each row, a card with "Keep them", and a snackbar after sharing.
+   The debug build's receiver takes `delay_ms` so the smoke test can see a real delete.
 
 Settings (`VideoSettings`, SharedPreferences "video"; `VideoSettingsScreen` with `SaveFolderDialog` and
 `PartNamesDialog`): folder, custom tree URI, folder per video, exact cuts, numbering, separator, merge short last
-part, recent videos, and `tried` (the home tile's NEW badge until the first split).
+part, recent videos, `tried` (the home tile's NEW badge until the first split), `delete_after` (`DeleteAfter`: 5 min,
+1 hour, 1 day, 1 week) and `delete_tried` (the After sharing tile's NEW badge).
 
 ## Community recap
 
@@ -135,7 +144,8 @@ part, recent videos, and `tried` (the home tile's NEW badge until the first spli
 ## Tests and checks
 
 - `app/src/test/…/LinkCleanerTest.kt`: JUnit tests of the cleaner against the real bundled rules;
-  `video/SplitPlanTest.kt`: cuts, parts, typed times and part names. `./gradlew testDebugUnitTest`.
+  `video/SplitPlanTest.kt`: cuts, parts, typed times and part names; `ui/video/DeleteWordsTest.kt`: the countdown's
+  wording. `./gradlew testDebugUnitTest`.
 - `tools/emulator-smoke.sh`: in suites (`links`, `app`, `video`; `all` locally) that CI runs at the same time, each on
   its own emulator, beside the build and the unit tests. CI installs the app on an emulator, shares tracked links to it, taps through every
   screen, splits `tools/smoke-video.mp4` twice (exact at a marker, fast into equal parts; steps.txt lists the files

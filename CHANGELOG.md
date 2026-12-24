@@ -4,6 +4,17 @@ Everything that changes in Toolkit, newest first. Versions follow [Semantic Vers
 first number goes up when something you rely on stops working the same way, the second for new features, the
 third for fixes. This file is shown in the app as "What's new" and under About › Changelog.
 
+## [0.11.0] - 2026-12-24
+
+### Added
+
+- **Share all and delete** in the Video splitter: share every part, and Toolkit deletes them a while later so they
+  don't fill your phone. Choose 5 minutes, 1 hour, 1 day or 1 week in Settings › Video splitter › After sharing
+  (1 day to start). The countdown starts only once you pick an app; back out of the share sheet and nothing is
+  deleted. Each part shows when it goes, and **Keep them** cancels it.
+- Toolkit now also appears in **Open with** for videos, and takes the first video when you share several, so you
+  can send a video to the Video splitter from more apps.
+
 ## [0.10.1] - 2026-12-24
 
 ### Fixed
