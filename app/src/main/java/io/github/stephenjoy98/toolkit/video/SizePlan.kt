@@ -96,15 +96,30 @@ object SizePlan {
                 extractor.selectTrack(t)
                 if (video < 0 && extractor.getTrackFormat(t).getString(android.media.MediaFormat.KEY_MIME)?.startsWith("video/") == true) video = t
             }
-            val measured = Build.VERSION.SDK_INT >= 28
+            extractor.seekTo(0, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
+            // The file's real size: a file:// link (or a provider that doesn't say) gives VideoInfo none.
+            val size = fileSize.takeIf { it > 0 }
+                ?: runCatching { context.contentResolver.openFileDescriptor(uri, "r")?.use { it.statSize } }.getOrNull()?.takeIf { it > 0 } ?: 0L
+            var measured = Build.VERSION.SDK_INT >= 28
+            var samples = 0
             if (measured) {
+                // getSampleSize reads the index only; where it gives nothing, the sample is read to learn its size.
+                var buffer: java.nio.ByteBuffer? = null
                 while (true) {
                     val time = extractor.sampleTime.takeIf { it >= 0 } ?: break
                     val ms = time / 1000
-                    bytes[(ms / BUCKET_MS).toInt().coerceIn(0, steps - 1)] += extractor.sampleSize.coerceAtLeast(0)
+                    var n = extractor.sampleSize
+                    if (n <= 0) {
+                        val b = buffer ?: java.nio.ByteBuffer.allocate(8 shl 20).also { buffer = it }
+                        b.clear(); n = extractor.readSampleData(b, 0).toLong()
+                    }
+                    bytes[(ms / BUCKET_MS).toInt().coerceIn(0, steps - 1)] += n.coerceAtLeast(0)
                     if (extractor.sampleTrackIndex == video && extractor.sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC != 0) keys += ms
+                    samples++
                     if (!extractor.advance()) break
                 }
+                // Nothing measured: spread the size evenly rather than claim the video is empty.
+                if (bytes.sum() <= 0) { measured = false; java.util.Arrays.fill(bytes, 1L) }
             } else {
                 // No getSampleSize before Android 9: spread the size evenly; keyframes still come from the flags.
                 java.util.Arrays.fill(bytes, 1L)
@@ -119,9 +134,11 @@ object SizePlan {
             }
             // Scale to the file's size: the container's own boxes count too.
             val sum = bytes.sum().coerceAtLeast(1)
-            if (fileSize > 0) { val f = fileSize.toDouble() / sum; for (i in bytes.indices) bytes[i] = Math.round(bytes[i] * f) }
+            android.util.Log.i("SizePlan", "read $samples samples, $sum bytes, ${keys.size} keyframes, file $size bytes, measured $measured")
+            if (size > 0) { val f = size.toDouble() / sum; for (i in bytes.indices) bytes[i] = Math.round(bytes[i] * f) }
             ByteMap(durationMs, bytes, keys.distinct().sorted().toLongArray(), measured)
         } catch (e: Exception) {
+            android.util.Log.w("SizePlan", "couldn't read $uri: $e")
             null
         } finally {
             extractor.release()

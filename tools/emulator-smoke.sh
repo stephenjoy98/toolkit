@@ -447,6 +447,7 @@ suite_video() {
     shot 40h-video-by-size 3
     adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
     note "by size: $(adb shell cat /sdcard/ui.xml | grep -o 'text="[^"]*each under[^"]*"\|text="[^"]*already under[^"]*"\|text="Measuring[^"]*"' | head -1)"
+    adb logcat -d -s SizePlan | tail -2 | sed 's/^/logcat: /' >> "$NOTES"
     adb shell rm -rf /sdcard/Movies/VideoSplits
     tap_scrolling text "$(adb shell cat /sdcard/ui.xml | grep -o 'Split into [0-9]* parts' | head -1)"
     for _ in $(seq 1 30); do
