@@ -1,0 +1,227 @@
+
+===== app =====
+Suite app: Toolkit 0.11.1 on 14 (API 34)
+Performing Streamed Install
+Success
+Starting: Intent { cmp=io.github.stephenjoy98.toolkit/.ui.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: io.github.stephenjoy98.toolkit/.ui.MainActivity
+TotalTime: 6026
+WaitTime: 6041
+Complete
+tapped desc "Settings" at 655 2221
+screenshot 17-settings
+tapped text "Look and feel" at 310 597
+screenshot 17b-look
+tapped text "Light" at 228 730
+screenshot 18-look-light
+screenshot 18b-settings-light
+screenshot 19-home-light
+tapped desc "Settings" at 655 2221
+tapped text "Look and feel" at 310 597
+tapped text "Dark" at 541 730
+tapped text "About Toolkit" at 309 1546
+screenshot 20-about
+screenshot 21-about-bottom
+screenshot 22-copy-watcher-toast
+logcat: 12-24 16:18:54.999  3485  3485 I CopyWatcher: Debug copy; service running: true
+logcat: 12-24 16:18:56.226  3485  3485 I CopyWatcher: No focus for the focus window; opening the cleaner instead
+logcat: 12-24 16:18:56.458   526  1845 I ActivityTaskManager: START u0 {act=io.github.stephenjoy98.toolkit.CLEAN_CLIPBOARD flg=0x10810000 cmp=io.github.stephenjoy98.toolkit/.links.CleanActivity (has extras)} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+logcat: 12-24 16:18:56.463   838   873 V WindowManagerShell: Transition requested: android.os.BinderProxy@2665ef TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { act=io.github.stephenjoy98.toolkit.CLEAN_CLIPBOARD flg=0x10810000 cmp=io.github.stephenjoy98.toolkit/.links.CleanActivity } baseActivity=ComponentInfo{io.github.stephenjoy98.toolkit/io.github.stephenjoy98.toolkit.links.CleanActivity} topActivity=ComponentInfo{io.github.stephenjoy98.toolkit/io.github.stephenjoy98.toolkit.links.CleanActivity} origActivity=null realActivity=ComponentInfo{io.github.stephenjoy98.toolkit/io.github.stephenjoy98.toolkit.links.CleanActivity} numActivities=1 lastActiveTime=127027 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@94268fc} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{c2bab85 io.github.stephenjoy98.toolkit.links.CleanActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+logcat: 12-24 16:18:56.876   526  2374 D CoreBackPreview: Window{15cc95b u0 io.github.stephenjoy98.toolkit/io.github.stephenjoy98.toolkit.links.CleanActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@2ec5936, mPriority=-1, mIsAnimationCallback=false}
+logcat: 12-24 16:18:57.764   526   543 I ActivityTaskManager: Displayed io.github.stephenjoy98.toolkit/.links.CleanActivity for user 0: +725ms
+logcat: 12-24 16:18:57.764   526   543 V WindowManager: Sent Transition #10 createdAt=12-24 16:18:56.444 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { act=io.github.stephenjoy98.toolkit.CLEAN_CLIPBOARD flg=0x10810000 cmp=io.github.stephenjoy98.toolkit/.links.CleanActivity } baseActivity=ComponentInfo{io.github.stephenjoy98.toolkit/io.github.stephenjoy98.toolkit.links.CleanActivity} topActivity=ComponentInfo{io.github.stephenjoy98.toolkit/io.github.stephenjoy98.toolkit.links.CleanActivity} origActivity=null realActivity=ComponentInfo{io.github.stephenjoy98.toolkit/io.github.stephenjoy98.toolkit.links.CleanActivity} numActivities=1 lastActiveTime=127027 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{ac06079 Task{7da6bae #9 type=standard I=io.github.stephenjoy98.toolkit/.links.CleanActivity}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{7e421be io.github.stephenjoy98.toolkit.links.CleanActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+logcat: 12-24 16:18:57.764   526   543 V WindowManager:     info={id=10 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{ac06079 Task{7da6bae #9 type=standard I=io.github.stephenjoy98.toolkit/.links.CleanActivity}}} m=OPEN f=TRANSLUCENT|NO_ANIMATION leash=Surface(name=Task=9)/@0x627d28 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+logcat: 12-24 16:18:58.202   526  1845 D CoreBackPreview: Window{15cc95b u0 io.github.stephenjoy98.toolkit/io.github.stephenjoy98.toolkit.links.CleanActivity}: Setting back callback null
+logcat: 12-24 16:18:58.383   838   873 V WindowManagerShell: Transition requested: android.os.BinderProxy@5269f42 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=false baseIntent=Intent { act=io.github.stephenjoy98.toolkit.CLEAN_CLIPBOARD flg=0x10810000 cmp=io.github.stephenjoy98.toolkit/.links.CleanActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{io.github.stephenjoy98.toolkit/io.github.stephenjoy98.toolkit.links.CleanActivity} numActivities=0 lastActiveTime=127174 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@5041b53} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+logcat: 12-24 16:18:58.742   526  1846 W InputManager-JNI: Input channel object '15cc95b io.github.stephenjoy98.toolkit/io.github.stephenjoy98.toolkit.links.CleanActivity (client)' was disposed without first being removed with the input manager!
+logcat: 12-24 16:18:59.024   526   543 V WindowManager: Sent Transition #11 createdAt=12-24 16:18:57.865 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=false baseIntent=Intent { act=io.github.stephenjoy98.toolkit.CLEAN_CLIPBOARD flg=0x10810000 cmp=io.github.stephenjoy98.toolkit/.links.CleanActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{io.github.stephenjoy98.toolkit/io.github.stephenjoy98.toolkit.links.CleanActivity} numActivities=0 lastActiveTime=127174 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{ac06079 Task{7da6bae #9 type=standard I=io.github.stephenjoy98.toolkit/.links.CleanActivity}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+logcat: 12-24 16:18:59.024   526   543 V WindowManager:     info={id=11 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{ac06079 Task{7da6bae #9 type=standard I=io.github.stephenjoy98.toolkit/.links.CleanActivity}}} m=CLOSE f=TRANSLUCENT leash=Surface(name=Task=9)/@0x627d28 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+COPY WATCHER: the focus window didn't clean the link (see the logcat lines above)
+tapped text "Link cleaner" at 159 1223
+screenshot 23-after-copy
+screenshot 90-home-dock
+tapped desc "Settings" at 655 2221
+tapped text "Look and feel" at 310 597
+tapped text "Winter" at 242 1125
+screenshot 91-winter-switched
+tapped text "Winter" at 242 1125
+screenshot 92-winter-back
+screenshot 93-whats-new-short
+tapped text "All the notes" at 294 2211
+screenshot 94-whats-new-all
+tapped text "Got it" at 786 2211
+screenshot 95-after-whats-new
+No crashes
+
+===== links =====
+Suite links: Toolkit 0.11.1 on 14 (API 34)
+Performing Streamed Install
+Success
+shared https://www.amazon.ca/dp/B0C1234567?tag=someone-20&ref_=nav_signin&th=1
+shared https://youtu.be/dQw4w9WgXcQ?si=AbCdEf123456
+shared https://www.instagram.com/p/C1abcDEF/?igsh=MTc4MmM1YmI2Ng==
+shared https://example.com/article?utm_source=newsletter&utm_medium=email&utm_campaign=december
+shared https://www.nytimes.com/2026/12/01/world/story.html?smid=tw-share&fbclid=IwAR0abc
+screenshot 00-share-toast
+Starting: Intent { cmp=io.github.stephenjoy98.toolkit/.ui.MainActivity }
+Status: ok
+LaunchState: WARM
+Activity: io.github.stephenjoy98.toolkit/.ui.MainActivity
+TotalTime: 7322
+WaitTime: 7327
+Complete
+screenshot 01-home
+tapped desc "View: grid or list" at 1006 212
+screenshot 02-view-menu
+tapped text "List" at 827 485
+screenshot 03-home-list
+tapped desc "View: grid or list" at 1006 212
+tapped text "Group by kind" at 821 614
+screenshot 04-home-a-to-z
+tapped desc "View: grid or list" at 1006 212
+tapped text "Group by kind" at 821 614
+tapped text "Grid" at 831 359
+tapped text "Link cleaner" at 159 1223
+screenshot 05-link-cleaner
+tapped text "Clean as you copy" at 437 602
+screenshot 06-setup-dialog
+tapped text "Not now" at 542 1700
+tapped text "See all" at 947 1948
+screenshot 07-history
+tapped desc "Your recap" at 880 212
+screenshot 08-recap-week
+tapped text "Month" at 415 590
+screenshot 09-recap-month
+tapped text "Year" at 915 590
+screenshot 10-recap-year
+tapped text "Campaign tags" at 271 2230
+screenshot 11-recap-kind
+tapped text "Community recap ›" at 540 2149
+screenshot 12-community-ask
+tapped text "No thanks" at 294 2212
+screenshot 12b-community
+tapped desc "Link cleaner settings" at 1006 212
+screenshot 13-link-settings
+tapped text "What gets removed" at 368 597
+screenshot 13a-what-gets-removed
+tapped text "Remove every parameter" at 421 803
+screenshot 13b-remove-every-parameter-on
+tapped text "Remove every parameter" at 421 803
+tapped text "History and recap" at 351 1247
+screenshot 13d-history-and-recap
+tapped text "Add to the community recap" at 455 1070
+screenshot 13c-community-opt-in
+tapped text "No thanks" at 294 2212
+tapped text "Keep links" at 279 597
+screenshot 14-keep-links
+tapped text "Last 50 links" at 334 906
+tapped text "Change links" at 304 803
+screenshot 14b-change-links
+tapped text "Rules" at 233 1009
+screenshot 14c-rules
+tapped text "Your own rules" at 323 1070
+screenshot 15-own-rules
+tapped text "When a link is cleaned" at 395 1453
+screenshot 16-when-cleaned
+No crashes
+
+===== video =====
+Suite video: Toolkit 0.11.1 on 14 (API 34)
+Performing Streamed Install
+Success
+shared the test video
+screenshot 30-video-markers
+tapped desc "Timeline" at 540 1457
+tapped text "Add marker" at 384 1795
+screenshot 31-video-marker-added
+tapped desc "Timeline" at 540 1457
+screenshot 32-video-marker-selected
+tapped desc "Forward 1 second" at 901 1569
+tapped desc "Forward 1 second" at 901 1569
+screenshot 33-video-marker-moved
+tapped text "Time" at 387 1529
+screenshot 33b-video-time-keyboard
+keyboard: shown
+tapped text "Done" at 838 2064
+tapped text "Parts" at 273 1834
+screenshot 34-video-parts-sheet
+tapped text "Split into 2 parts" at 585 2169
+screenshot 35-video-saving
+screenshot 36-video-done
+Movies/VideoSplits after the exact split: total 1492;-rwxrwx--- 1 u0_a180 media_rw 640992 2026-12-24 16:18 smoke-test-01.mp4;-rwxrwx--- 1 u0_a180 media_rw 872598 2026-12-24 16:19 smoke-test-02.mp4;
+tapped text "Split another video" at 584 2169
+screenshot 37-video-pick
+shared the test video
+tapped text "Equal parts" at 540 961
+tapped text "10 s" at 121 1440
+screenshot 38-video-equal
+tapped text "Parts" at 273 1893
+tapped text "Exact cuts" at 280 1975
+screenshot 39-video-sheet-fast
+tapped text "Split into 2 parts" at 585 2222
+screenshot 40-video-done-fast
+Movies/VideoSplits after the fast split: total 1900;-rwxrwx--- 1 u0_a180 media_rw 208756 2026-12-24 16:19 smoke-test-01 (2).mp4;-rwxrwx--- 1 u0_a180 media_rw 640992 2026-12-24 16:18 smoke-test-01.mp4;-rwxrwx--- 1 u0_a180 media_rw 198583 2026-12-24 16:19 smoke-test-02 (2).mp4;-rwxrwx--- 1 u0_a180 media_rw 872598 2026-12-24 16:19 smoke-test-02.mp4;
+logcat: 12-24 16:18:50.986  3568  6097 W TransformerInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.doSomeWork(ExoPlayerImplInternal.java:1484)
+logcat: 12-24 16:18:50.986  3568  6097 W TransformerInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:765)
+logcat: 12-24 16:18:50.986  3568  6097 W TransformerInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+logcat: 12-24 16:18:50.986  3568  6097 W TransformerInternal:       at android.os.Looper.loopOnce(Looper.java:205)
+logcat: 12-24 16:18:50.986  3568  6097 W TransformerInternal:       at android.os.Looper.loop(Looper.java:294)
+logcat: 12-24 16:18:50.986  3568  6097 W TransformerInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+logcat: 12-24 16:18:50.986  3568  6097 W TransformerInternal:   Caused by: java.lang.IllegalStateException: Invalid to call at Released state; only valid in executing state
+logcat: 12-24 16:18:50.986  3568  6097 W TransformerInternal:   
+logcat: 12-24 16:18:50.986  3568  6097 W TransformerInternal:       at android.media.MediaCodec.native_dequeueInputBuffer(Native Method)
+logcat: 12-24 16:18:50.986  3568  6097 W TransformerInternal:       at android.media.MediaCodec.dequeueInputBuffer(MediaCodec.java:3139)
+logcat: 12-24 16:18:50.986  3568  6097 W TransformerInternal:       at androidx.media3.transformer.DefaultCodec.maybeDequeueInputBuffer(DefaultCodec.java:194)
+logcat: 12-24 16:18:50.986  3568  6097 W TransformerInternal:       ... 9 more
+logcat: 12-24 16:18:51.051  3568  6096 I ExoPlayerImpl: Release aae1c36 [AndroidXMedia3/1.11.2] [emu64xa, sdk_gphone64_x86_64, Google, 34] [media3.common, media3.exoplayer, media3.decoder, media3.datasource, media3.extractor, media3.transformer, media3.effect]
+logcat: 12-24 16:18:51.152  3568  6089 I TransformerInternal: Init fa478cc [AndroidXMedia3/1.11.2] [emu64xa, sdk_gphone64_x86_64, Google, 34]
+logcat: 12-24 16:19:09.043  3568  6153 I TransformerInternal: Release fa478cc [AndroidXMedia3/1.11.2] [emu64xa, sdk_gphone64_x86_64, Google, 34] [media3.common, media3.exoplayer, media3.decoder, media3.datasource, media3.extractor, media3.transformer, media3.effect]
+logcat: 12-24 16:19:09.120  3568  6153 I ExoPlayerImpl: Release f9dc715 [AndroidXMedia3/1.11.2] [emu64xa, sdk_gphone64_x86_64, Google, 34] [media3.common, media3.exoplayer, media3.decoder, media3.datasource, media3.extractor, media3.transformer, media3.effect]
+logcat: 12-24 16:19:11.124  3568  3638 I WM-WorkerWrapper: Worker result SUCCESS for Work [ id=c1601cf6-0f69-48f5-b79a-dfe917edda9b, tags={ io.github.stephenjoy98.toolkit.video.SplitWorker } ]
+logcat: 12-24 16:19:52.894  3568  3568 I ExoPlayerImpl: Release ad15f62 [AndroidXMedia3/1.11.2] [emu64xa, sdk_gphone64_x86_64, Google, 34] [media3.common, media3.exoplayer, media3.decoder, media3.datasource, media3.extractor, media3.transformer, media3.effect]
+logcat: 12-24 16:19:52.957  3568  3568 D WM-WorkerWrapper: Starting work for io.github.stephenjoy98.toolkit.video.SplitWorker
+logcat: 12-24 16:19:57.225  3568  3653 I WM-WorkerWrapper: Worker result SUCCESS for Work [ id=788de7b9-4a31-46b3-a15f-3b6168fc2c79, tags={ io.github.stephenjoy98.toolkit.video.SplitWorker } ]
+screenshot 40b-video-share-delete
+tapped text "Share all and delete" at 396 1974
+screenshot 40c-video-share-sheet
+tapped text "Share all and delete" at 396 1974
+picked an app: Broadcast completed: result=0
+screenshot 40d-video-shared
+tapped text "Keep them" at 883 2002
+screenshot 40e-video-kept
+tapped text "Share all and delete" at 396 1974
+picked an app (20 s): Broadcast completed: result=0
+screenshot 40f-video-deleting-soon
+Movies/VideoSplits files before the delete: 4, after: 2
+logcat: --------- beginning of main
+logcat: 12-24 16:20:22.121  3568  3568 I ShareCleanup: scheduled 2 parts in 86400 s (id 1798129222120)
+logcat: 12-24 16:20:29.515  3568  3568 I ShareCleanup: kept 2 parts
+logcat: 12-24 16:20:38.913  3568  3568 I ShareCleanup: scheduled 2 parts in 20 s (id 1798129238911)
+logcat: 12-24 16:20:58.942  3568  8185 I ShareCleanup: deleted 2 of 2 parts (id 1798129238911)
+screenshot 40g-video-deleted
+tapped text "Split another video" at 584 2169
+shared the test video
+tapped text "By size" at 873 961
+tapped desc "Size of each part" at 194 1250
+screenshot 40h-video-by-size
+by size: text="4 parts, each under 150 KB (about 0:05)"
+logcat: --------- beginning of main
+logcat: 12-24 16:21:11.514  3568  3810 I SizePlan: read 1342 samples, 392615 bytes, 10 keyframes, file 405798 bytes, measured true
+tapped text "Split into 4 parts" at 585 2169
+screenshot 40i-video-done-by-size
+by size, parts: 124638 /sdcard/Movies/VideoSplits/smoke-test-01 (2).mp4;120116 /sdcard/Movies/VideoSplits/smoke-test-02 (2).mp4;116163 /sdcard/Movies/VideoSplits/smoke-test-03.mp4;44626 /sdcard/Movies/VideoSplits/smoke-test-04.mp4;
+tapped text "Split another video" at 584 2169
+tapped desc "Video splitter settings" at 1006 212
+screenshot 41-video-settings
+tapped text "5 min" at 189 1953
+screenshot 41b-video-settings-after-sharing
+tapped text "Save parts to" at 307 318
+screenshot 42-video-folder-dialog
+tapped text "Cancel" at 708 1658
+tapped text "Part names" at 292 1272
+screenshot 43-video-names-dialog
+tapped text "Cancel" at 708 1871
+screenshot 44-home-video
+No crashes
