@@ -1,5 +1,7 @@
 package io.github.stephenjoy98.toolkit
 
+import io.github.stephenjoy98.toolkit.video.SplitWorker
+import io.github.stephenjoy98.toolkit.video.VideoSettings
 import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -21,9 +23,15 @@ class ToolkitApp : Application() {
         Prefs.init(this)
         LinkSettings.init(this)
         LinkStore.init(this)
+        VideoSettings.init(this)
         getSystemService(NotificationManager::class.java).createNotificationChannel(
             NotificationChannel(Updater.CHANNEL_ID, "Updates", NotificationManager.IMPORTANCE_DEFAULT).apply {
                 description = "A new version of Toolkit is available or ready to install"
+            },
+        )
+        getSystemService(NotificationManager::class.java).createNotificationChannel(
+            NotificationChannel(SplitWorker.CHANNEL_ID, "Video splitter", NotificationManager.IMPORTANCE_LOW).apply {
+                description = "Progress while a video is being split, and when its parts are saved"
             },
         )
         UpdateWorker.schedule(this)

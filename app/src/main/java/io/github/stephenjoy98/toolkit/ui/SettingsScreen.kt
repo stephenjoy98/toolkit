@@ -42,7 +42,10 @@ fun SettingsScreen(onBack: () -> Unit, open: (Page) -> Unit) {
                 onLook = { open(Page.Look) }, onUpdates = { open(Page.Updates) }, onAbout = { open(Page.About) },
             ) {
                 // Every tool with settings gets a row here, and its own page of sections (or of tiles, if there are few).
-                group { section(R.drawable.ic_cleaning_services, "Link cleaner", "What gets removed, history and recap") { open(Page.LinkSettings) } }
+                group {
+                    section(R.drawable.ic_cleaning_services, "Link cleaner", "What gets removed, history and recap") { open(Page.LinkSettings) }
+                    section(R.drawable.ic_content_cut, "Video splitter", "Where parts go, exact cuts, part names") { open(Page.VideoSettings) }
+                }
             }
             Spacer(Modifier.height(24.dp + LocalDockInset.current))
         }

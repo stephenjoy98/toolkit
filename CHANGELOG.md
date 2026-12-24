@@ -4,6 +4,25 @@ Everything that changes in Toolkit, newest first. Versions follow [Semantic Vers
 first number goes up when something you rely on stops working the same way, the second for new features, the
 third for fixes. This file is shown in the app as "What's new" and under About › Changelog.
 
+## [0.10.0] - 2026-12-24
+
+### Added
+
+- **Video splitter**, Toolkit's second tool. Pick a video and split it two ways:
+  - **Markers**: play the video and drop a flag wherever a part should end. Tap a flag to move it a second at a time
+    with − and +, or type its time (1:35, or 95). Pinch the timeline to zoom in. Undo takes back the last change.
+  - **Equal parts**: type a length in seconds or minutes, or pick 10 s, 15 s, 30 s, 1 min, 2 min, 5 min or 10 min.
+    A short last part can be added to the one before.
+- Parts are saved to Movies › VideoSplits, or to Movies, or a folder you pick, optionally in a folder for each video.
+  They're named after the video: Hike to the lake-1, -01 or -001, with a dash, underscore or space.
+- **Exact cuts** (on by default) start each part on the very frame you marked. Off, parts start at the keyframe just
+  before your mark: much faster and with no change in quality.
+- Splitting keeps going when you leave the app, with a progress ring to two decimals that you can feel fill, and a
+  firmer buzz as each part is saved. Share or play each part, share them all, or open their folder.
+- "Split video" in the Share menu sends a video straight to the splitter.
+
+Everything happens on your phone; videos are never uploaded.
+
 ## [0.9.0] - 2026-12-23
 
 ### Removed

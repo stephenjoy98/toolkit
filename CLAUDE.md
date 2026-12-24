@@ -8,7 +8,7 @@ every release.
 
 **Toolkit**: an Android toolbox app. The user (2026-12-10) picked these tools: Measure, Convert & calculate,
 Light & signal, Time, and tools built on every sensor on the phone, plus a **link cleaner** like linkcleaner.app.
-**One feature at a time, polished before the next** (user's rule). Done: Link cleaner (0.1.0). Next: whichever the
+**One feature at a time, polished before the next** (user's rule). Done: Link cleaner (0.1.0), Video splitter (0.10.0). Next: whichever the
 user picks; the approved early mockups (scratchpad, may be gone) showed home, all sensors, barometer, level, unit
 converter, stopwatch.
 
@@ -83,12 +83,13 @@ model; copy its files and adapt them). Keep them true with every release, alongs
   taps through home grid/list, Link cleaner, recap, kind page, settings, About; Community recap and the opt-in sheet (declined)) and pushes results to
   the **`ci-screenshots`** branch: look at them before saying a change works. Keep tap labels in sync.
 - Server: `cd server && npm run check && npm test`.
+- Progress in chat (user, 2026-12-24): show long builds' progress as a bar, e.g. `▰▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱ 62%`.
 - Icons live in app-common (`tools/make_icons.py` there). Launcher icon = Material filled "handyman" in
   `ic_launcher_foreground/monochrome.xml` (stays in the app).
 
 ## Versioning
 
-`gradle.properties` → `appVersion` (currently **0.9.0**). versionCode = MAJOR*10000 + MINOR*100 + PATCH. Build
+`gradle.properties` → `appVersion` (currently **0.10.0**). versionCode = MAJOR*10000 + MINOR*100 + PATCH. Build
 fails without a `## [x.y.z]` CHANGELOG entry. Before 1.0 the update channel defaults to BETA. Keep README,
 THIRD_PARTY_NOTICES and About `FEATURES` in sync. Signing: `app/signing/dev.keystore` (pkcs12, alias dev, password
 toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
@@ -162,3 +163,21 @@ toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
   settings go inside a section's page, never on the first one.
 - **0.9.0 (user, 2026-12-23)**: no Vibration switch in Look and feel any more ("Remove the vibration buttons"); the buzzing stays and
   follows the phone's touch feedback.
+
+## Video splitter (0.10.0, mockups approved 2026-12-24, scratchpad `vc/mock_vc.py`, may be gone)
+
+- User's asks: markers on the timeline + Split; equal parts by seconds/minutes; named **Video splitter**; parts to
+  **Movies › VideoSplits** by default, folder choice (Movies, any folder via SAF), optional folder per video; names
+  `VideoName-1` / `-01` (default) / `-001` (that order) with dash/underscore/space, no "start counting at"; progress to
+  2 decimals with a 1% tick (`ProgressHaptics(steps = 100)`) + CONFIRM per part; selected marker gets −/+ 1 s
+  (hold repeats) and a typed time box (m:ss, h:mm:ss, seconds); quick picks 10 s · 15 s · 30 s · 1 min · 2 min · 5 min ·
+  10 min; M3 Expressive (floating toolbar, connected buttons, grouped 24/4 dp lists, app-common `WavyCircularProgress`).
+- Code: `video/` (`SplitPlan` pure + `SplitPlanTest`, `PartNames`, `VideoSettings` prefs "video", `VideoInfo`,
+  `Cutter` exact = Media3 Transformer trim optimisation on a HandlerThread / fast = MediaExtractor→MediaMuxer from the
+  previous keyframe, `Output` MediaStore/Files/SAF, `SplitWorker` foreground dataSync + `SplitJob` JSON in filesDir +
+  `SplitState`, `VideoActions`, `VideoInbox` for "Split video" shares) and `ui/video/` (`VideoSplitterScreen`,
+  `VideoTimeline`, `SplitProgressScreen`, `VideoSettingsScreen`). Media3 1.11.2 (needs compileSdk 36). Home tile NEW
+  until the first split (`VideoSettings.tried`, `Tool.isNew`).
+- Smoke test: `tools/smoke-video.mp4` (20 s, keyframes every 2 s, made with ffmpeg testsrc2) is copied into the app's
+  files and shared as a file:// URI (the shell can't grant content URIs); split exact at a marker, then fast into 10 s
+  parts; steps.txt lists /sdcard/Movies/VideoSplits after each.

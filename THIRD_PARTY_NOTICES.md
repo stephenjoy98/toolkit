@@ -10,6 +10,7 @@ Toolkit is licensed under GPL-3.0-or-later (see LICENSE and NOTICE). It includes
 | [link-cleaner-js](https://github.com/corbindavenport/link-cleaner-js) (Corbin Davenport, the engine of linkcleaner.app) | MIT | Ideas and site rules adapted for "Remove every parameter": product-link shortening and per-site parameters to keep (`KeepParams`, `ProductPaths`) |
 | AndroidX: Core, Activity, Lifecycle, WorkManager, Compose (UI, Foundation, Material 3) | Apache-2.0 | App framework and interface |
 | Kotlin standard library, kotlinx.coroutines | Apache-2.0 | Language runtime |
+| [AndroidX Media3](https://github.com/androidx/media) 1.11.2 (ExoPlayer, Transformer, Effect, Muxer, and their Guava dependency) | Apache-2.0 | Video splitter: playing the video while you place markers, and exact cuts |
 | [JoyPixels](https://www.joypixels.com) emoji artwork (Canadian flag, from the `emoji-assets` package) | [JoyPixels Free License](https://www.joypixels.com/licenses/free) | Flag on the About page |
 | [Material Symbols / Material Icons](https://github.com/google/material-design-icons) via `@material-design-icons/svg` | Apache-2.0 | Icons (converted to vector drawables), including the launcher icon |
 

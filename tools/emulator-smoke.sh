@@ -3,7 +3,7 @@
 # Toolkit's "Clean link" (so history and the recap have data), taps through every screen (home in grid and list,
 # Link cleaner, its settings, history, own rules, your recap, a tracker kind, community recap, Settings incl.
 # light theme, About, Changelog) and saves a screenshot of each, a screen recording, the UI tree where a tap
-# missed, and the logs. Exits non-zero only if the app crashed. Keep the tap labels in step with the UI text.
+# missed, and the logs. Then the Video splitter: a test video split at a marker and into equal parts. Exits non-zero only if the app crashed. Keep the tap labels in step with the UI text.
 #
 #   tools/emulator-smoke.sh <debug.apk> <version> [output dir]
 set -uo pipefail
@@ -313,6 +313,74 @@ tap text "All the notes"
 shot 94-whats-new-all 3
 tap text "Got it"
 shot 95-after-whats-new 2
+
+# 0.10.0 Video splitter: a 20-second test video (tools/smoke-video.mp4, keyframes every 2 s) is put in the app's own
+# files and shared to Toolkit as a file:// URI ("Split video" in the Share menu takes a content URI from real apps;
+# the shell can't grant one, and every part of the splitter reads file URIs the same way). It's split twice: at a
+# marker with exact cuts (Media3 Transformer), then into equal parts with exact cuts off (MediaMuxer copy).
+VIDEO="$(dirname "$0")/smoke-video.mp4"
+adb push "$VIDEO" /data/local/tmp/smoke-test.mp4 > /dev/null
+adb shell chmod 644 /data/local/tmp/smoke-test.mp4
+adb shell "run-as $PKG cp /data/local/tmp/smoke-test.mp4 files/smoke-test.mp4"
+share_video() {
+    adb shell "am start -W -a android.intent.action.SEND -t video/mp4 -n $PKG/.ui.MainActivity --eu android.intent.extra.STREAM file:///data/data/$PKG/files/smoke-test.mp4" > /dev/null
+    note "shared the test video"
+}
+adb shell am force-stop "$PKG"; sleep 1
+adb shell rm -rf /sdcard/Movies/VideoSplits
+share_video
+shot 30-video-markers 6
+tap desc "Timeline"
+tap text "Add marker"
+shot 31-video-marker-added 2
+tap desc "Timeline"
+shot 32-video-marker-selected 2
+tap desc "Forward 1 second"
+tap desc "Forward 1 second"
+shot 33-video-marker-moved 2
+tap text "Done"
+tap text "Parts"
+shot 34-video-parts-sheet 3
+back
+tap text "Split into 2 parts"
+shot 35-video-saving 2
+for _ in $(seq 1 40); do
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    adb shell cat /sdcard/ui.xml | grep -q 'parts saved\|Couldn.t finish' && break
+    sleep 3
+done
+shot 36-video-done 2
+note "Movies/VideoSplits after the exact split: $(adb shell ls -l /sdcard/Movies/VideoSplits 2>&1 | tr '\n' ';')"
+tap text "Split another video"
+shot 37-video-pick 3
+share_video
+sleep 4
+tap text "Equal parts"
+tap text "10 s"
+shot 38-video-equal 3
+tap text "Parts"
+tap_scrolling text "Exact cuts"
+shot 39-video-sheet-fast 2
+tap_scrolling text "Split into 2 parts"
+for _ in $(seq 1 30); do
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    adb shell cat /sdcard/ui.xml | grep -q 'parts saved\|Couldn.t finish' && break
+    sleep 2
+done
+shot 40-video-done-fast 2
+note "Movies/VideoSplits after the fast split: $(adb shell ls -l /sdcard/Movies/VideoSplits 2>&1 | tr '\n' ';')"
+adb logcat -d | grep -iE "Transformer|MediaMuxer|SplitWorker|video-split" | tail -20 | sed 's/^/logcat: /' >> "$NOTES"
+tap desc "Video splitter settings"
+shot 41-video-settings 3
+tap text "Save parts to"
+shot 42-video-folder-dialog 2
+tap text "Cancel"
+tap text "Part names"
+shot 43-video-names-dialog 2
+tap text "Cancel"
+back
+back
+shot 44-home-video 3
 
 kill "$REC" 2> /dev/null
 sleep 3
