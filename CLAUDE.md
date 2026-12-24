@@ -84,6 +84,11 @@ model; copy its files and adapt them). Keep them true with every release, alongs
   <apk> <version> <out> <suite>`) → `screenshots` merges them onto ci-screenshots (steps.txt has a section per suite;
   logcat-<suite>.txt, run-<suite>.mp4); `publish` (main only) needs build + unit-tests. A new screen's taps go in the
   suite it belongs to, or a new suite (add it to the matrix).
+  Also (user: "Try all six"): emulator snapshot cached (`actions/cache` key `avd-34-…-v1`, made once, then
+  `-no-snapshot-save`); Gradle build + configuration cache + parallel in gradle.properties (clean rebuild 54 s → 8 s
+  locally); branches build only `assembleDebug`, main adds `assembleRelease`; pushes touching only *.md / docs/ /
+  server/ (not CHANGELOG.md) skip the emulator (`build` output `app_changed`); `concurrency` cancels older runs on
+  work branches, never on main; the smoke test does one UI dump per tap look, `shot` waits 2 s, `back` 1 s.
 - No emulator locally. CI's `emulator` jobs run `tools/emulator-smoke.sh` (shares 5 tracked links to CleanActivity,
   taps through home grid/list, Link cleaner, recap, kind page, settings, About; Community recap and the opt-in sheet (declined)) and pushes results to
   the **`ci-screenshots`** branch: look at them before saying a change works. Keep tap labels in sync.

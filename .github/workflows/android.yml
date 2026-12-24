@@ -10,15 +10,42 @@ on:
         type: boolean
         default: false
 
+# A newer push to the same work branch cancels the run still going for the older one. Never on main, where every
+# run publishes a release.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.name }}
+      app_changed: ${{ steps.changes.outputs.app }}
     steps:
       - uses: actions/checkout@v5
         with:
           submodules: recursive
+          fetch-depth: 0
+
+      # Did this push change anything the app is built from? Pushes that only touch docs (Markdown, docs/, the
+      # server) skip the emulator. CHANGELOG.md is bundled into the app, so it counts. A new branch, a forced push
+      # or a manual run always counts as changed.
+      - name: What changed
+        id: changes
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          app=true
+          if [ "${{ github.event_name }}" = push ] && [ -n "$BEFORE" ] && ! echo "$BEFORE" | grep -qx '0*' && git cat-file -e "$BEFORE^{commit}" 2> /dev/null; then
+            files=$(git diff --name-only "$BEFORE" "$GITHUB_SHA")
+            echo "$files"
+            if [ -n "$files" ] && ! echo "$files" | grep -vE '\.md$|^docs/|^server/' | grep -q . && ! echo "$files" | grep -qx 'CHANGELOG.md'; then
+              app=false
+            fi
+          fi
+          echo "app=$app" >> "$GITHUB_OUTPUT"
+          echo "App changed: $app"
 
       - uses: actions/setup-java@v5
         with:
@@ -30,10 +57,12 @@ jobs:
       # COMMUNITY_URL is a repository variable (Settings › Secrets and variables › Actions › Variables) holding
       # the address of the community recap server (server/README.md). When set it overrides communityUrl in
       # gradle.properties; when unset the build uses gradle.properties.
+      # Work branches build only the debug APK (the emulator tests it); main also builds the release APK it publishes.
       - name: Build APKs
         env:
           COMMUNITY_URL: ${{ vars.COMMUNITY_URL }}
-        run: ./gradlew --no-daemon ${COMMUNITY_URL:+-PcommunityUrl="$COMMUNITY_URL"} assembleDebug assembleRelease
+          RELEASE: ${{ github.ref == 'refs/heads/main' && 'assembleRelease' || '' }}
+        run: ./gradlew --no-daemon ${COMMUNITY_URL:+-PcommunityUrl="$COMMUNITY_URL"} assembleDebug $RELEASE
 
       - name: Read app version
         id: version
@@ -137,7 +166,7 @@ jobs:
   # already ran, so main just builds and publishes.
   emulator:
     needs: build
-    if: github.ref != 'refs/heads/main'
+    if: github.ref != 'refs/heads/main' && needs.build.outputs.app_changed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -162,6 +191,31 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      # A booted emulator saved as a snapshot, shared by every suite and run: later boots resume it in seconds
+      # instead of a cold boot. Made once (when the cache is empty) by booting and saving; bump the key's last part
+      # to make a fresh one.
+      - name: Emulator snapshot cache
+        uses: actions/cache@v4
+        id: avd-cache
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: avd-34-google_apis-x86_64-pixel_6-v1
+
+      - name: Make the emulator snapshot
+        if: steps.avd-cache.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          force-avd-creation: false
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: echo "Saved the emulator snapshot."
+
       # Downloading the emulator sometimes fails on GitHub's side ("unknown archive"), so a failed run is tried
       # once more; a second failure (a crash both times, say) fails the job.
       - name: Run on the emulator
@@ -173,8 +227,9 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
+          force-avd-creation: false
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: bash tools/emulator-smoke.sh "$(find apk -name app-debug.apk | head -n1)" "${{ needs.build.outputs.version }}" emulator-output ${{ matrix.suite }}
 
       - name: Run on the emulator (second try)
@@ -185,8 +240,9 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
+          force-avd-creation: false
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: rm -rf emulator-output && bash tools/emulator-smoke.sh "$(find apk -name app-debug.apk | head -n1)" "${{ needs.build.outputs.version }}" emulator-output ${{ matrix.suite }}
 
       - uses: actions/upload-artifact@v4
@@ -200,7 +256,7 @@ jobs:
   # notes, and logs and recordings keep the suite in their name.
   screenshots:
     needs: [build, emulator]
-    if: always() && github.ref != 'refs/heads/main' && needs.build.result == 'success'
+    if: always() && github.ref != 'refs/heads/main' && needs.build.result == 'success' && needs.build.outputs.app_changed == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write

@@ -22,8 +22,10 @@ NOTES="$OUT/steps.txt"
 
 note() { echo "$*" | tee -a "$NOTES"; }
 
+# Waits (default 2 s, or $2) for the screen to settle, then saves a screenshot. Taps already wait for what they
+# tap, so this pause only covers the animation into the new screen.
 shot() {
-    sleep "${2:-3}"
+    sleep "${2:-2}"
     adb exec-out screencap -p > "$OUT/$1.png" && note "screenshot $1"
 }
 
@@ -51,14 +53,18 @@ for m in re.finditer(r'text=\"(Wait|Close app|OK)\"[^>]*bounds=\"\[(\d+),(\d+)\]
 # Taps the centre of the first on-screen element whose text (mode text) or content description (mode desc)
 # is exactly $2. Saves the UI tree and notes it if there's no such element.
 # A slow emulator can still be drawing (or showing the launcher) at the first look, so it looks again for ~15 s.
+# One UI dump per look (each takes about a second): the same tree is checked for a system "not responding" dialog.
 tap() {
     local mode=$1 label=$2 xy="" try
-    for try in 1 2 3 4 5 6; do
-    dismiss_system_dialogs
+    for try in 1 2 3 4 5 6 7 8 9 10; do
     # A failed dump would leave the previous tree behind; start from none.
     adb shell rm -f /sdcard/ui.xml
     adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
     adb pull /sdcard/ui.xml "$OUT/.ui.xml" > /dev/null 2>&1
+    if grep -q "isn't responding\|keeps stopping" "$OUT/.ui.xml" 2> /dev/null; then
+        dismiss_system_dialogs
+        continue
+    fi
     xy=$(python3 -I - "$OUT/.ui.xml" "$mode" "$label" <<'PY'
 import re, sys, xml.etree.ElementTree as ET
 path, mode, label = sys.argv[1:4]
@@ -75,7 +81,7 @@ for node in root.iter("node"):
 PY
 )
     [ -n "$xy" ] && break
-    sleep 2
+    sleep 1
     done
     if [ -n "$xy" ]; then
         # shellcheck disable=SC2086
@@ -89,7 +95,7 @@ PY
     fi
 }
 
-back() { adb shell input keyevent KEYCODE_BACK; sleep "${1:-2}"; }
+back() { adb shell input keyevent KEYCODE_BACK; sleep "${1:-1}"; }
 
 # Prints "x y" for the centre of the first element whose text is exactly $1 (nothing if there's none).
 centre_of() {
