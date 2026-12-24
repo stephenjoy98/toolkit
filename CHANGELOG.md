@@ -4,6 +4,14 @@ Everything that changes in Toolkit, newest first. Versions follow [Semantic Vers
 first number goes up when something you rely on stops working the same way, the second for new features, the
 third for fixes. This file is shown in the app as "What's new" and under About › Changelog.
 
+## [0.10.1] - 2026-12-24
+
+### Fixed
+
+- A new tool's highlighted tile on the home screen is readable again. With colours from your wallpaper its background
+  could turn light while its name stayed light, so the text all but disappeared. It now uses dark text on a light
+  highlight, like the settings tiles.
+
 ## [0.10.0] - 2026-12-24
 
 ### Added

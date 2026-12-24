@@ -203,8 +203,12 @@ jobs:
             ~/.android/adb*
           key: avd-34-google_apis-x86_64-pixel_6-v1
 
+      # Bounded: an emulator that hangs while booting (Android 16 did once) must not hold the job; the test below then
+      # boots without a snapshot.
       - name: Make the emulator snapshot
         if: steps.avd-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 10
+        continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34

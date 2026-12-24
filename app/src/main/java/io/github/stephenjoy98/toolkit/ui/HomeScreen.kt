@@ -37,6 +37,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -200,7 +202,11 @@ private fun SearchField(value: String, onChange: (String) -> Unit) {
  */
 @Composable
 private fun ToolTile(tool: Tool, new: Boolean, onClick: () -> Unit) {
+    // Text on the highlight takes onPrimaryContainer, as app-common's settings tiles do: with colours from the
+    // wallpaper the container can be light in the dark theme, and onSurface text vanished on it.
+    val scheme = MaterialTheme.colorScheme
     Box {
+    CompositionLocalProvider(LocalContentColor provides if (new) scheme.onPrimaryContainer else scheme.onSurface) {
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
             .background(if (new) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer)
@@ -211,12 +217,13 @@ private fun ToolTile(tool: Tool, new: Boolean, onClick: () -> Unit) {
         Box(
             Modifier.size(48.dp).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest),
             contentAlignment = Alignment.Center,
-        ) { MaterialIcon(tool.icon, null) }
+        ) { MaterialIcon(tool.icon, null, tint = scheme.onSurface) }
         Spacer(Modifier.height(8.dp))
         Text(
             tool.name, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
+    }
     }
     if (new) NewBadge(Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = 6.dp))
     }
@@ -225,6 +232,10 @@ private fun ToolTile(tool: Tool, new: Boolean, onClick: () -> Unit) {
 /** A list row: icon, name, one-line summary, and the group on the right when there are no headings. */
 @Composable
 private fun ToolRow(tool: Tool, showGroup: Boolean, new: Boolean, onClick: () -> Unit) {
+    // See ToolTile: text on the highlight takes onPrimaryContainer, grey lines the same at 80%.
+    val scheme = MaterialTheme.colorScheme
+    val quiet = if (new) scheme.onPrimaryContainer.copy(alpha = 0.8f) else scheme.onSurfaceVariant
+    CompositionLocalProvider(LocalContentColor provides if (new) scheme.onPrimaryContainer else scheme.onSurface) {
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
             .background(if (new) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer)
@@ -234,13 +245,14 @@ private fun ToolRow(tool: Tool, showGroup: Boolean, new: Boolean, onClick: () ->
         Box(
             Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest),
             contentAlignment = Alignment.Center,
-        ) { MaterialIcon(tool.icon, null) }
+        ) { MaterialIcon(tool.icon, null, tint = scheme.onSurface) }
         Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
             Text(tool.name, style = MaterialTheme.typography.bodyLarge)
-            Text(tool.summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            Text(tool.summary, style = MaterialTheme.typography.bodyMedium, color = quiet,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (new) NewBadge(Modifier.padding(end = if (showGroup) 8.dp else 0.dp))
-        if (showGroup) Text(tool.group.label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (showGroup) Text(tool.group.label, style = MaterialTheme.typography.bodySmall, color = quiet)
+    }
     }
 }
