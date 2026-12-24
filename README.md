@@ -49,6 +49,11 @@ in the Share menu or **Open with** (of several shared videos the first is taken)
 - **Equal parts**: type a length in seconds or minutes, or pick 10 s, 15 s, 30 s, 1 min, 2 min, 5 min or 10 min. The
   line under the timeline says what you'll get ("7 parts: six of 0:30, last one 0:10"); a short last part can be
   added to the one before.
+- **By size**: every part under a size you type in MB or GB, or pick 10, 16, 25, 50, 100 or 500 MB (for apps and
+  mail with a file limit). Cuts land where the file actually reaches that size, measured from the video's own sample
+  sizes, so a busy scene gets a shorter part. Fast cuts land on keyframes and fit exactly; exact cuts aim 8% under,
+  because their first frames are re-encoded. (Android 8 and 8.1 can't read sample sizes, so there the size is spread
+  evenly by length.)
 - **Exact cuts** (on by default): each part starts on the very frame you marked. Only the few frames up to the next
   keyframe are re-encoded (Media3 Transformer's trim optimisation), the rest is copied. Off: parts are copied
   untouched and start at the keyframe just before your mark (usually under 2 seconds early), which is much faster.

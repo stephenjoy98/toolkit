@@ -12,6 +12,9 @@ third for fixes. This file is shown in the app as "What's new" and under About �
   don't fill your phone. Choose 5 minutes, 1 hour, 1 day or 1 week in Settings › Video splitter › After sharing
   (1 day to start). The countdown starts only once you pick an app; back out of the share sheet and nothing is
   deleted. Each part shows when it goes, and **Keep them** cancels it.
+- **Split by size** in the Video splitter, beside Markers and Equal parts: every part stays under a size you type in
+  MB or GB, or pick 10, 16, 25, 50, 100 or 500 MB, handy for apps and mail with a file limit. Toolkit measures the
+  video itself, so a busy scene gets a shorter part.
 - Toolkit now also appears in **Open with** for videos, and takes the first video when you share several, so you
   can send a video to the Video splitter from more apps.
 

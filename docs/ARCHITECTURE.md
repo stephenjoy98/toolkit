@@ -105,7 +105,9 @@ From picking a video to saved parts, in order:
    fall. `VideoTimeline` draws the filmstrip (`VideoInfo.frames`, keyframe thumbnails), flags, part bars and playhead
    on one Canvas and handles taps (select a flag / seek), drags (scrub / move the selected flag) and pinch (zoom,
    `TimelineZoom`). Markers are a `List<Long>` of milliseconds saved across rotation; Equal parts come from
-   `SplitPlan.equalCuts`. `SplitPlan.parts` turns cuts into `Part`s (cuts closer than `MIN_PART_MS` are dropped).
+   `SplitPlan.equalCuts`; By size from `SizePlan` (`read`: MediaExtractor's sample sizes of every track in 100 ms steps,
+   scaled to the file size, plus the video track's keyframes; `cuts`: walk until the next step passes the limit × 0.97
+   for fast cuts, snapped to a keyframe, or × 0.92 for exact cuts). `SplitPlan.parts` turns cuts into `Part`s (cuts closer than `MIN_PART_MS` are dropped).
 3. **Split** (`rememberSplitStarter`): checks a picked folder still has its write permission (else asks for a folder)
    and, on Android 8–9, WRITE_EXTERNAL_STORAGE; then `SplitWorker.start` saves a `SplitJob` (JSON in filesDir:
    WorkManager's Data is capped at 10 KB) and enqueues the unique work `video-split`.
@@ -145,7 +147,7 @@ part, recent videos, `tried` (the home tile's NEW badge until the first split), 
 
 - `app/src/test/…/LinkCleanerTest.kt`: JUnit tests of the cleaner against the real bundled rules;
   `video/SplitPlanTest.kt`: cuts, parts, typed times and part names; `ui/video/DeleteWordsTest.kt`: the countdown's
-  wording. `./gradlew testDebugUnitTest`.
+  wording; `video/SizePlanTest.kt`: parts under the limit, shorter in busy scenes, fast cuts on keyframes. `./gradlew testDebugUnitTest`.
 - `tools/emulator-smoke.sh`: in suites (`links`, `app`, `video`; `all` locally) that CI runs at the same time, each on
   its own emulator, beside the build and the unit tests. CI installs the app on an emulator, shares tracked links to it, taps through every
   screen, splits `tools/smoke-video.mp4` twice (exact at a marker, fast into equal parts; steps.txt lists the files

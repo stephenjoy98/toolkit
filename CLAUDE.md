@@ -204,3 +204,11 @@ toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
 - Smoke test (video suite) acts out picking an app with `adb root` + `am broadcast -n …/.video.ChosenReceiver`
   (not exported); debug builds take `--el delay_ms 20000` so a real delete shows in steps.txt.
 - Sending a video to Toolkit: SEND, SEND_MULTIPLE (first video) and VIEW ("Open with") → `MainActivity.takeSharedVideo`.
+
+## Split by size (0.11.0, mockup approved 2026-12-24)
+
+- `video/SizePlan.kt` (+ `SizePlanTest`): `read` sums MediaExtractor sample sizes (all tracks) per 100 ms, scaled to the
+  file size, with the video's keyframes (API 28+; 26–27 spread evenly, said under the timeline); `cuts` keeps parts
+  under limit × 0.97 (fast, snapped to keyframes) or × 0.92 (exact). UI: `Mode.SIZE` "By size", `SizeControls` (MB/GB,
+  quick picks 10 16 25 50 100 500 MB). Decimal MB like `VideoInfo.sizeLabel`. Smoke test: 0.15 MB parts of the test
+  video, sizes checked in steps.txt.

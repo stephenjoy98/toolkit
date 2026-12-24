@@ -434,6 +434,31 @@ suite_video() {
     adb logcat -d -s ShareCleanup | grep -q "deleted [1-9]" || note "MISSING the shared parts being deleted"
     shot 40g-video-deleted 2
 
+    # By size (0.11.0): the 405 KB test video in parts under 0.15 MB, fast cuts (still off from above), so they land on
+    # keyframes. steps.txt lists each part's size; any over 150000 bytes is MISSING.
+    tap text "Split another video"
+    share_video
+    sleep 4
+    tap text "By size"
+    tap desc "Size of each part"
+    for _ in 1 2 3 4 5 6; do adb shell input keyevent KEYCODE_MOVE_END KEYCODE_DEL; done
+    adb shell input text "0.15"
+    adb shell input keyevent KEYCODE_ENTER
+    shot 40h-video-by-size 3
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    note "by size: $(adb shell cat /sdcard/ui.xml | grep -o 'text="[^"]*each under[^"]*"\|text="[^"]*already under[^"]*"\|text="Measuring[^"]*"' | head -1)"
+    adb shell rm -rf /sdcard/Movies/VideoSplits
+    tap_scrolling text "$(adb shell cat /sdcard/ui.xml | grep -o 'Split into [0-9]* parts' | head -1)"
+    for _ in $(seq 1 30); do
+        adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+        adb shell cat /sdcard/ui.xml | grep -q 'parts saved\|Couldn.t finish' && break
+        sleep 2
+    done
+    shot 40i-video-done-by-size 2
+    sizes=$(adb shell "stat -c '%s %n' /sdcard/Movies/VideoSplits/*" 2>&1 | tr '\n' ';')
+    note "by size, parts: $sizes"
+    echo "$sizes" | tr ';' '\n' | awk '$1+0 > 150000 { bad = 1 } END { exit !bad }' && note "MISSING every part under 0.15 MB"
+
     tap text "Split another video"
     tap desc "Video splitter settings"
     shot 41-video-settings 3

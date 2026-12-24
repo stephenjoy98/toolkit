@@ -81,8 +81,11 @@ import kotlinx.coroutines.launch
 /** Saves a list of times (milliseconds) across rotation and process death, as a LongArray. */
 private val TimesSaver = Saver<List<Long>, LongArray>(save = { it.toLongArray() }, restore = { it.toList() })
 
-/** The two ways to split (approved mockup, screens 3 and 5). */
-private enum class Mode(val label: String) { MARKERS("Markers"), EQUAL("Equal parts") }
+/** The ways to split (approved mockups: screens 3 and 5, and By size from 2026-12-24). */
+private enum class Mode(val label: String) { MARKERS("Markers"), EQUAL("Equal parts"), SIZE("By size") }
+
+/** By size's quick picks, in MB (approved mockup, 2026-12-24). */
+private val QUICK_MB = listOf(10, 16, 25, 50, 100, 500)
 
 /** Equal parts' quick picks: 10 s · 15 s · 30 s · 1 min · 2 min · 5 min · 10 min (user, 2026-12-24: add 10 s and 2 min). */
 private val QUICK = listOf(10 to false, 15 to false, 30 to false, 1 to true, 2 to true, 5 to true, 10 to true)
@@ -282,7 +285,22 @@ private fun Editor(info: VideoInfo, snackbar: SnackbarHostState) {
 
     val chunkMs = amount.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 }?.let { (it * (if (minutes) 60_000 else 1000)).toLong() }
     val equalCuts = remember(chunkMs, duration, merge) { chunkMs?.let { SplitPlan.equalCuts(duration, it, merge) } ?: emptyList() }
-    val activeCuts = if (mode == Mode.MARKERS) cuts else equalCuts
+    // By size: the byte map is read once per video, the first time By size is chosen (it reads the file's index).
+    var sizeAmount by rememberSaveable { mutableStateOf("25") }
+    var inGb by rememberSaveable { mutableStateOf(false) }
+    val exact by VideoSettings.exactCuts.collectAsStateWithLifecycle()
+    var byteMap by remember(info.uri) { mutableStateOf<SizePlan.ByteMap?>(null) }
+    var measuring by remember(info.uri) { mutableStateOf(false) }
+    LaunchedEffect(mode, info.uri) {
+        if (mode == Mode.SIZE && byteMap == null && !measuring) {
+            measuring = true
+            byteMap = SizePlan.read(context, info.uri, duration, info.size)
+            measuring = false
+        }
+    }
+    val limitBytes = sizeAmount.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 }?.let { (it * (if (inGb) 1e9 else 1e6)).toLong() }
+    val sizeCuts = remember(byteMap, limitBytes, exact) { val m = byteMap; if (m != null && limitBytes != null) SizePlan.cuts(m, limitBytes, exact) else emptyList() }
+    val activeCuts = when (mode) { Mode.MARKERS -> cuts; Mode.EQUAL -> equalCuts; Mode.SIZE -> sizeCuts }
     val parts = remember(activeCuts, duration) { SplitPlan.parts(activeCuts, duration) }
 
     val frames by produceState(emptyList<Bitmap?>(), info.uri) { value = VideoInfo.frames(context, info.uri, duration, 10, 96) }
@@ -367,6 +385,38 @@ private fun Editor(info: VideoInfo, snackbar: SnackbarHostState) {
                             PartsRow(parts) { sheet = true }
                         }
                     }
+                }
+            } else if (mode == Mode.SIZE) {
+                SizeControls(sizeAmount, { sizeAmount = it }, inGb, { inGb = it })
+                Spacer(Modifier.height(18.dp))
+                VideoTimeline(
+                    duration, sizeCuts, frames, position, null, zoom,
+                    onSeek = { player.pause(); seek(it) }, onSelect = {}, onMoveCut = { _, _ -> },
+                    interactive = false, stripHeight = 52.dp,
+                )
+                val map = byteMap
+                Text(
+                    when {
+                        measuring -> "Measuring the video…"
+                        map == null -> "Couldn't measure this video"
+                        limitBytes == null -> "Type a size for each part"
+                        else -> SizePlan.summary(parts, map, limitBytes)
+                    },
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
+                )
+                Row(Modifier.padding(bottom = 8.dp)) {
+                    MaterialIcon(R.drawable.ic_info, null, Modifier.size(18.dp), MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        "Video is ${VideoInfo.sizeLabel(map?.total ?: info.size)}. " + if (map?.measured == false)
+                            "This Android can't read the video's own sizes, so cuts are spread by length; leave some room"
+                        else "Cuts land where the file reaches the size, measured from the video itself",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(start = 6.dp),
+                    )
+                }
+                SettingsGroup(null) {
+                    tile { SettingRow(R.drawable.ic_splitscreen, "Parts", parts.joinToString(" · ") { SplitPlan.clock(it.durationMs) }.take(80), onClick = { sheet = true }, chevron = true) }
                 }
             } else {
                 EqualControls(amount, { amount = it }, minutes, { minutes = it })
@@ -584,6 +634,39 @@ private fun EqualControls(amount: String, onAmount: (String) -> Unit, minutes: B
                 selected = on,
                 onClick = { haptic(Haptic.SELECT); onAmount(n.toString()); onMinutes(inMinutes) },
                 label = { Text(if (inMinutes) "$n min" else "$n s") },
+                leadingIcon = if (on) ({ MaterialIcon(R.drawable.ic_check, null, Modifier.size(18.dp)) }) else null,
+            )
+        }
+    }
+}
+
+/** By size: "Each part under", the number, MB / GB, and the quick picks (approved mockup, 2026-12-24). */
+@Composable
+private fun SizeControls(amount: String, onAmount: (String) -> Unit, gb: Boolean, onGb: (Boolean) -> Unit) {
+    Text("Each part under", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        OutlinedTextField(
+            value = amount,
+            onValueChange = { v -> onAmount(v.filter { it.isDigit() || it == '.' || it == ',' }.take(6)) },
+            singleLine = true,
+            textStyle = MaterialTheme.typography.headlineMedium,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
+            shape = RoundedCornerShape(18.dp),
+            modifier = Modifier.width(116.dp).semantics { contentDescription = "Size of each part" },
+        )
+        ConnectedButtonGroup(listOf("MB", "GB"), if (gb) 1 else 0, { onGb(it == 1) }, Modifier.weight(1f).padding(start = 12.dp))
+    }
+    val haptic = rememberHaptic()
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        QUICK_MB.forEach { n ->
+            val on = amount == n.toString() && !gb
+            FilterChip(
+                selected = on,
+                onClick = { haptic(Haptic.SELECT); onAmount(n.toString()); onGb(false) },
+                label = { Text("$n MB") },
                 leadingIcon = if (on) ({ MaterialIcon(R.drawable.ic_check, null, Modifier.size(18.dp)) }) else null,
             )
         }
