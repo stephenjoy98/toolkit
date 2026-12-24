@@ -39,8 +39,8 @@ Links you copy often carry trackers: `utm_source`, `fbclid`, `gclid`, YouTube's 
 
 ## Video splitter
 
-Pick a video (Android's photo picker, so Toolkit sees only that video), or share one to Toolkit with **Split video**
-in the Share menu, and split it into parts.
+Pick a video (Android's photo picker, so Toolkit sees only that video), or send one to Toolkit with **Split video**
+in the Share menu or **Open with** (of several shared videos the first is taken), and split it into parts.
 
 - **Markers**: play or scrub the video and tap **Add marker** where a part should end. Pinch the timeline to zoom in
   (down to about 5 seconds across the screen). Tap a flag to fine-tune it: **−** and **+** move it a second at a time
@@ -49,6 +49,11 @@ in the Share menu, and split it into parts.
 - **Equal parts**: type a length in seconds or minutes, or pick 10 s, 15 s, 30 s, 1 min, 2 min, 5 min or 10 min. The
   line under the timeline says what you'll get ("7 parts: six of 0:30, last one 0:10"); a short last part can be
   added to the one before.
+- **By size**: every part under a size you type in MB or GB, or pick 10, 16, 25, 50, 100 or 500 MB (for apps and
+  mail with a file limit). Cuts land where the file actually reaches that size, measured from the video's own sample
+  sizes, so a busy scene gets a shorter part. Fast cuts land on keyframes and fit exactly; exact cuts aim 8% under,
+  because their first frames are re-encoded. (Android 8 and 8.1 can't read sample sizes, so there the size is spread
+  evenly by length.)
 - **Exact cuts** (on by default): each part starts on the very frame you marked. Only the few frames up to the next
   keyframe are re-encoded (Media3 Transformer's trim optimisation), the rest is copied. Off: parts are copied
   untouched and start at the keyframe just before your mark (usually under 2 seconds early), which is much faster.
@@ -59,6 +64,11 @@ in the Share menu, and split it into parts.
 - Splitting keeps going in the background with a notification. The ring shows the progress to two decimals and you
   can feel it fill (a light tick each 1%, a firmer one per saved part). Then share or play each part, share them all,
   or open the folder.
+- **Share all and delete**: shares every part, then deletes them after 5 minutes, 1 hour, 1 day (default) or 1 week
+  (Settings › Video splitter › After sharing), so they don't fill the phone. The countdown starts only once you pick
+  an app; backing out of the share sheet deletes nothing. Each part shows when it goes, and **Keep them** cancels it.
+  No extra permission is needed because Toolkit made the files (after a reinstall Android no longer counts it as their
+  owner, and those parts simply stay).
 
 ## Everything else
 

@@ -27,7 +27,7 @@ import io.github.stephenjoy98.toolkit.video.*
 
 /**
  * Settings › Video splitter, also behind the gear on its page (mockup screen 8): where parts go, and how they're made
- * and named. Every row maps to a key in [VideoSettings].
+ * and named, and how long "Share all and delete" keeps shared parts. Every row maps to a key in [VideoSettings].
  */
 @Composable
 fun VideoSettingsScreen(onBack: () -> Unit) = SettingsPage("Video splitter", onBack) {
@@ -37,6 +37,8 @@ fun VideoSettingsScreen(onBack: () -> Unit) = SettingsPage("Video splitter", onB
     val exact by VideoSettings.exactCuts.collectAsStateWithLifecycle()
     val numbering by VideoSettings.numbering.collectAsStateWithLifecycle()
     val separator by VideoSettings.separator.collectAsStateWithLifecycle()
+    val deleteAfter by VideoSettings.deleteAfter.collectAsStateWithLifecycle()
+    val deleteTried by VideoSettings.deleteTried.collectAsStateWithLifecycle()
     var folderDialog by remember { mutableStateOf(false) }
     var namesDialog by remember { mutableStateOf(false) }
     val base = Output.baseLabel(folder, tree)
@@ -60,6 +62,23 @@ fun VideoSettingsScreen(onBack: () -> Unit) = SettingsPage("Video splitter", onB
                 onClick = { namesDialog = true }, chevron = true)
         }
     }
+
+    Spacer(Modifier.height(14.dp))
+    // "Share all and delete" on the Done screen: how long shared parts stay. NEW until it's first used.
+    SettingsGroup("After sharing") {
+        tile(highlight = !deleteTried) {
+            Column {
+                SettingRow(R.drawable.ic_auto_delete, "Delete shared parts after", "With \"Share all and delete\" on the Done screen", new = !deleteTried)
+                ConnectedButtonGroup(DeleteAfter.entries.map { it.label }, deleteAfter.ordinal, { VideoSettings.setDeleteAfter(DeleteAfter.entries[it]) },
+                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp), height = 44.dp)
+            }
+        }
+    }
+    Text(
+        "Parts you keep are never deleted. Deleting needs no extra permission, because Toolkit made the files.",
+        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+    )
 
     if (folderDialog) SaveFolderDialog { folderDialog = false }
     if (namesDialog) PartNamesDialog { namesDialog = false }

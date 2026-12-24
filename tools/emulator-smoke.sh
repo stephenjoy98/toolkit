@@ -399,9 +399,73 @@ suite_video() {
     shot 40-video-done-fast 2
     note "Movies/VideoSplits after the fast split: $(adb shell ls -l /sdcard/Movies/VideoSplits 2>&1 | tr '\n' ';')"
     adb logcat -d | grep -iE "Transformer|MediaMuxer|SplitWorker|video-split" | tail -20 | sed 's/^/logcat: /' >> "$NOTES"
+
+    # Share all and delete (0.11.0). Backing out of the share sheet schedules nothing. Picking an app is acted out by
+    # sending the share sheet's callback with adb root (the receiver isn't exported): the rows count down and a card
+    # offers Keep them. Then a real delete: the debug build takes delay_ms, so the parts go 20 s later.
+    shot 40b-video-share-delete 1
+    tap text "Share all and delete"
+    shot 40c-video-share-sheet 3
+    back 2
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    adb shell cat /sdcard/ui.xml | grep -q "Deletes in" && note "MISSING nothing scheduled after backing out (rows say Deletes in)"
+    adb root > /dev/null 2>&1; sleep 3; adb wait-for-device
+    tap text "Share all and delete"
+    sleep 3
+    adb shell am broadcast -n "$PKG/.video.ChosenReceiver" 2>&1 | tail -1 | sed 's/^/picked an app: /' >> "$NOTES"
+    back 2
+    shot 40d-video-shared 1
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    adb shell cat /sdcard/ui.xml | grep -q "Deletes in 1 day" || note "MISSING rows saying Deletes in 1 day"
+    tap text "Keep them"
+    shot 40e-video-kept 2
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    adb shell cat /sdcard/ui.xml | grep -q "Deletes in" && note "MISSING Keep them (rows still count down)"
+    tap text "Share all and delete"
+    sleep 3
+    adb shell am broadcast -n "$PKG/.video.ChosenReceiver" --el delay_ms 20000 2>&1 | tail -1 | sed 's/^/picked an app (20 s): /' >> "$NOTES"
+    back 2
+    shot 40f-video-deleting-soon 1
+    before=$(adb shell ls /sdcard/Movies/VideoSplits 2>/dev/null | wc -l)
+    for _ in $(seq 1 30); do sleep 3; adb logcat -d -s ShareCleanup | grep -q "deleted" && break; done
+    after=$(adb shell ls /sdcard/Movies/VideoSplits 2>/dev/null | wc -l)
+    note "Movies/VideoSplits files before the delete: $before, after: $after"
+    adb logcat -d -s ShareCleanup | tail -6 | sed 's/^/logcat: /' >> "$NOTES"
+    adb logcat -d -s ShareCleanup | grep -q "deleted [1-9]" || note "MISSING the shared parts being deleted"
+    shot 40g-video-deleted 2
+
+    # By size (0.11.0): the 405 KB test video in parts under 0.15 MB, fast cuts (still off from above), so they land on
+    # keyframes. steps.txt lists each part's size; any over 150000 bytes is MISSING.
+    tap text "Split another video"
+    share_video
+    sleep 4
+    tap text "By size"
+    tap desc "Size of each part"
+    for _ in 1 2 3 4 5 6; do adb shell input keyevent KEYCODE_MOVE_END KEYCODE_DEL; done
+    adb shell input text "0.15"
+    adb shell input keyevent KEYCODE_ENTER
+    shot 40h-video-by-size 3
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    note "by size: $(adb shell cat /sdcard/ui.xml | grep -o 'text="[^"]*each under[^"]*"\|text="[^"]*already under[^"]*"\|text="Measuring[^"]*"' | head -1)"
+    adb logcat -d -s SizePlan | tail -2 | sed 's/^/logcat: /' >> "$NOTES"
+    adb shell rm -rf /sdcard/Movies/VideoSplits
+    tap_scrolling text "$(adb shell cat /sdcard/ui.xml | grep -o 'Split into [0-9]* parts' | head -1)"
+    for _ in $(seq 1 30); do
+        adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+        adb shell cat /sdcard/ui.xml | grep -q 'parts saved\|Couldn.t finish' && break
+        sleep 2
+    done
+    shot 40i-video-done-by-size 2
+    sizes=$(adb shell "stat -c '%s %n' /sdcard/Movies/VideoSplits/*" 2>&1 | tr '\n' ';')
+    note "by size, parts: $sizes"
+    echo "$sizes" | tr ';' '\n' | awk '$1+0 > 150000 { bad = 1 } END { exit !bad }' && note "MISSING every part under 0.15 MB"
+
     tap text "Split another video"
     tap desc "Video splitter settings"
     shot 41-video-settings 3
+    adb shell input swipe 540 1700 540 700 300
+    tap text "5 min"
+    shot 41b-video-settings-after-sharing 2
     tap text "Save parts to"
     shot 42-video-folder-dialog 2
     tap text "Cancel"

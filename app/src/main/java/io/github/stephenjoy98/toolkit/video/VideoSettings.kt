@@ -49,6 +49,12 @@ object VideoSettings {
     private val _tried = MutableStateFlow(false)
     /** True once a video has been split: the home tile stops showing NEW. */
     val tried: StateFlow<Boolean> = _tried.asStateFlow()
+    private val _deleteAfter = MutableStateFlow(DeleteAfter.DAY)
+    /** How long "Share all and delete" keeps shared parts ([ShareCleanup]). */
+    val deleteAfter: StateFlow<DeleteAfter> = _deleteAfter.asStateFlow()
+    private val _deleteTried = MutableStateFlow(false)
+    /** True once "Share all and delete" has been used: its settings tile stops showing NEW. */
+    val deleteTried: StateFlow<Boolean> = _deleteTried.asStateFlow()
 
     fun init(context: Context) {
         prefs = context.getSharedPreferences("video", Context.MODE_PRIVATE)
@@ -60,6 +66,8 @@ object VideoSettings {
         _separator.value = enumOr(prefs.getString("separator", null), Separator.DASH)
         _mergeShortLast.value = prefs.getBoolean("merge_short_last", false)
         _tried.value = prefs.getBoolean("tried", false)
+        _deleteAfter.value = enumOr(prefs.getString("delete_after", null), DeleteAfter.DAY)
+        _deleteTried.value = prefs.getBoolean("delete_tried", false)
         _recent.value = runCatching {
             val a = JSONArray(prefs.getString("recent", "[]"))
             (0 until a.length()).map { i ->
@@ -78,6 +86,8 @@ object VideoSettings {
     fun setNumbering(v: Numbering) { _numbering.value = v; prefs.edit().putString("numbering", v.name).apply() }
     fun setSeparator(v: Separator) { _separator.value = v; prefs.edit().putString("separator", v.name).apply() }
     fun setMergeShortLast(v: Boolean) { _mergeShortLast.value = v; prefs.edit().putBoolean("merge_short_last", v).apply() }
+    fun setDeleteAfter(v: DeleteAfter) { _deleteAfter.value = v; prefs.edit().putString("delete_after", v.name).apply() }
+    fun markDeleteTried() { if (!_deleteTried.value) { _deleteTried.value = true; prefs.edit().putBoolean("delete_tried", true).apply() } }
     fun markTried() { if (!_tried.value) { _tried.value = true; prefs.edit().putBoolean("tried", true).apply() } }
 
     /** Puts [video] at the top of the recent list (newest first, at most [MAX_RECENT]). */

@@ -101,7 +101,7 @@ model; copy its files and adapt them). Keep them true with every release, alongs
 
 ## Versioning
 
-`gradle.properties` → `appVersion` (currently **0.10.1**). versionCode = MAJOR*10000 + MINOR*100 + PATCH. Build
+`gradle.properties` → `appVersion` (currently **0.11.0**). versionCode = MAJOR*10000 + MINOR*100 + PATCH. Build
 fails without a `## [x.y.z]` CHANGELOG entry. Before 1.0 the update channel defaults to BETA. Keep README,
 THIRD_PARTY_NOTICES and About `FEATURES` in sync. Signing: `app/signing/dev.keystore` (pkcs12, alias dev, password
 toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
@@ -193,3 +193,22 @@ toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
 - Smoke test: `tools/smoke-video.mp4` (20 s, keyframes every 2 s, made with ffmpeg testsrc2) is copied into the app's
   files and shared as a file:// URI (the shell can't grant content URIs); split exact at a marker, then fast into 10 s
   parts; steps.txt lists /sdcard/Movies/VideoSplits after each.
+
+## Share all and delete (0.11.0, mockup approved 2026-12-24 with the user's change: shortest wait 5 min)
+
+- `video/ShareCleanup.kt`: Done screen's "Share all and delete" opens the share sheet with an IntentSender to
+  `ChosenReceiver` (called only when an app is picked), then `DeleteSharedWorker` deletes the parts after
+  `VideoSettings.deleteAfter` (5 min · 1 hour · 1 day (default) · 1 week; Settings › Video splitter › After sharing,
+  NEW until first used). Pending shares in prefs "video" `pending_deletes`; Keep them / snackbar Keep cancel.
+  Can't know whether the other app finished uploading: that's why there's a wait at all.
+- Smoke test (video suite) acts out picking an app with `adb root` + `am broadcast -n …/.video.ChosenReceiver`
+  (not exported); debug builds take `--el delay_ms 20000` so a real delete shows in steps.txt.
+- Sending a video to Toolkit: SEND, SEND_MULTIPLE (first video) and VIEW ("Open with") → `MainActivity.takeSharedVideo`.
+
+## Split by size (0.11.0, mockup approved 2026-12-24)
+
+- `video/SizePlan.kt` (+ `SizePlanTest`): `read` sums MediaExtractor sample sizes (all tracks) per 100 ms, scaled to the
+  file size, with the video's keyframes (API 28+; 26–27 spread evenly, said under the timeline); `cuts` keeps parts
+  under limit × 0.97 (fast, snapped to keyframes) or × 0.92 (exact). UI: `Mode.SIZE` "By size", `SizeControls` (MB/GB,
+  quick picks 10 16 25 50 100 500 MB). Decimal MB like `VideoInfo.sizeLabel`. Smoke test: 0.15 MB parts of the test
+  video, sizes checked in steps.txt.

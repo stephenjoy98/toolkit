@@ -36,13 +36,24 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- "Split video" in the Share menu: opens the Video splitter with the shared video. -->
+            <!-- "Split video" in the Share menu (one video, or the first of several) and in "Open with": opens the
+                 Video splitter with that video. -->
             <intent-filter android:label="@string/split_video">
                 <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="video/*" />
             </intent-filter>
+            <intent-filter android:label="@string/split_video">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:mimeType="video/*" />
+            </intent-filter>
         </activity>
+
+        <!-- "Share all and delete": told by the share sheet when an app is picked (video/ShareCleanup.kt). -->
+        <receiver android:name=".video.ChosenReceiver" android:exported="false" />
 
         <!-- Link cleaner: an invisible window that cleans the clipboard (from the copy watcher and the tile),
              and the "Clean link" entries in the Share menu and the text-selection menu. -->

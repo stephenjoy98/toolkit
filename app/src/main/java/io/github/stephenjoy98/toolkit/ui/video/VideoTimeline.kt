@@ -198,17 +198,18 @@ fun VideoTimeline(
             }
         }
 
-        // Flags: an amber line through the strip with a round flag on top; the selected one bigger, ringed in white.
+        // Flags: an amber line through the strip with a round flag on top. Every flag is the same size (the user saw them
+        // jump when the selected one grew); the selected one is ringed in white inside that size.
         cuts.forEachIndexed { i, t ->
             val x = xOf(t)
             if (x < -20f || x > w + 20f) return@forEachIndexed
             val sel = i == selected
             drawRoundRect(MarkerColor, Offset(x - 1.5.dp.toPx(), flagTop - 6.dp.toPx()), Size(3.dp.toPx(), h + 12.dp.toPx()), CornerRadius(1.5.dp.toPx()))
-            val r = (if (sel) 12.dp else 9.dp).toPx()
+            val r = 11.dp.toPx()
             val cy = flagTop - 10.dp.toPx()
-            if (sel) drawCircle(Color.White, r + 2.5.dp.toPx(), Offset(x, cy))
-            drawCircle(MarkerColor, r, Offset(x, cy))
-            val s = r * 1.3f
+            if (sel) { drawCircle(Color.White, r, Offset(x, cy)); drawCircle(MarkerColor, r - 2.5.dp.toPx(), Offset(x, cy)) }
+            else drawCircle(MarkerColor, r, Offset(x, cy))
+            val s = 9.dp.toPx() * 1.3f
             translate(x - s / 2, cy - s / 2) {
                 with(flag) { draw(Size(s, s), colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(Color(0xFF3A2200))) }
             }
