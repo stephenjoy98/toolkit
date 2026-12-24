@@ -367,6 +367,11 @@ suite_video() {
     tap desc "Forward 1 second"
     tap desc "Forward 1 second"
     shot 33-video-marker-moved 2
+    # 33b: typing a time keeps the box and Remove/Done above the keyboard (0.11.1).
+    tap text "Time"
+    shot 33b-video-time-keyboard 2
+    adb shell dumpsys input_method | grep -q "mInputShown=true" && note "keyboard: shown" || note "keyboard: not shown"
+    back
     tap_scrolling text "Done"
     tap_scrolling text "Parts"
     shot 34-video-parts-sheet 3

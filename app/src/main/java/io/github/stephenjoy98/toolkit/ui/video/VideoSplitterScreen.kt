@@ -29,6 +29,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.Saver
@@ -329,7 +333,12 @@ private fun Editor(info: VideoInfo, snackbar: SnackbarHostState) {
         }
     }
 
-    Column(Modifier.fillMaxSize()) {
+    // The app draws edge to edge, so adjustResize doesn't shrink the page for the keyboard: imePadding does, and the
+    // focused time or size box is then brought into view above the keyboard. Split hides while typing to leave room.
+    val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+    // Typing a marker's time: keep its whole Move card (with Remove and Done) above the keyboard.
+    LaunchedEffect(typing) { if (typing && selected != null) { withFrameNanos { }; scroll.animateScrollTo(scroll.maxValue, scrollSpring) } }
+    Column(Modifier.fillMaxSize().imePadding()) {
         Column(Modifier.weight(1f).verticalScroll(scroll).padding(horizontal = 16.dp)) {
             VideoBox(player, info, position, playing) {
                 if (player.isPlaying) player.pause() else { stopAt = null; if (position >= duration - 50) seek(0); player.play() }
@@ -446,7 +455,7 @@ private fun Editor(info: VideoInfo, snackbar: SnackbarHostState) {
         // Split stays at the bottom on its own bar, above the gesture bar. A line shows when there's more page under it,
         // so what scrolls beneath reads as going under the bar instead of being cut off against the button.
         val n = parts.size
-        Column(Modifier.background(MaterialTheme.colorScheme.background)) {
+        if (!typing) Column(Modifier.background(MaterialTheme.colorScheme.background)) {
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = if (scroll.canScrollForward) 1f else 0f))
             Button(
                 onClick = tapped(Haptic.CONFIRM) { start(info, parts) },

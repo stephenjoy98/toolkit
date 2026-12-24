@@ -4,6 +4,13 @@ Everything that changes in Toolkit, newest first. Versions follow [Semantic Vers
 first number goes up when something you rely on stops working the same way, the second for new features, the
 third for fixes. This file is shown in the app as "What's new" and under About › Changelog.
 
+## [0.11.1]
+
+### Fixed
+
+- Video splitter: typing a marker's time, a part length or a size no longer hides the box behind the keyboard. The
+  page moves up above the keyboard, and the Split button steps aside while you type.
+
 ## [0.11.0] - 2026-12-24
 
 ### Added
