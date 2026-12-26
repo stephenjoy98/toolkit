@@ -123,7 +123,7 @@ class MusicWidget : AppWidgetProvider() {
                     val frac = np?.let { if (it.durationMs > 0) it.positionNow().toFloat() / it.durationMs else 0f }
                     return Frame(
                         np, colours, art ?: placeholderArt(context, colours),
-                        frac?.let { bar(it, colours, wavy = false) }, frac?.let { bar(it, colours, wavy = np.playing) },
+                        frac?.let { bar(it, colours, wavy = false) }, frac?.let { bar(it, colours, wavy = np.playing, tall = true) },
                         MusicSession.hasAccess(context),
                     )
                 }
@@ -251,13 +251,14 @@ class MusicWidget : AppWidgetProvider() {
          * The progress bar as a small bitmap, stretched by the layout: the played part in the pill colour (wavy, like
          * the M3 Expressive player bar, while playing on two rows), a gap, the rest in the track colour, a stop mark.
          */
-        fun bar(fraction: Float, c: WidgetColours, wavy: Boolean): Bitmap {
-            val w = 400; val h = if (wavy) 32 else 8
+        fun bar(fraction: Float, c: WidgetColours, wavy: Boolean, tall: Boolean = false): Bitmap {
+            // Two rows: always the 16 dp-tall bitmap (a thin line when paused), so the layout never stretches it thick.
+            val w = 400; val h = if (tall) 32 else 8
             val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(out)
             val f = fraction.coerceIn(0f, 1f)
             val x = (w * f)
-            val stroke = if (wavy) 7f else h.toFloat()
+            val stroke = if (tall) 7f else h.toFloat()
             val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = stroke; strokeCap = Paint.Cap.ROUND }
             val mid = h / 2f
             p.color = c.track
@@ -270,7 +271,7 @@ class MusicWidget : AppWidgetProvider() {
                     canvas.drawPath(path, p)
                 } else canvas.drawLine(stroke / 2, mid, maxOf(stroke / 2, x - 2), mid, p)
             }
-            if (wavy) { p.strokeWidth = 6f; canvas.drawLine(x.coerceIn(3f, w - 3f), 2f, x.coerceIn(3f, w - 3f), h - 2f, p) }
+            if (tall) { p.strokeWidth = 6f; canvas.drawLine(x.coerceIn(3f, w - 3f), 2f, x.coerceIn(3f, w - 3f), h - 2f, p) }
             return out
         }
     }

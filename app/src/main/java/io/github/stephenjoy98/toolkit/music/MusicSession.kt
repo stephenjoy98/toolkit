@@ -131,8 +131,10 @@ object MusicSession {
         val m = manager ?: return
         val sessions = runCatching { m.getActiveSessions(ComponentName(c, MusicListener::class.java)) }.getOrElse { emptyList() }
         val want = MusicSettings.player.value
+        // Some apps keep an empty session around (the Google app does): following any app, only sessions with a song count.
+        val withSong = sessions.filter { hasSong(it) }
         val chosen = if (want.isNotEmpty()) sessions.firstOrNull { it.packageName == want }
-        else sessions.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING } ?: sessions.firstOrNull()
+        else withSong.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING } ?: withSong.firstOrNull()
         if (chosen?.sessionToken != controller?.sessionToken) {
             controller?.unregisterCallback(callback)
             controller = chosen
@@ -148,7 +150,7 @@ object MusicSession {
         val ctl = controller
         val md = ctl?.metadata
         val st = ctl?.playbackState
-        _nowPlaying.value = if (ctl == null || md == null) null else {
+        _nowPlaying.value = if (ctl == null || md == null || !hasSong(ctl)) null else {
             val actions = st?.customActions.orEmpty()
             fun find(vararg words: String) = actions.firstOrNull { a ->
                 val n = (a.name?.toString() ?: "") + " " + a.action
@@ -177,6 +179,13 @@ object MusicSession {
         }
         MusicWidget.updateAll(c)
         schedule()
+    }
+
+    /** True when [c] names a song (a title or an artist); an empty session is shown as "Nothing playing". */
+    private fun hasSong(c: MediaController): Boolean {
+        val md = c.metadata ?: return false
+        return listOf(MediaMetadata.METADATA_KEY_TITLE, MediaMetadata.METADATA_KEY_DISPLAY_TITLE, MediaMetadata.METADATA_KEY_ARTIST)
+            .any { !md.getString(it).isNullOrBlank() }
     }
 
     private val tick = Runnable { app?.let { MusicWidget.updateAll(it) }; schedule() }
