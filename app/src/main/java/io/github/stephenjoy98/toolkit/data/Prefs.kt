@@ -54,8 +54,8 @@ object Prefs {
         _homeGrouped.value = prefs.getBoolean("home_grouped", true)
         _autoUpdate.value = prefs.getBoolean("auto_update", false)
         _updateWifiOnly.value = prefs.getBoolean("update_wifi_only", true)
-        // Before 1.0.0 every build is a beta, so offer betas until there is a stable release.
-        _updateFrequency.value = enumOr(prefs.getString("update_frequency", null), UpdateFrequency.BETA)
+        // Stable unless the person picked another channel (betas were the default before 1.0.0).
+        _updateFrequency.value = enumOr(prefs.getString("update_frequency", null), UpdateFrequency.STABLE)
     }
 
     inline fun <reified E : Enum<E>> enumOr(name: String?, fallback: E): E =

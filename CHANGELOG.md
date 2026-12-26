@@ -4,7 +4,21 @@ Everything that changes in Toolkit, newest first. Versions follow [Semantic Vers
 first number goes up when something you rely on stops working the same way, the second for new features, the
 third for fixes. This file is shown in the app as "What's new" and under About › Changelog.
 
-## [0.11.1]
+## [1.0.0] - 2026-12-26
+
+Toolkit 1.0: the first two tools are finished and polished.
+
+- **Link cleaner**: strips trackers from links you copy, share or open, with your own rules, a weekly rules update,
+  "Remove every parameter", a recap of what was removed, and the optional Community recap.
+- **Video splitter**: cut a video at markers, into equal parts or by size, saved to Movies › VideoSplits or a folder
+  you choose, with Share all and delete.
+
+### Changed
+
+- Updates now come from **stable** releases unless you pick another channel in Settings › Updates. Before 1.0 Toolkit
+  followed betas by default; if you chose Beta yourself, you stay on it.
+
+## [0.11.1] - 2026-12-24
 
 ### Fixed
 
