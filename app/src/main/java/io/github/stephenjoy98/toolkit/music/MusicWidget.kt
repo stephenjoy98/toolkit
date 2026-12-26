@@ -167,9 +167,10 @@ class MusicWidget : AppWidgetProvider() {
                 v.setTextViewText(R.id.m_dur, clock(np.durationMs)); v.setTextColor(R.id.m_dur, c.variant)
             }
 
-            // Buttons: play always; skip from 4×1 (3×2 when tall); likes from 5×1 / 4×2 when the player offers them.
+            // Buttons: play always; skip from 4×1 (3×2 when tall); likes on two rows (4×2 and wider) when the player offers them;
+            // never on one row: at 5×1 they squeezed the song and the times (owner, 2026-12-26).
             val skips = np != null && size != WidgetSize.ROW_S && size != WidgetSize.ROW_M
-            val likes = skips && MusicSettings.likes.value && size in setOf(WidgetSize.ROW_XL, WidgetSize.TALL_L, WidgetSize.TALL_XL) &&
+            val likes = skips && MusicSettings.likes.value && size in setOf(WidgetSize.TALL_L, WidgetSize.TALL_XL) &&
                 (np!!.likeAction != null || np.dislikeAction != null)
             button(context, v, R.id.m_play, R.id.m_play_bg, R.id.m_play_ic, c.pill, c.onPill, ACTION_PLAY, true,
                 if (np?.playing == true) R.drawable.ic_pause else R.drawable.ic_play_arrow, if (np?.playing == true) "Pause" else "Play")

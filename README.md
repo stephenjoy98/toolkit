@@ -78,11 +78,11 @@ A home screen player for YouTube Music (or whichever app is playing), in Toolkit
 
 - Album art, song, artist, a progress bar, and play/pause, previous and next. Tap the art or the words to open the player.
 - **Resizable from 2×1 to 5×2**: 2×1 is the art and play/pause; 3×1 adds the song; 4×1 the bar and skip buttons; 5×1
-  the times and like buttons; two rows give bigger art, a wavy progress bar and the app's name. Layouts switch at
+  the times; two rows give bigger art, a wavy progress bar, the app's name and like buttons. Layouts switch at
   widths in dp, so each launcher's grid gets the one that fits.
 - **Colours**: from the album art while a song plays (can be turned off); Toolkit's theme (and your wallpaper colours,
   if that's on) when nothing plays.
-- **Like and dislike** buttons on the bigger sizes, when the player offers them to other apps (there's no standard way
+- **Like and dislike** buttons on two rows (4×2 and bigger), when the player offers them to other apps (there's no standard way
   to like a song on Android, so it depends on the player).
 - **Setup**: the Music widget page asks for notification access once, because Android hands music controls only to
   apps that have it. Toolkit reads no notifications, only the player's song, picture, position and buttons. The page
