@@ -21,7 +21,7 @@
                 <TextView android:id="@+id/m_dur" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp" android:layout_marginStart="6dp" />
             </LinearLayout>
         </LinearLayout>
-        <View android:id="@+id/m_space" android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" android:visibility="gone" />
+        <FrameLayout android:id="@+id/m_space" android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" android:visibility="gone" />
         <FrameLayout android:id="@+id/m_up" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:contentDescription="up">
             <ImageView android:id="@+id/m_up_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/widget_shape_circle" android:importantForAccessibility="no" />
             <ImageView android:id="@+id/m_up_ic" android:layout_width="24dp" android:layout_height="24dp" android:layout_gravity="center" android:src="@drawable/ic_thumb_up_off_alt" android:importantForAccessibility="no" />
