@@ -101,7 +101,7 @@ model; copy its files and adapt them). Keep them true with every release, alongs
 
 ## Versioning
 
-`gradle.properties` → `appVersion` (currently **1.1.0**). versionCode = MAJOR*10000 + MINOR*100 + PATCH. Build
+`gradle.properties` → `appVersion` (currently **1.1.1**). versionCode = MAJOR*10000 + MINOR*100 + PATCH. Build
 fails without a `## [x.y.z]` CHANGELOG entry. Since 1.0.0 (stable, 2026-12-26: Link cleaner + Video splitter) the update channel defaults to STABLE (BETA before; an explicit choice is kept). Keep README,
 THIRD_PARTY_NOTICES and About `FEATURES` in sync. Signing: `app/signing/dev.keystore` (pkcs12, alias dev, password
 toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
@@ -222,4 +222,5 @@ toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
   `WidgetSize`, `WidgetColours`, `MusicSettings` prefs "music") and `ui/music/MusicWidgetScreen` (Page `MusicWidget`,
   `OPEN_MUSIC`). Layouts `widget_music_row/tall.xml` (generated once by a script; edit by hand now), shapes
   `widget_shape_*`, `xml/widget_music_info.xml`. Likes = player custom actions matched by name (unverified for YouTube
-  Music: the owner tests on the phone). Smoke suite `music` (debug `DebugMediaReceiver`, `cmd notification allow_listener`).
+  Music: the owner tests on the phone; they show there). 1.1.1: no likes on one row (owner: at 5×1 keep the timeline
+  with times instead). Smoke suite `music` (debug `DebugMediaReceiver`, `cmd notification allow_listener`).

@@ -123,7 +123,7 @@ fun MusicWidgetScreen(onBack: () -> Unit) = SettingsPage("Music widget", onBack)
                 checked = artColours, onChecked = { MusicSettings.setArtColours(context, it) })
         }
         tile {
-            SettingRow(R.drawable.ic_thumb_up, "Like buttons", "On 5×1 and 4×2 or bigger, if the player offers them",
+            SettingRow(R.drawable.ic_thumb_up, "Like buttons", "On 4×2 and bigger, if the player offers them",
                 checked = likes, onChecked = { MusicSettings.setLikes(context, it) })
         }
     }

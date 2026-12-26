@@ -4,6 +4,13 @@ Everything that changes in Toolkit, newest first. Versions follow [Semantic Vers
 first number goes up when something you rely on stops working the same way, the second for new features, the
 third for fixes. This file is shown in the app as "What's new" and under About › Changelog.
 
+## [1.1.1]
+
+### Changed
+
+- Music widget at 5×1: no like and dislike buttons any more, so the song, the artist and the progress bar with its
+  times have room. Like and dislike stay on the two-row sizes (4×2 and bigger).
+
 ## [1.1.0]
 
 ### Added
