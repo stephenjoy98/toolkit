@@ -8,7 +8,7 @@ every release.
 
 **Toolkit**: an Android toolbox app. The user (2026-12-10) picked these tools: Measure, Convert & calculate,
 Light & signal, Time, and tools built on every sensor on the phone, plus a **link cleaner** like linkcleaner.app.
-**One feature at a time, polished before the next** (user's rule). Done: Link cleaner (0.1.0), Video splitter (0.10.0). Next: whichever the
+**One feature at a time, polished before the next** (user's rule). Done: Link cleaner (0.1.0), Video splitter (0.10.0), Music widget (1.1.0). Waiting: Speedometer (mockups A–E sent 2026-12-26, no pick yet). Next: whichever the
 user picks; the approved early mockups (scratchpad, may be gone) showed home, all sensors, barometer, level, unit
 converter, stopwatch.
 
@@ -101,7 +101,7 @@ model; copy its files and adapt them). Keep them true with every release, alongs
 
 ## Versioning
 
-`gradle.properties` → `appVersion` (currently **1.0.0**). versionCode = MAJOR*10000 + MINOR*100 + PATCH. Build
+`gradle.properties` → `appVersion` (currently **1.1.0**). versionCode = MAJOR*10000 + MINOR*100 + PATCH. Build
 fails without a `## [x.y.z]` CHANGELOG entry. Since 1.0.0 (stable, 2026-12-26: Link cleaner + Video splitter) the update channel defaults to STABLE (BETA before; an explicit choice is kept). Keep README,
 THIRD_PARTY_NOTICES and About `FEATURES` in sync. Signing: `app/signing/dev.keystore` (pkcs12, alias dev, password
 toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
@@ -212,3 +212,14 @@ toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
   under limit × 0.97 (fast, snapped to keyframes) or × 0.92 (exact). UI: `Mode.SIZE` "By size", `SizeControls` (MB/GB,
   quick picks 10 16 25 50 100 500 MB). Decimal MB like `VideoInfo.sizeLabel`. Smoke test: 0.15 MB parts of the test
   video, sizes checked in steps.txt.
+
+## Music widget (1.1.0, mockups approved 2026-12-26: `sp/music_widget_mock.png` + `music_widget_sizes.png`, scratchpad)
+
+- Owner's ask: "a music player widget like YouTube Music's, M3 Expressive, 4×1 and 4×2", then "a music player widget that
+  links to YouTube Music" (not a Toolkit-tools widget; a first mockup of that was rejected), resizable (5×1 etc.), and
+  "follow default app theme when nothing is playing". Layout idea only: no YouTube Music logo, icons or colours.
+- Code: `music/` (`MusicListener` notification listener = key to `getActiveSessions`, `MusicSession`, `MusicWidget` +
+  `WidgetSize`, `WidgetColours`, `MusicSettings` prefs "music") and `ui/music/MusicWidgetScreen` (Page `MusicWidget`,
+  `OPEN_MUSIC`). Layouts `widget_music_row/tall.xml` (generated once by a script; edit by hand now), shapes
+  `widget_shape_*`, `xml/widget_music_info.xml`. Likes = player custom actions matched by name (unverified for YouTube
+  Music: the owner tests on the phone). Smoke suite `music` (debug `DebugMediaReceiver`, `cmd notification allow_listener`).

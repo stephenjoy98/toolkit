@@ -111,6 +111,7 @@ sealed interface Page {
     // Video splitter (ui/video/).
     data object VideoSplitter : Page
     data object VideoSettings : Page
+    data object MusicWidget : Page
 
     fun key(): String = when (this) {
         Settings -> "settings"
@@ -133,6 +134,7 @@ sealed interface Page {
         Community -> "links/community"
         VideoSplitter -> "video"
         VideoSettings -> "video/settings"
+        MusicWidget -> "music"
     }
 
     companion object {
@@ -140,7 +142,7 @@ sealed interface Page {
             key.startsWith("links/kind:") -> key.removePrefix("links/kind:").split(':').let { p ->
                 if (p.size == 3) RecapKind(p[0], p[1].toIntOrNull() ?: 0, p[2].toIntOrNull() ?: 0) else null
             }
-            else -> listOf(Settings, Look, LinkRemoved, LinkChange, LinkRules, LinkKept, LinkAfter, About, Changelog, Features, Updates, LinkCleaner, LinkSettings, LinkHistory, LinkOwnRules, Recap, Community, VideoSplitter, VideoSettings)
+            else -> listOf(Settings, Look, LinkRemoved, LinkChange, LinkRules, LinkKept, LinkAfter, About, Changelog, Features, Updates, LinkCleaner, LinkSettings, LinkHistory, LinkOwnRules, Recap, Community, VideoSplitter, VideoSettings, MusicWidget)
                 .firstOrNull { it.key() == key }
         }
     }
@@ -237,6 +239,8 @@ class MainActivity : ComponentActivity() {
         const val OPEN_LINKS = "links"
         const val OPEN_UPDATES = "updates"
         const val OPEN_VIDEO = "video"
+        /** The Music widget page: the widget opens it when Toolkit has no notification access yet. */
+        const val OPEN_MUSIC = "music"
         private const val NEW_SESSION_AFTER_MS = 30 * 60_000L
 
         /** A tap target for notifications; each page gets its own request code so their intents stay distinct. */
@@ -282,6 +286,7 @@ private fun App(requested: String?, onHandled: () -> Unit) {
             MainActivity.OPEN_LINKS -> Page.LinkCleaner
             MainActivity.OPEN_UPDATES -> Page.Updates
             MainActivity.OPEN_VIDEO -> Page.VideoSplitter
+            MainActivity.OPEN_MUSIC -> Page.MusicWidget
             else -> null
         }
         if (target != null) {
@@ -336,6 +341,7 @@ private fun App(requested: String?, onHandled: () -> Unit) {
                             Page.Community -> CommunityScreen(::pop)
                             Page.VideoSplitter -> VideoSplitterScreen(::pop, ::open)
                             Page.VideoSettings -> VideoSettingsScreen(::pop)
+                            Page.MusicWidget -> io.github.stephenjoy98.toolkit.ui.music.MusicWidgetScreen(::pop)
                         }
                     }
                 }

@@ -483,11 +483,56 @@ suite_video() {
     shot 44-home-video 3
 }
 
+suite_music() {
+    # 1.1.0 Music widget. The emulator has no YouTube Music, so a debug-only receiver plays a pretend song in a media
+    # session of Toolkit's own, and the widget is switched to "Any app" to follow it. Notification access is granted
+    # with `cmd notification allow_listener`, as the person would in Android's settings.
+    LISTENER="$PKG/io.github.stephenjoy98.toolkit.music.MusicListener"
+    adb shell am force-stop "$PKG"; sleep 1
+    adb shell am start -W -n "$PKG/.ui.MainActivity" > /dev/null
+    sleep 3
+    tap_scrolling text "Music widget"
+    shot 60-music-no-access 3
+    adb shell cmd notification allow_listener "$LISTENER"
+    sleep 3
+    adb shell am broadcast -n "$PKG/.music.DebugMediaReceiver" --es do play > /dev/null
+    sleep 2
+    back; tap_scrolling text "Music widget"
+    tap_scrolling text "Any app"
+    shot 61-music-playing 4
+    adb logcat -d -s MusicSession | tail -1 | sed 's/^/logcat: /' >> "$NOTES"
+    tap desc "Pause"
+    sleep 2
+    adb logcat -d -s DebugMedia | grep -q "paused" && note "widget pause: reached the player" || note "MISSING widget pause in the player's log"
+    shot 62-music-paused 2
+    tap desc "Next"
+    sleep 1
+    adb logcat -d -s DebugMedia | grep -q "next pressed" && note "widget next: reached the player" || note "MISSING widget next in the player's log"
+    tap desc "Play"
+    # Put the widget on the home screen: Android asks, the launcher's dialog has an Add button.
+    tap_scrolling text "Add to home screen"
+    sleep 3
+    shot 63-music-pin-dialog 1
+    for label in "Add" "ADD" "Add automatically" "ADD AUTOMATICALLY"; do
+        xy=$(centre_of "$label"); [ -n "$xy" ] && { adb shell input tap $xy; note "pin dialog: tapped $label"; sleep 2; }
+    done
+    adb shell input keyevent KEYCODE_HOME
+    shot 64-music-home 4
+    adb shell dumpsys appwidget | grep -c "MusicWidget" | sed 's/^/appwidget entries: /' >> "$NOTES"
+    adb shell am broadcast -n "$PKG/.music.DebugMediaReceiver" --es do stop > /dev/null
+    sleep 3
+    shot 65-music-home-nothing 2
+    adb shell am start -W -n "$PKG/.ui.MainActivity" > /dev/null
+    shot 66-music-nothing-page 3
+    back
+}
+
 case "$SUITE" in
     links) suite_links ;;
     app) suite_app ;;
     video) suite_video ;;
-    all) suite_links; suite_app; suite_video ;;
+    music) suite_music ;;
+    all) suite_links; suite_app; suite_video; suite_music ;;
     *) note "Unknown suite: $SUITE"; exit 2 ;;
 esac
 
