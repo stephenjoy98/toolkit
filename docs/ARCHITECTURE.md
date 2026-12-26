@@ -10,6 +10,7 @@ app/src/main/java/io/github/stephenjoy98/toolkit/
 ├── tools/Tools.kt       The list of tools on the home screen (add new tools here)
 ├── links/               The link cleaner: engine, rules, clipboard, history, recap data
 ├── video/               The video splitter: cut plan and names, cutting, saving, background job, settings
+├── music/               The music widget: media session follower, widget renderer, colours, settings
 ├── data/                App-wide settings (Prefs) and the changelog parser
 ├── update/              Self-update from GitHub releases
 └── ui/                  Screens; ui/links/ and ui/video/ hold each tool's screens; Theme.kt feeds prefs to AppTheme
@@ -136,6 +137,32 @@ Settings (`VideoSettings`, SharedPreferences "video"; `VideoSettingsScreen` with
 part, recent videos, `tried` (the home tile's NEW badge until the first split), `delete_after` (`DeleteAfter`: 5 min,
 1 hour, 1 day, 1 week) and `delete_tried` (the After sharing tile's NEW badge).
 
+## Music widget (`music/`, `ui/music/`)
+
+1. `MusicListener` is a `NotificationListenerService` that ignores every notification. Android binds it while the person
+   has given Toolkit notification access, and that binding is the key `MediaSessionManager.getActiveSessions` asks for.
+2. `MusicSession.attach` (from `onListenerConnected`) listens for active sessions, picks the chosen player's
+   (`MusicSettings.player`, YouTube Music by default, "" = whichever is playing) and follows it with a
+   `MediaController.Callback`. `publish` turns metadata and playback state into `NowPlaying` (title, artist, art,
+   duration, position + speed + update time, playing, thumbs custom actions found by name) and redraws.
+   While playing with the screen on, a 5 s tick redraws so the bar moves; screen on and configuration changes
+   (dark/light) redraw too.
+3. `MusicWidget` (an `AppWidgetProvider`) draws `widget_music_row` or `widget_music_tall` for a `WidgetSize`
+   (`ROW_S/M/L/XL`, `TALL_M/L/XL`, picked by width and height in dp). Android 12+ gets a `RemoteViews` size map so the
+   launcher switches while resizing; older Android uses the widget's options. `Frame` is worked out once per redraw and
+   its bitmaps (rounded 192 px art, the progress bar) are shared by every size, so the update stays small.
+   Colours (`WidgetColours`): from the art's main hue (`fromArt`) while playing and `artColours` is on, else
+   `theme()`: wallpaper colours (system_accent/neutral resources) when "Colours from wallpaper" is on, else
+   app-common's neutral schemes; dark or light from Toolkit's Theme setting.
+4. Buttons broadcast `PLAY/NEXT/PREV/LIKE/DISLIKE` back to `MusicWidget.onReceive` → transport controls. With no session,
+   play sends a media key through `AudioManager`, which resumes the last player.
+5. `MusicWidgetScreen` (Page `MusicWidget`, home tool "Music widget", NEW until access is granted): the access card,
+   a live preview made from the real `RemoteViews`, Add to home screen (`requestPinAppWidget`) and the settings.
+   Settings: SharedPreferences "music" (`player`, `art_colours`, `likes`, `tried`).
+
+Debug builds have `music/DebugMediaReceiver` (src/debug), which plays a pretend song so the smoke test's `music` suite
+can check the widget without YouTube Music.
+
 ## Community recap
 
 `links/CommunityRecap.kt` builds one report per month from `counts` (the opt-in sheet shows this exact JSON) and
@@ -147,8 +174,9 @@ part, recent videos, `tried` (the home tile's NEW badge until the first split), 
 
 - `app/src/test/…/LinkCleanerTest.kt`: JUnit tests of the cleaner against the real bundled rules;
   `video/SplitPlanTest.kt`: cuts, parts, typed times and part names; `ui/video/DeleteWordsTest.kt`: the countdown's
-  wording; `video/SizePlanTest.kt`: parts under the limit, shorter in busy scenes, fast cuts on keyframes. `./gradlew testDebugUnitTest`.
-- `tools/emulator-smoke.sh`: in suites (`links`, `app`, `video`; `all` locally) that CI runs at the same time, each on
+  wording; `video/SizePlanTest.kt`: parts under the limit, shorter in busy scenes, fast cuts on keyframes;
+  `music/MusicWidgetTest.kt`: widget sizes and album-art colours. `./gradlew testDebugUnitTest`.
+- `tools/emulator-smoke.sh`: in suites (`links`, `app`, `video`, `music`; `all` locally) that CI runs at the same time, each on
   its own emulator, beside the build and the unit tests. CI installs the app on an emulator, shares tracked links to it, taps through every
   screen, splits `tools/smoke-video.mp4` twice (exact at a marker, fast into equal parts; steps.txt lists the files
   saved) and pushes screenshots to the `ci-screenshots` branch. Keep its tap labels in step with the UI text.

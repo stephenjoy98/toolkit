@@ -4,6 +4,19 @@ Everything that changes in Toolkit, newest first. Versions follow [Semantic Vers
 first number goes up when something you rely on stops working the same way, the second for new features, the
 third for fixes. This file is shown in the app as "What's new" and under About › Changelog.
 
+## [1.1.0]
+
+### Added
+
+- **Music widget**: a home screen player for YouTube Music, in Toolkit's Material 3 Expressive look. It shows the album
+  art, the song and the artist, a progress bar, and play/pause, previous and next; tap the art to open YouTube Music.
+  Resize it from 2×1 to 5×2 and it changes layout to fit: the bigger sizes add the times and, if YouTube Music offers
+  them, like and dislike buttons. While a song plays it takes its colours from the album art; with nothing playing it
+  follows Toolkit's theme. Find it under **Music widget** on the home screen, which asks once for notification access
+  (Android shows music controls only to apps that have it), shows a live preview and has **Add to home screen**.
+  Toolkit reads nothing but the music player's controls, and nothing leaves your phone. It can also follow whichever
+  app is playing instead of YouTube Music.
+
 ## [1.0.0] - 2026-12-26
 
 Toolkit 1.0: the first two tools are finished and polished.

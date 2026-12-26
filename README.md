@@ -1,11 +1,13 @@
 # Toolkit
 
 An Android toolbox by [@stephenjoy98](https://github.com/stephenjoy98): small, private tools in one Material 3 app.
-Tools arrive one at a time, each finished before the next: the **link cleaner** and the **video splitter** so far.
+Tools arrive one at a time, each finished before the next: the **link cleaner**, the **video splitter** and the
+**music widget** so far.
 Measuring, unit conversion, light and signal, time tools and the phone's sensors come next.
 
 No account, no ads, no analytics. Toolkit has the internet permission only to update the tracker rules, check
-GitHub for app updates and list my other apps. Videos are split on the phone and never uploaded.
+GitHub for app updates and list my other apps. Videos are split on the phone and never uploaded. The music widget
+reads only the music player's controls (through notification access, which it asks for once) and sends nothing anywhere.
 
 ## Link cleaner
 
@@ -70,6 +72,23 @@ in the Share menu or **Open with** (of several shared videos the first is taken)
   No extra permission is needed because Toolkit made the files (after a reinstall Android no longer counts it as their
   owner, and those parts simply stay).
 
+## Music widget
+
+A home screen player for YouTube Music (or whichever app is playing), in Toolkit's Material 3 Expressive look.
+
+- Album art, song, artist, a progress bar, and play/pause, previous and next. Tap the art or the words to open the player.
+- **Resizable from 2×1 to 5×2**: 2×1 is the art and play/pause; 3×1 adds the song; 4×1 the bar and skip buttons; 5×1
+  the times and like buttons; two rows give bigger art, a wavy progress bar and the app's name. Layouts switch at
+  widths in dp, so each launcher's grid gets the one that fits.
+- **Colours**: from the album art while a song plays (can be turned off); Toolkit's theme (and your wallpaper colours,
+  if that's on) when nothing plays.
+- **Like and dislike** buttons on the bigger sizes, when the player offers them to other apps (there's no standard way
+  to like a song on Android, so it depends on the player).
+- **Setup**: the Music widget page asks for notification access once, because Android hands music controls only to
+  apps that have it. Toolkit reads no notifications, only the player's song, picture, position and buttons. The page
+  shows the widget live and has **Add to home screen**.
+- The progress bar moves every few seconds while the screen is on (home screen widgets can't animate smoothly).
+
 ## Everything else
 
 - Home screen with every tool in a grid or a list, grouped by kind or A to Z, with search.
@@ -79,7 +98,7 @@ in the Share menu or **Open with** (of several shared videos the first is taken)
 - Updates from GitHub releases (stable, stable features only, or beta), and a list of my other apps on the About
   page.
 - **Settings**: one short page of sections, each with a page of its own, in the same order in all my apps: Look and feel,
-  Link cleaner, Video splitter, Updates, About.
+  Link cleaner, Video splitter, Updates, About. The music widget's settings are on its own page.
 - **Dock**: a floating dock at the bottom, the same in all my apps: Tools · Settings.
 - **Winter**: from December to February snow falls over the pages and settles on the cards (Settings → Look and
   feel → Winter turns it off or on).

@@ -25,6 +25,7 @@ class ToolkitApp : Application() {
         LinkStore.init(this)
         VideoSettings.init(this)
         io.github.stephenjoy98.toolkit.video.ShareCleanup.init(this)
+        io.github.stephenjoy98.toolkit.music.MusicSettings.init(this)
         getSystemService(NotificationManager::class.java).createNotificationChannel(
             NotificationChannel(Updater.CHANNEL_ID, "Updates", NotificationManager.IMPORTANCE_DEFAULT).apply {
                 description = "A new version of Toolkit is available or ready to install"

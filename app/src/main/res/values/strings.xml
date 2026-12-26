@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Toolkit</string>
+    <string name="music_widget_label">Music player</string>
+    <string name="music_widget_description">What\'s playing in YouTube Music, with play, pause and skip</string>
     <string name="back">Back</string>
     <string name="clean_link">Clean link</string>
     <string name="split_video">Split video</string>

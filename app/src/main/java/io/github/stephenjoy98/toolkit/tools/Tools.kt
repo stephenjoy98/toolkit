@@ -10,6 +10,7 @@ enum class ToolGroup(val label: String) {
     LIGHT("Light"),
     LINKS("Links"),
     MEASURE("Measure"),
+    MUSIC("Music"),
     SENSORS("Sensors"),
     TIME("Time"),
     VIDEO("Video"),
@@ -54,6 +55,16 @@ object Tools {
             page = Page.VideoSplitter,
             keywords = listOf("cut", "trim", "split", "clip", "chunks", "parts", "movie", "segment"),
             isNew = { !io.github.stephenjoy98.toolkit.video.VideoSettings.tried.value },
+        ),
+        Tool(
+            id = "music_widget",
+            name = "Music widget",
+            group = ToolGroup.MUSIC,
+            icon = R.drawable.ic_library_music,
+            summary = "A home screen player for YouTube Music",
+            page = Page.MusicWidget,
+            keywords = listOf("youtube", "music", "player", "widget", "song", "play", "pause", "skip", "home screen"),
+            isNew = { !io.github.stephenjoy98.toolkit.music.MusicSettings.tried.value },
         ),
     )
 
