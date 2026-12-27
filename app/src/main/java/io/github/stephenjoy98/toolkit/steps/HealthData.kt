@@ -80,13 +80,21 @@ object HealthData {
 
     private fun launchable(context: Context, pkg: String) = context.packageManager.getLaunchIntentForPackage(pkg) != null
 
+    /** Google Health, the Fitbit app renamed in 2026; it kept Fitbit's package name. */
+    const val GOOGLE_HEALTH = "com.fitbit.FitbitMobile"
+    /** Google Fit, which Google is replacing with Google Health. */
+    const val GOOGLE_FIT = "com.google.android.apps.fitness"
+
     /**
      * Where tapping the step counter goes: the app today's numbers came from (the one that wrote the most), else
-     * Health Connect itself (its own app on Android 13 and older, its settings screen on 14+).
+     * Google Health, else Health Connect itself (its own app on Android 13 and older, its settings screen on 14+).
+     * Google Fit is being retired (owner, 2026-12-27), so steps from Fit open Google Health when it's installed.
      */
     fun openSourceIntent(context: Context): android.content.Intent {
-        val pkg = context.getSharedPreferences("steps", Context.MODE_PRIVATE).getString("source", null)
-        pkg?.let { context.packageManager.getLaunchIntentForPackage(it) }?.let { return it }
+        val pm = context.packageManager
+        val source = context.getSharedPreferences("steps", Context.MODE_PRIVATE).getString("source", null)
+        val pkg = if (source == null || source == GOOGLE_FIT) GOOGLE_HEALTH.takeIf { launchable(context, it) } ?: source else source
+        pkg?.let { pm.getLaunchIntentForPackage(it) }?.let { return it }
         // The library's own constant for this isn't public in 1.1.0; these are the two actions it stands for.
         return android.content.Intent(if (android.os.Build.VERSION.SDK_INT >= 34) "android.health.connect.action.HEALTH_HOME_SETTINGS"
             else "androidx.health.ACTION_HEALTH_CONNECT_SETTINGS")

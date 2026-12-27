@@ -108,7 +108,8 @@ Today's activity from **Health Connect** (where your phone, watch and fitness ap
 - **Past the goal** the ring keeps going as a lighter second lap, and the tiles say "127% ✓".
 - It refreshes every 15 minutes when Health Connect allows background reading (Android 14+), and whenever you open
   Toolkit. Distances follow your region (miles in the US).
-- **Tap** it to open the app your steps come from (the one that recorded the most today), or Health Connect.
+- **Tap** it to open the app your steps come from (the one that recorded the most today; Google Health in place of
+  Google Fit), or Health Connect.
 - On the round 2×2 with two rings, small curved labels say what each number is: the top one with its unit
   ("Distance · km"), the bottom one by name; steps are never labelled "steps" twice.
 - **Setup**: the Step counter page asks Health Connect for what the widget shows, previews it at three sizes and has
