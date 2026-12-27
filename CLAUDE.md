@@ -223,4 +223,7 @@ toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
   `OPEN_MUSIC`). Layouts `widget_music_row/tall.xml` (generated once by a script; edit by hand now), shapes
   `widget_shape_*`, `xml/widget_music_info.xml`. Likes = player custom actions matched by name (unverified for YouTube
   Music: the owner tests on the phone; they show there). 1.1.1: no likes on one row (owner: at 5×1 keep the timeline
-  with times instead). Smoke suite `music` (debug `DebugMediaReceiver`, `cmd notification allow_listener`).
+  with times instead). 1.1.2 (owner: "timer updates every 5-ish seconds"): `m_pos` is a Chronometer (the launcher
+  counts it; format 00:05, so `clock()` writes 02:34), TICK_MS 1 s only while a widget is placed, art + colours cached
+  (`artCache`), wave phase steps 10 px a second. Partial updates can't be used: merging into a size-map RemoteViews
+  adds actions to the parent, which is never applied. Smoke suite `music` (debug `DebugMediaReceiver`, `cmd notification allow_listener`).
