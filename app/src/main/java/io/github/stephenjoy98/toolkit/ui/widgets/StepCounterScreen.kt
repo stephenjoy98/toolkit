@@ -43,6 +43,7 @@ import io.github.stephenjoy98.toolkit.steps.StepWidget
 import io.github.stephenjoy98.toolkit.ui.MaterialIcon
 import io.github.stephenjoy98.toolkit.ui.SettingsPage
 import io.github.stephenjoy98.toolkit.ui.music.WidgetPreview
+import io.github.stephenjoy98.toolkit.ui.music.previewWidthDp
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -119,6 +120,7 @@ fun StepCounterScreen(onBack: () -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 28.dp, top = 8.dp, bottom = 8.dp))
         key(shown, colours, goals, today, granted, theme) {
             val frame = remember { StepWidget.Companion.Frame.now(context, sample = !allowed) }
+            val width = previewWidthDp()
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 SquarePreview(StepWidget.render(context, 170f, 170f, frame), Modifier.size(150.dp))
                 Column(Modifier.weight(1f).height(150.dp), verticalArrangement = Arrangement.Center) {
@@ -130,9 +132,9 @@ fun StepCounterScreen(onBack: () -> Unit) {
                 }
             }
             Spacer(Modifier.height(12.dp))
-            WidgetPreview(StepWidget.render(context, 360f, 180f, frame), 170, "Step counter widget preview, 4 by 2")
+            WidgetPreview(StepWidget.render(context, width, 180f, frame), 170, "Step counter widget preview, 4 by 2")
             Spacer(Modifier.height(12.dp))
-            WidgetPreview(StepWidget.render(context, 360f, 76f, frame), 84, "Step counter widget preview, 4 by 1")
+            WidgetPreview(StepWidget.render(context, width, 76f, frame), 84, "Step counter widget preview, 4 by 1")
         }
         val manager = remember { AppWidgetManager.getInstance(context) }
         if (Build.VERSION.SDK_INT >= 26 && manager.isRequestPinAppWidgetSupported) {

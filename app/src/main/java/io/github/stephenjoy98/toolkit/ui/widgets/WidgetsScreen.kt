@@ -25,6 +25,7 @@ import io.github.stephenjoy98.toolkit.ui.MaterialIcon
 import io.github.stephenjoy98.toolkit.ui.Page
 import io.github.stephenjoy98.toolkit.ui.SettingsPage
 import io.github.stephenjoy98.toolkit.ui.music.WidgetPreview
+import io.github.stephenjoy98.toolkit.ui.music.previewWidthDp
 
 /**
  * The Widgets tool (owner, 2026-12-27: one "Widgets" tile in place of "Music widget"): a card per home-screen widget,
@@ -54,7 +55,7 @@ fun WidgetsScreen(onBack: () -> Unit, open: (Page) -> Unit) = SettingsPage("Widg
     WidgetCard("Step counter", "Steps, distance, calories and more from Health Connect · 2×1 to 5×2", new = !stepsTried, onClick = { open(Page.StepCounter) }) {
         key(shown, colours, goals, today, granted, theme) {
             val frame = StepWidget.Companion.Frame.now(context, sample = !HealthData.allShownAllowed(shown))
-            WidgetPreview(StepWidget.render(context, 360f, 76f, frame), 96, "Step counter widget preview")
+            WidgetPreview(StepWidget.render(context, previewWidthDp(extraMarginDp = 32), 76f, frame), 96, "Step counter widget preview")
         }
     }
 }

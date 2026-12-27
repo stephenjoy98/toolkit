@@ -120,10 +120,11 @@ class StepWidget : AppWidgetProvider() {
             if (kind != Kind.ROW) v.setImageViewBitmap(R.id.s_ring, frame.ring)
             if (kind == Kind.ROUND) return v
             v.setInt(R.id.s_bg, "setColorFilter", p.card)
-            // As many tiles as fit: one row gets one per ~120 dp; the percentage chip needs ~170 dp of tile.
+            // As many tiles as fit: one row gets one per ~130 dp (so "12,345" fits beside the icon); the percentage chip
+            // needs ~200 dp of tile.
             val tilesWidth = if (kind == Kind.WIDE) w - h else w
-            val count = if (kind == Kind.WIDE) frame.items.size else minOf(frame.items.size, maxOf(1, (w / 120f).toInt()))
-            val chip = tilesWidth / count >= 170f || (kind == Kind.WIDE && tilesWidth >= 170f)
+            val count = if (kind == Kind.WIDE) frame.items.size else minOf(frame.items.size, maxOf(1, (w / 130f).toInt()))
+            val chip = if (kind == Kind.WIDE) tilesWidth >= 200f else tilesWidth / count >= 200f
             TILES.forEachIndexed { i, t ->
                 val item = frame.items.getOrNull(i)?.takeIf { i < count }
                 v.setViewVisibility(t.root, if (item != null) View.VISIBLE else View.GONE)

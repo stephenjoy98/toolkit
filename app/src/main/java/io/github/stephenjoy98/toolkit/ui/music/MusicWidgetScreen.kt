@@ -138,7 +138,12 @@ fun MusicWidgetScreen(onBack: () -> Unit) = SettingsPage("YouTube Music widget",
 /** How often the page's preview redraws its bar while a song plays. */
 private const val PREVIEW_TICK_MS = 5_000L
 
+/** The width (dp) a [WidgetPreview] really gets: the screen minus its margins and [extraMarginDp], so the widget draws the layout that fits. */
+@Composable
+fun previewWidthDp(extraMarginDp: Int = 0): Float = (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp - 32 - extraMarginDp).toFloat()
+
 /** Shows [views] the way a launcher would, inside a 16 dp margin, [heightDp] tall. Also used by the Widgets pages. */
+
 @Composable
 fun WidgetPreview(views: android.widget.RemoteViews, heightDp: Int, label: String) {
     AndroidView(
