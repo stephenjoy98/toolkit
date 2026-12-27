@@ -87,7 +87,8 @@ A home screen player for YouTube Music (or whichever app is playing), in Toolkit
 - **Setup**: the Music widget page asks for notification access once, because Android hands music controls only to
   apps that have it. Toolkit reads no notifications, only the player's song, picture, position and buttons. The page
   shows the widget live and has **Add to home screen**.
-- The progress bar moves every few seconds while the screen is on (home screen widgets can't animate smoothly).
+- The time counts every second and the progress bar moves every second while the screen is on; on two rows its wave
+  travels. Home screen widgets can't animate smoothly, so this is a step a second, not a glide.
 
 ## Everything else
 

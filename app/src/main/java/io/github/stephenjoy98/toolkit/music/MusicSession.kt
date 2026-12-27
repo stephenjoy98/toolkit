@@ -3,6 +3,7 @@ package io.github.stephenjoy98.toolkit.music
 import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
+import android.appwidget.AppWidgetManager
 import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Bitmap
@@ -52,13 +53,14 @@ data class NowPlaying(
  * system binds that listener ([attach]) and stops when it unbinds ([detach]). Toolkit never reads notifications
  * themselves: the listener exists only as the key to the sessions.
  *
- * While a song plays and the screen is on, the widget is redrawn every [TICK_MS] so its progress bar moves (widgets
- * can't animate by themselves); with the screen off nothing ticks.
+ * While a song plays, the screen is on and a widget is placed, the widget is redrawn every [TICK_MS] so its progress
+ * bar moves and its wave travels (widgets can't animate by themselves; the time is a Chronometer the launcher counts
+ * itself); with the screen off nothing ticks. Each tick redraws only the bar: the art and its colours are cached.
  */
 object MusicSession {
     private const val TAG = "MusicSession"
     /** How often the progress bar moves while playing. Widgets are drawn by the launcher, so not every frame. */
-    const val TICK_MS = 5_000L
+    const val TICK_MS = 1_000L
 
     private val _nowPlaying = MutableStateFlow<NowPlaying?>(null)
     val nowPlaying: StateFlow<NowPlaying?> = _nowPlaying
@@ -195,7 +197,9 @@ object MusicSession {
         main.removeCallbacks(tick)
         val c = app ?: return
         val on = c.getSystemService(PowerManager::class.java).isInteractive
-        if (on && _nowPlaying.value?.playing == true) main.postDelayed(tick, TICK_MS)
+        // Only while a widget is on a home screen (or the Music widget page, which runs its own tick, is open).
+        val placed = runCatching { AppWidgetManager.getInstance(c).getAppWidgetIds(ComponentName(c, MusicWidget::class.java)).isNotEmpty() }.getOrDefault(true)
+        if (on && placed && _nowPlaying.value?.playing == true) main.postDelayed(tick, TICK_MS)
     }
 
     /**

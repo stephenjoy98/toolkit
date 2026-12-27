@@ -15,11 +15,14 @@ import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.RectF
 import android.os.Build
+import android.os.SystemClock
 import android.os.Bundle
 import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
+import io.github.stephenjoy98.common.haptics.Haptic
+import io.github.stephenjoy98.common.haptics.Haptics
 import io.github.stephenjoy98.toolkit.R
 import io.github.stephenjoy98.toolkit.ui.MainActivity
 import kotlin.math.PI
@@ -71,6 +74,16 @@ class MusicWidget : AppWidgetProvider() {
     }
 
     override fun onReceive(context: Context, intent: Intent) {
+        // Each button its own feel, like the rest of the app (app-common's haptics); the launcher doesn't buzz for
+        // widget taps itself. Play/pause follows what the tap is about to do.
+        val feel = when (intent.action) {
+            ACTION_PLAY -> if (MusicSession.nowPlaying.value?.playing == true) Haptic.OFF else Haptic.ON
+            ACTION_NEXT, ACTION_PREV -> Haptic.SELECT
+            ACTION_LIKE -> Haptic.CONFIRM
+            ACTION_DISLIKE -> Haptic.OFF
+            else -> null
+        }
+        feel?.let { Haptics.play(context, it) }
         when (intent.action) {
             ACTION_PLAY -> MusicSession.playPause(context)
             ACTION_NEXT -> MusicSession.next()
@@ -117,9 +130,13 @@ class MusicWidget : AppWidgetProvider() {
                     val np = MusicSession.nowPlaying.value
                     val dark = WidgetColours.isDark(context)
                     val theme = WidgetColours.theme(context, dark)
-                    val art = np?.art?.let { roundedArt(it) }
-                    val colours = if (np != null && art != null && MusicSettings.artColours.value)
-                        WidgetColours.fromArt(samplePixels(art), dark) ?: theme else theme
+                    // The art and its colours only change with the song; the bar redraws every second, so keep them.
+                    val src = np?.art
+                    val cached = artCache?.takeIf { it.first === src && it.third == dark }
+                    val art = cached?.second?.first ?: src?.let { roundedArt(it) }
+                    val artTone = cached?.second?.second ?: art?.let { WidgetColours.fromArt(samplePixels(it), dark) }
+                    if (cached == null) artCache = Triple(src, art to artTone, dark)
+                    val colours = if (np != null && art != null && MusicSettings.artColours.value) artTone ?: theme else theme
                     val frac = np?.let { if (it.durationMs > 0) it.positionNow().toFloat() / it.durationMs else 0f }
                     return Frame(
                         np, colours, art ?: placeholderArt(context, colours),
@@ -163,7 +180,11 @@ class MusicWidget : AppWidgetProvider() {
                 val timesShown = size.tall || size == WidgetSize.ROW_XL
                 v.setViewVisibility(R.id.m_pos, if (timesShown) View.VISIBLE else View.GONE)
                 v.setViewVisibility(R.id.m_dur, if (timesShown) View.VISIBLE else View.GONE)
-                v.setTextViewText(R.id.m_pos, clock(np!!.positionNow())); v.setTextColor(R.id.m_pos, c.variant)
+                // A Chronometer: the launcher counts the seconds itself, so the time ticks every second between our redraws.
+                // Its text is Android's elapsed-time format (00:05), so clock() writes the length the same way.
+                val pos = np!!.positionNow()
+                v.setChronometer(R.id.m_pos, SystemClock.elapsedRealtime() - pos, null, np.playing && np.speed == 1f)
+                v.setTextColor(R.id.m_pos, c.variant)
                 v.setTextViewText(R.id.m_dur, clock(np.durationMs)); v.setTextColor(R.id.m_dur, c.variant)
             }
 
@@ -210,10 +231,13 @@ class MusicWidget : AppWidgetProvider() {
         /** m:ss, or h:mm:ss for an hour or more. */
         fun clock(ms: Long): String {
             val s = (ms / 1000).coerceAtLeast(0)
-            return if (s >= 3600) "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60) else "%d:%02d".format(s / 60, s % 60)
+            return if (s >= 3600) "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60) else "%02d:%02d".format(s / 60, s % 60)
         }
 
         private const val ART_PX = 192
+
+        /** The last song's art, its rounded copy and colours, and whether they were for the dark theme. */
+        @Volatile private var artCache: Triple<Bitmap?, Pair<Bitmap?, WidgetColours?>, Boolean>? = null
 
         /** The art scaled to [ART_PX] square (centre crop) with M3 rounded corners, so the launcher needn't clip it. */
         fun roundedArt(src: Bitmap): Bitmap {
@@ -255,6 +279,8 @@ class MusicWidget : AppWidgetProvider() {
         fun bar(fraction: Float, c: WidgetColours, wavy: Boolean, tall: Boolean = false): Bitmap {
             // Two rows: always the 16 dp-tall bitmap (a thin line when paused), so the layout never stretches it thick.
             val w = 400; val h = if (tall) 32 else 8
+            // The wave moves a quarter of its length each second (one redraw), so it travels like the M3 player's bar.
+            val phase = (SystemClock.elapsedRealtime() / 1000 % 4) * 10f
             val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(out)
             val f = fraction.coerceIn(0f, 1f)
@@ -268,7 +294,7 @@ class MusicWidget : AppWidgetProvider() {
             if (x > stroke / 2) {
                 if (wavy) {
                     val path = Path(); var px = stroke / 2; path.moveTo(px, mid)
-                    while (px < x - 2) { px += 2f; path.lineTo(px, mid + (h / 2f - stroke) * sin(px / 40f * 2 * PI).toFloat()) }
+                    while (px < x - 2) { px += 2f; path.lineTo(px, mid + (h / 2f - stroke) * sin((px - phase) / 40f * 2 * PI).toFloat()) }
                     canvas.drawPath(path, p)
                 } else canvas.drawLine(stroke / 2, mid, maxOf(stroke / 2, x - 2), mid, p)
             }

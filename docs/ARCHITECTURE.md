@@ -145,7 +145,8 @@ part, recent videos, `tried` (the home tile's NEW badge until the first split), 
    (`MusicSettings.player`, YouTube Music by default, "" = whichever is playing) and follows it with a
    `MediaController.Callback`. `publish` turns metadata and playback state into `NowPlaying` (title, artist, art,
    duration, position + speed + update time, playing, thumbs custom actions found by name) and redraws.
-   While playing with the screen on, a 5 s tick redraws so the bar moves; screen on and configuration changes
+   While playing with the screen on and a widget placed, a 1 s tick redraws the bar (the wave steps along; art and its
+   colours are cached, and the time is a `Chronometer` the launcher counts itself); screen on and configuration changes
    (dark/light) redraw too.
 3. `MusicWidget` (an `AppWidgetProvider`) draws `widget_music_row` or `widget_music_tall` for a `WidgetSize`
    (`ROW_S/M/L/XL`, `TALL_M/L/XL`, picked by width and height in dp). Android 12+ gets a `RemoteViews` size map so the
