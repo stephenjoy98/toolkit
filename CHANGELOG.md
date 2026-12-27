@@ -4,13 +4,24 @@ Everything that changes in Toolkit, newest first. Versions follow [Semantic Vers
 first number goes up when something you rely on stops working the same way, the second for new features, the
 third for fixes. This file is shown in the app as "What's new" and under About › Changelog.
 
-## [1.3.2]
+## [1.3.3]
 
 ### Changed
 
 - Step counter widget: steps recorded by Google Fit now open **Google Health** (the renamed Fitbit app) when it's
   installed, since Fit is being retired. With no app named by Health Connect it opens Google Health too, then Health
   Connect.
+
+## [1.3.2] - 2026-12-27
+
+### Fixed
+
+- **App icons in About are up to date**: when one of my apps gets a new icon, the list shows it the next time you open About. It
+  could take a week.
+
+### Removed
+
+- Cookbook Recipes from the list of my apps, while it's still work in progress.
 
 ## [1.3.1]
 
