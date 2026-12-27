@@ -164,6 +164,15 @@ part, recent videos, `tried` (the home tile's NEW badge until the first split), 
 Debug builds have `music/DebugMediaReceiver` (src/debug), which plays a pretend song so the smoke test's `music` suite
 can check the widget without YouTube Music.
 
+## Permissions (`ui/PermissionsScreen.kt`)
+
+Settings › Permissions is app-common's layout (`PermissionsGroup`, the same page in every app) filled by
+`ToolkitPermissions`: each `PermissionItem` has a stable key, what it's for, whether Android allows it now, and where a
+tap goes (Android's dialog for notifications, otherwise that permission's settings screen). "Turned off" comes from
+app-common's `PermissionMemory`, which remembers keys it has seen allowed. The page reads everything again on each
+resume (`rememberResumeTick`). A new permission: add it to the manifest, then a `PermissionItem` in `needsOk` or
+`atInstall`, and say it in README's privacy part.
+
 ## Community recap
 
 `links/CommunityRecap.kt` builds one report per month from `counts` (the opt-in sheet shows this exact JSON) and

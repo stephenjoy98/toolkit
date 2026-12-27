@@ -100,6 +100,8 @@ A home screen player for YouTube Music (or whichever app is playing), in Toolkit
   page.
 - **Settings**: one short page of sections, each with a page of its own, in the same order in all my apps: Look and feel,
   Link cleaner, Video splitter, Updates, About. The music widget's settings are on its own page.
+- **Permissions** (Settings › Permissions): every permission Toolkit has, what it's for, and whether it's allowed, not
+  allowed yet, or turned off after being allowed; a tap opens Android's dialog or settings for it.
 - **Dock**: a floating dock at the bottom, the same in all my apps: Tools · Settings.
 - **Winter**: from December to February snow falls over the pages and settles on the cards (Settings → Look and
   feel → Winter turns it off or on).

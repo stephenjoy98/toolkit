@@ -88,6 +88,7 @@ import kotlinx.coroutines.launch
 sealed interface Page {
     data object Settings : Page
     data object Look : Page
+    data object Permissions : Page
     data object LinkRemoved : Page
     data object LinkChange : Page
     data object LinkRules : Page
@@ -116,6 +117,7 @@ sealed interface Page {
     fun key(): String = when (this) {
         Settings -> "settings"
         Look -> "look"
+        Permissions -> "permissions"
         LinkRemoved -> "links/settings/removed"
         LinkChange -> "links/settings/change"
         LinkRules -> "links/settings/rules"
@@ -142,7 +144,7 @@ sealed interface Page {
             key.startsWith("links/kind:") -> key.removePrefix("links/kind:").split(':').let { p ->
                 if (p.size == 3) RecapKind(p[0], p[1].toIntOrNull() ?: 0, p[2].toIntOrNull() ?: 0) else null
             }
-            else -> listOf(Settings, Look, LinkRemoved, LinkChange, LinkRules, LinkKept, LinkAfter, About, Changelog, Features, Updates, LinkCleaner, LinkSettings, LinkHistory, LinkOwnRules, Recap, Community, VideoSplitter, VideoSettings, MusicWidget)
+            else -> listOf(Settings, Look, LinkRemoved, LinkChange, LinkRules, LinkKept, LinkAfter, About, Changelog, Features, Updates, LinkCleaner, LinkSettings, LinkHistory, LinkOwnRules, Recap, Community, VideoSplitter, VideoSettings, MusicWidget, Permissions)
                 .firstOrNull { it.key() == key }
         }
     }
@@ -323,6 +325,7 @@ private fun App(requested: String?, onHandled: () -> Unit) {
                             null -> HomeScreen(::open)
                             Page.Settings -> SettingsScreen(::pop, ::open)
                             Page.Look -> LookScreen(::pop)
+                            Page.Permissions -> PermissionsScreen(::pop)
                             Page.LinkRemoved -> LinkRemovedScreen(::pop)
                             Page.LinkChange -> LinkChangeScreen(::pop)
                             Page.LinkRules -> LinkRulesScreen(::pop, ::open)

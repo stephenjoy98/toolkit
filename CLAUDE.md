@@ -101,7 +101,7 @@ model; copy its files and adapt them). Keep them true with every release, alongs
 
 ## Versioning
 
-`gradle.properties` → `appVersion` (currently **1.1.1**). versionCode = MAJOR*10000 + MINOR*100 + PATCH. Build
+`gradle.properties` → `appVersion` (currently **1.2.0**). versionCode = MAJOR*10000 + MINOR*100 + PATCH. Build
 fails without a `## [x.y.z]` CHANGELOG entry. Since 1.0.0 (stable, 2026-12-26: Link cleaner + Video splitter) the update channel defaults to STABLE (BETA before; an explicit choice is kept). Keep README,
 THIRD_PARTY_NOTICES and About `FEATURES` in sync. Signing: `app/signing/dev.keystore` (pkcs12, alias dev, password
 toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
@@ -229,3 +229,14 @@ toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
   adds actions to the parent, which is never applied. Buttons: `widget_ripple_circle/pill` foregrounds (launcher ripple)
   and app-common haptics in `onReceive` (play ON / pause OFF, skips SELECT, like CONFIRM, dislike OFF). The Music widget
   page's preview redraws every 5 s with `reapply` (every second kept the page from going idle). Smoke suite `music` (debug `DebugMediaReceiver`, `cmd notification allow_listener`).
+
+## Permissions page (1.2.0, owner 2026-12-27: "a permissions category under toolkit settings … granted, pending and revoked")
+
+- Layout drawn like Location Ticker's Settings › Permissions and data, then moved to app-common at the owner's request
+  ("Add that layout in app-commons"): `settings/Permissions.kt` there (`PermissionsGroup`, `PermissionItem`,
+  `PermissionState` Allowed / Not allowed yet / Turned off / Not on this phone, `PermissionMemory` = prefs
+  "app_common_permissions" of keys ever seen allowed, `permissionSummary`, `rememberResumeTick`, `openSettingsScreen`),
+  mockup app-common `docs/design/permissions.png`. Toolkit's list: `ui/PermissionsScreen.kt` (`ToolkitPermissions`:
+  notifications (asks with POST_NOTIFICATIONS on 13+), accessibility, notification access, install apps, storage on
+  8–9 only; at install: internet, vibration). Settings tree row "Permissions" (ic_lock) with the summary. Location
+  Ticker still has its own page; moving it onto the shared one is offered, not done.
