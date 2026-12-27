@@ -181,6 +181,8 @@ has a repeat mode) so the smoke test's `music` suite can check the widget withou
 2. `HealthData`: Health Connect's availability, which read permissions are granted (`granted`, cached), and `refresh`,
    one `aggregate` call for today's totals of the shown metrics (calories = active calories, active minutes = exercise
    session time), stored as JSON in "steps" so widgets draw without asking again. A reading from another day reads as none.
+   It also notes the source app (`source`: of the result's `dataOrigins`, the launchable one that wrote the most of the
+   first metric) for the widget's tap, `openSourceIntent`; no source → Health Connect's own screen.
 3. `StepArt.round` draws the round widget at 480 px: curved label and line (`drawTextOnPath`), one ring or two
    concentric ones, laps past 100% lighter with a shadow at the tip. `StepWidget` picks round / wide / row per size
    (`kindFor`), sends a size map on Android 12+ with one shared ring bitmap, and fills tiles t1–t3 (layouts

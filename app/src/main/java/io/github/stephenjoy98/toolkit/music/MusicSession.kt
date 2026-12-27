@@ -296,10 +296,13 @@ object MusicSession {
     /** Sends one of the player's own custom actions (thumbs up, or repeat when that's how it offers it). */
     fun custom(action: String?) { if (action != null) controller?.transportControls?.sendCustomAction(action, null) }
 
-    /** Where tapping the art goes: the player's own "now playing" screen, else its launcher activity. */
+    /**
+     * Where tapping the widget goes: the player's own "now playing" screen, else its launcher activity; with nothing
+     * playing, the chosen player or YouTube Music.
+     */
     fun openPlayerIntent(context: Context): android.app.PendingIntent? {
         controller?.sessionActivity?.let { return it }
-        val pkg = _nowPlaying.value?.pkg ?: MusicSettings.player.value.ifEmpty { return null }
+        val pkg = _nowPlaying.value?.pkg ?: MusicSettings.player.value.ifEmpty { MusicSettings.YOUTUBE_MUSIC }
         val launch = context.packageManager.getLaunchIntentForPackage(pkg) ?: return null
         return android.app.PendingIntent.getActivity(context, 7202, launch, android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT)
     }

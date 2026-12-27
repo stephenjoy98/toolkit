@@ -4,6 +4,18 @@ Everything that changes in Toolkit, newest first. Versions follow [Semantic Vers
 first number goes up when something you rely on stops working the same way, the second for new features, the
 third for fixes. This file is shown in the app as "What's new" and under About › Changelog.
 
+## [1.3.1]
+
+### Changed
+
+- Step counter widget: tapping it opens the app your steps come from (the one that recorded the most today), or
+  Health Connect, instead of Toolkit. Until Health Connect is allowed it still opens Toolkit to set it up.
+- YouTube Music widget: tapping anywhere but its buttons opens the player (YouTube Music when nothing plays).
+- Step counter widget, round with two rings: small curved labels say what the numbers are, the top one with its
+  unit ("Distance · km", "Calories · kcal") and the bottom one by name. Steps never say "steps" twice.
+- Widgets page: a new widget's card is a lighter grey than the others, and its description is readable again (it was
+  light grey on near-white in the dark theme).
+
 ## [1.3.0]
 
 ### Added

@@ -1,6 +1,8 @@
 package io.github.stephenjoy98.toolkit.steps
 
+import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
+import android.content.Intent
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
@@ -28,9 +30,10 @@ import java.util.concurrent.TimeUnit
  * wider: the ring plus a tile per metric) and row (one row tall: tiles side by side, as many as fit). On Android 12+
  * the launcher gets one RemoteViews per size and switches as the widget is resized; older Android gets the layout for
  * the size in the widget's options. Every size shares one ring bitmap, so an update carries it once.
+ * Tapping it opens the app the steps come from (`HealthData.openSourceIntent`), or the Step counter page until set up.
  *
  * Numbers come from [HealthData]'s stored reading; [StepRefreshWorker] reads again every 15 minutes while a widget is
- * placed, and Toolkit reads whenever it's opened. Tapping the widget opens the Step counter page.
+ * placed, and Toolkit reads whenever it's opened.
  */
 class StepWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
@@ -115,7 +118,10 @@ class StepWidget : AppWidgetProvider() {
             val v = RemoteViews(context.packageName, when (kind) {
                 Kind.ROUND -> R.layout.widget_steps_round; Kind.WIDE -> R.layout.widget_steps_wide; Kind.ROW -> R.layout.widget_steps_row
             })
-            v.setOnClickPendingIntent(R.id.s_root, MainActivity.openIntent(context, MainActivity.OPEN_STEPS))
+            // Tap: the app the steps come from (or Health Connect); Toolkit's Step counter page until reading is allowed.
+            v.setOnClickPendingIntent(R.id.s_root, if (frame.setUp) MainActivity.openIntent(context, MainActivity.OPEN_STEPS)
+                else PendingIntent.getActivity(context, 7301, HealthData.openSourceIntent(context).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
             v.setContentDescription(R.id.s_root, "Step counter: " + StepArt.describe(frame.items))
             if (kind != Kind.ROW) v.setImageViewBitmap(R.id.s_ring, frame.ring)
             if (kind == Kind.ROUND) return v

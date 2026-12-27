@@ -201,9 +201,11 @@ class MusicWidget : AppWidgetProvider() {
                 ACTION_REPEAT, extras && rep != null, if (rep?.mode == Repeat.Mode.ONE) R.drawable.ic_repeat_one else R.drawable.ic_repeat,
                 when (rep?.mode) { Repeat.Mode.ALL -> "Repeat all"; Repeat.Mode.ONE -> "Repeat one"; else -> "Repeat off" })
 
-            // The art and the words open the player, or Toolkit's setup page without access.
+            // Anywhere but the buttons opens the player (YouTube Music when nothing plays), or Toolkit's setup page
+            // without access. The buttons have their own clicks, which win over the root's.
             val open = if (!frame.access) MainActivity.openIntent(context, MainActivity.OPEN_MUSIC)
             else MusicSession.openPlayerIntent(context) ?: MainActivity.openIntent(context, MainActivity.OPEN_MUSIC)
+            v.setOnClickPendingIntent(R.id.m_root, open)
             v.setOnClickPendingIntent(R.id.m_art, open)
             v.setOnClickPendingIntent(R.id.m_text, open)
             if (!size.tall) v.setOnClickPendingIntent(R.id.m_space, open)
