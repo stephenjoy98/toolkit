@@ -21,6 +21,8 @@ import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
+import io.github.stephenjoy98.common.haptics.Haptic
+import io.github.stephenjoy98.common.haptics.Haptics
 import io.github.stephenjoy98.toolkit.R
 import io.github.stephenjoy98.toolkit.ui.MainActivity
 import kotlin.math.PI
@@ -72,6 +74,16 @@ class MusicWidget : AppWidgetProvider() {
     }
 
     override fun onReceive(context: Context, intent: Intent) {
+        // Each button its own feel, like the rest of the app (app-common's haptics); the launcher doesn't buzz for
+        // widget taps itself. Play/pause follows what the tap is about to do.
+        val feel = when (intent.action) {
+            ACTION_PLAY -> if (MusicSession.nowPlaying.value?.playing == true) Haptic.OFF else Haptic.ON
+            ACTION_NEXT, ACTION_PREV -> Haptic.SELECT
+            ACTION_LIKE -> Haptic.CONFIRM
+            ACTION_DISLIKE -> Haptic.OFF
+            else -> null
+        }
+        feel?.let { Haptics.play(context, it) }
         when (intent.action) {
             ACTION_PLAY -> MusicSession.playPause(context)
             ACTION_NEXT -> MusicSession.next()

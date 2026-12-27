@@ -11,6 +11,8 @@ third for fixes. This file is shown in the app as "What's new" and under About â
 - Music widget: the time now counts every second, and the progress bar moves every second instead of every five. On
   two rows the wave in the bar travels as the song plays. Times are written 00:05 Â· 02:34, Android's own clock style
   that home screens count by themselves. It still stops when the screen is off, and only runs while a widget is placed.
+- Music widget buttons ripple when pressed and buzz like the rest of Toolkit: a firmer buzz to play, a softer one to
+  pause, a light click to skip, a confirming one for like.
 
 ## [1.1.1]
 

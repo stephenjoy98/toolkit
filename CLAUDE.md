@@ -226,4 +226,6 @@ toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
   with times instead). 1.1.2 (owner: "timer updates every 5-ish seconds"): `m_pos` is a Chronometer (the launcher
   counts it; format 00:05, so `clock()` writes 02:34), TICK_MS 1 s only while a widget is placed, art + colours cached
   (`artCache`), wave phase steps 10 px a second. Partial updates can't be used: merging into a size-map RemoteViews
-  adds actions to the parent, which is never applied. Smoke suite `music` (debug `DebugMediaReceiver`, `cmd notification allow_listener`).
+  adds actions to the parent, which is never applied. Buttons: `widget_ripple_circle/pill` foregrounds (launcher ripple)
+  and app-common haptics in `onReceive` (play ON / pause OFF, skips SELECT, like CONFIRM, dislike OFF). The Music widget
+  page's preview redraws every 5 s with `reapply` (every second kept the page from going idle). Smoke suite `music` (debug `DebugMediaReceiver`, `cmd notification allow_listener`).
