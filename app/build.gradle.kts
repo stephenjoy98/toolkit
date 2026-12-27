@@ -113,6 +113,10 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer:$media3")
     implementation("androidx.media3:media3-transformer:$media3")
     implementation("androidx.media3:media3-effect:$media3")
+    // Music widget repeat button: MediaControllerCompat reads and sets other players' repeat mode (1.3.0).
+    implementation("androidx.media:media:1.7.0")
+    // Step counter widget: today's steps, distance, calories, floors and active minutes (1.3.0).
+    implementation("androidx.health.connect:connect-client:1.1.0")
 
     // Unit tests (app/src/test) run on the build machine's JVM, where Android's org.json is only a stub.
     testImplementation("junit:junit:4.13.2")

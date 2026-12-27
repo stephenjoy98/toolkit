@@ -2,6 +2,8 @@
 <resources>
     <string name="app_name">Toolkit</string>
     <string name="music_widget_label">Music player</string>
+    <string name="steps_widget_label">Step counter</string>
+    <string name="steps_widget_description">Today\'s steps and more from Health Connect, each in its own colour</string>
     <string name="music_widget_description">What\'s playing in YouTube Music, with play, pause and skip</string>
     <string name="back">Back</string>
     <string name="clean_link">Clean link</string>

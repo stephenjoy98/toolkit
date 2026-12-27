@@ -19,6 +19,9 @@ import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
 import android.view.KeyEvent
+import android.support.v4.media.session.MediaControllerCompat
+import android.support.v4.media.session.MediaSessionCompat
+import android.support.v4.media.session.PlaybackStateCompat
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -34,15 +37,26 @@ data class NowPlaying(
     val updatedAt: Long,
     val speed: Float,
     val playing: Boolean,
-    /** Custom action ids for thumbs up / down, when the player publishes them (there is no standard like action). */
+    /** Custom action id for thumbs up, when the player publishes one (there is no standard like action). */
     val likeAction: String?,
-    val dislikeAction: String?,
+    /** The player's repeat mode, or null when it can't be read or changed from outside (the button is hidden then). */
+    val repeat: Repeat?,
 ) {
     /** Where the song is now: the last reported position plus the time since, at the reported speed. */
     fun positionNow(now: Long = SystemClock.elapsedRealtime()): Long {
         val p = if (playing) positionMs + ((now - updatedAt) * speed).toLong() else positionMs
         return if (durationMs > 0) p.coerceIn(0, durationMs) else p.coerceAtLeast(0)
     }
+}
+
+/**
+ * The player's repeat mode as the widget shows it. YouTube Music's button goes off → all (the whole queue) → one song.
+ * [customAction] is set when the player offers repeat only as its own custom action; then tapping sends that.
+ */
+data class Repeat(val mode: Mode, val customAction: String? = null) {
+    enum class Mode { OFF, ALL, ONE }
+    /** The mode a tap moves to, in YouTube Music's order. */
+    val next: Mode get() = when (mode) { Mode.OFF -> Mode.ALL; Mode.ALL -> Mode.ONE; Mode.ONE -> Mode.OFF }
 }
 
 /**
@@ -54,7 +68,7 @@ data class NowPlaying(
  * themselves: the listener exists only as the key to the sessions.
  *
  * While a song plays, the screen is on and a widget is placed, the widget is redrawn every [TICK_MS] so its progress
- * bar moves and its wave travels (widgets can't animate by themselves; the time is a Chronometer the launcher counts
+ * bar moves (widgets can't animate by themselves; the time is a Chronometer the launcher counts
  * itself); with the screen off nothing ticks. Each tick redraws only the bar: the art and its colours are cached.
  */
 object MusicSession {
@@ -71,6 +85,16 @@ object MusicSession {
     private var app: Context? = null
     private var manager: MediaSessionManager? = null
     private var controller: MediaController? = null
+    /**
+     * The same session through androidx.media's compat controller. Android's own MediaController can't read or set the
+     * repeat mode; players built on MediaSessionCompat or Media3 (YouTube Music among them) answer it through the compat
+     * session's extra binder, which this controller fetches in the background (so the mode shows a moment later).
+     */
+    private var compat: MediaControllerCompat? = null
+    private val compatCallback = object : MediaControllerCompat.Callback() {
+        override fun onRepeatModeChanged(repeatMode: Int) = publish()
+        override fun onSessionReady() = publish()
+    }
     private val main = Handler(Looper.getMainLooper())
 
     /** True when the person has given Toolkit notification access (the listener is in the system's enabled list). */
@@ -118,6 +142,7 @@ object MusicSession {
         runCatching { manager?.removeOnActiveSessionsChangedListener(sessionsChanged) }
         runCatching { c?.unregisterReceiver(screen) }
         controller?.unregisterCallback(callback); controller = null
+        compat?.unregisterCallback(compatCallback); compat = null
         _connected.value = false
         _nowPlaying.value = null
         main.removeCallbacks(tick)
@@ -139,8 +164,14 @@ object MusicSession {
         else withSong.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING } ?: withSong.firstOrNull()
         if (chosen?.sessionToken != controller?.sessionToken) {
             controller?.unregisterCallback(callback)
+            compat?.unregisterCallback(compatCallback); compat = null
             controller = chosen
             chosen?.registerCallback(callback, main)
+            compat = chosen?.let { ch ->
+                runCatching { MediaControllerCompat(c, MediaSessionCompat.Token.fromToken(ch.sessionToken)) }
+                    .onFailure { Log.w(TAG, "no compat controller: $it") }.getOrNull()
+            }
+            compat?.registerCallback(compatCallback, main)
         }
         Log.i(TAG, "sessions ${sessions.map { it.packageName }}, following ${chosen?.packageName ?: "none"}")
         publish()
@@ -163,6 +194,7 @@ object MusicSession {
                 val n = (a.name?.toString() ?: "") + " " + a.action
                 a.action != dislike && listOf("like", "thumbs up", "thumb_up", "thumbsup").any { n.contains(it, ignoreCase = true) }
             }?.action
+            val repeat = repeatOf(ctl, actions)
             NowPlaying(
                 pkg = ctl.packageName,
                 appName = runCatching { c.packageManager.getApplicationLabel(c.packageManager.getApplicationInfo(ctl.packageName, 0)).toString() }.getOrDefault(ctl.packageName),
@@ -176,11 +208,52 @@ object MusicSession {
                 updatedAt = st?.lastPositionUpdateTime?.takeIf { it > 0 } ?: SystemClock.elapsedRealtime(),
                 speed = st?.playbackSpeed?.takeIf { it > 0f } ?: 1f,
                 playing = st?.state == PlaybackState.STATE_PLAYING || st?.state == PlaybackState.STATE_BUFFERING,
-                likeAction = like, dislikeAction = dislike,
+                likeAction = like, repeat = repeat,
             )
         }
         MusicWidget.updateAll(c)
         schedule()
+    }
+
+    /**
+     * The repeat mode, read in this order: the compat session (once it's ready and answers a real mode), then a custom
+     * action named "repeat" or "loop" (its name says the mode where it can: "one", "all"), else null.
+     */
+    private fun repeatOf(ctl: MediaController, actions: List<PlaybackState.CustomAction>): Repeat? {
+        val cc = compat
+        if (cc != null && cc.isSessionReady) {
+            val supported = (ctl.playbackState?.actions ?: 0L) and PlaybackStateCompat.ACTION_SET_REPEAT_MODE != 0L
+            val mode = when (cc.repeatMode) {
+                PlaybackStateCompat.REPEAT_MODE_NONE -> Repeat.Mode.OFF
+                PlaybackStateCompat.REPEAT_MODE_ONE -> Repeat.Mode.ONE
+                PlaybackStateCompat.REPEAT_MODE_ALL, PlaybackStateCompat.REPEAT_MODE_GROUP -> Repeat.Mode.ALL
+                else -> null
+            }
+            // A player that says it can set the mode, or that is repeating already, gets the button.
+            if (mode != null && (supported || mode != Repeat.Mode.OFF)) return Repeat(mode)
+        }
+        val custom = actions.firstOrNull { a ->
+            val n = (a.name?.toString() ?: "") + " " + a.action
+            n.contains("repeat", ignoreCase = true) || n.contains("loop", ignoreCase = true)
+        } ?: return null
+        val n = (custom.name?.toString() ?: "").lowercase()
+        val mode = when { "one" in n || "1" in n || "song" in n || "track" in n -> Repeat.Mode.ONE; "all" in n || "queue" in n || "playlist" in n -> Repeat.Mode.ALL; else -> Repeat.Mode.OFF }
+        return Repeat(mode, custom.action)
+    }
+
+    /** Moves the repeat mode on one step (off → all → one), the way the player's own button does. */
+    fun cycleRepeat() {
+        val r = _nowPlaying.value?.repeat ?: return
+        if (r.customAction != null) { custom(r.customAction); return }
+        val mode = when (r.next) {
+            Repeat.Mode.OFF -> PlaybackStateCompat.REPEAT_MODE_NONE
+            Repeat.Mode.ALL -> PlaybackStateCompat.REPEAT_MODE_ALL
+            Repeat.Mode.ONE -> PlaybackStateCompat.REPEAT_MODE_ONE
+        }
+        compat?.transportControls?.setRepeatMode(mode)
+        // Show the new mode straight away; the player's own answer (onRepeatModeChanged) follows and wins.
+        _nowPlaying.value = _nowPlaying.value?.copy(repeat = r.copy(mode = r.next))
+        app?.let { MusicWidget.updateAll(it) }
     }
 
     /** True when [c] names a song (a title or an artist); an empty session is shown as "Nothing playing". */
@@ -220,7 +293,7 @@ object MusicSession {
     fun next() { controller?.transportControls?.skipToNext() }
     fun previous() { controller?.transportControls?.skipToPrevious() }
 
-    /** Sends the player's own thumbs up / down action ([NowPlaying.likeAction]). */
+    /** Sends one of the player's own custom actions (thumbs up, or repeat when that's how it offers it). */
     fun custom(action: String?) { if (action != null) controller?.transportControls?.sendCustomAction(action, null) }
 
     /** Where tapping the art goes: the player's own "now playing" screen, else its launcher activity. */

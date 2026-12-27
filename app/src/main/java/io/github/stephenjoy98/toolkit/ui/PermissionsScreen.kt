@@ -32,6 +32,8 @@ import io.github.stephenjoy98.common.settings.rememberResumeTick
 import io.github.stephenjoy98.toolkit.links.CopyWatcherService
 import io.github.stephenjoy98.toolkit.music.MusicListener
 import io.github.stephenjoy98.toolkit.music.MusicSession
+import io.github.stephenjoy98.toolkit.steps.HealthData
+import io.github.stephenjoy98.toolkit.steps.StepSettings
 
 /**
  * Everything Toolkit can be allowed to do, worked out fresh each time: what it's for and whether Android allows it.
@@ -58,6 +60,17 @@ object ToolkitPermissions {
             }.onFailure { openSettingsScreen(context, "android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS") }
             else openSettingsScreen(context, "android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")
         })
+        // Health Connect: whether every metric the step counter shows can be read (as last checked; the Step counter
+        // page and each app start check again). Only on phones that have Health Connect.
+        if (HealthData.availability(context) == HealthData.Availability.AVAILABLE) {
+            add(PermissionItem("health_connect", "Health Connect", "Step counter widget: ${StepSettings.shown.value.joinToString { it.label.lowercase() }}",
+                HealthData.allShownAllowed()) {
+                runCatching {
+                    context.startActivity(androidx.health.connect.client.HealthConnectClient.getHealthConnectManageDataIntent(context, HealthData.PROVIDER)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                }.onFailure { openAppSettings(context) }
+            })
+        }
         add(PermissionItem("install_apps", "Install apps", "Installs updates and My apps", context.packageManager.canRequestPackageInstalls()) {
             openSettingsScreen(context, Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, withPackage = true)
         })

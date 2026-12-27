@@ -11,6 +11,8 @@ Toolkit is licensed under GPL-3.0-or-later (see LICENSE and NOTICE). It includes
 | AndroidX: Core, Activity, Lifecycle, WorkManager, Compose (UI, Foundation, Material 3) | Apache-2.0 | App framework and interface |
 | Kotlin standard library, kotlinx.coroutines | Apache-2.0 | Language runtime |
 | [AndroidX Media3](https://github.com/androidx/media) 1.11.2 (ExoPlayer, Transformer, Effect, Muxer, and their Guava dependency) | Apache-2.0 | Video splitter: playing the video while you place markers, and exact cuts |
+| [AndroidX Media](https://developer.android.com/jetpack/androidx/releases/media) 1.7.0 (`MediaControllerCompat`) | Apache-2.0 | YouTube Music widget: reading and setting the player's repeat mode |
+| [AndroidX Health Connect client](https://developer.android.com/jetpack/androidx/releases/health-connect) 1.1.0 | Apache-2.0 | Step counter widget: reading today's totals from Health Connect |
 | [JoyPixels](https://www.joypixels.com) emoji artwork (Canadian flag, from the `emoji-assets` package) | [JoyPixels Free License](https://www.joypixels.com/licenses/free) | Flag on the About page |
 | [Material Symbols / Material Icons](https://github.com/google/material-design-icons) via `@material-design-icons/svg` | Apache-2.0 | Icons (converted to vector drawables), including the launcher icon |
 

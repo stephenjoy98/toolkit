@@ -10,7 +10,8 @@ app/src/main/java/io/github/stephenjoy98/toolkit/
 ├── tools/Tools.kt       The list of tools on the home screen (add new tools here)
 ├── links/               The link cleaner: engine, rules, clipboard, history, recap data
 ├── video/               The video splitter: cut plan and names, cutting, saving, background job, settings
-├── music/               The music widget: media session follower, widget renderer, colours, settings
+├── music/               The YouTube Music widget: media session follower, widget renderer, colours, settings
+├── steps/               The step counter widget: metrics, settings, Health Connect reads, ring drawing, widget
 ├── data/                App-wide settings (Prefs) and the changelog parser
 ├── update/              Self-update from GitHub releases
 └── ui/                  Screens; ui/links/ and ui/video/ hold each tool's screens; Theme.kt feeds prefs to AppTheme
@@ -137,6 +138,13 @@ Settings (`VideoSettings`, SharedPreferences "video"; `VideoSettingsScreen` with
 part, recent videos, `tried` (the home tile's NEW badge until the first split), `delete_after` (`DeleteAfter`: 5 min,
 1 hour, 1 day, 1 week) and `delete_tried` (the After sharing tile's NEW badge).
 
+## Widgets (`ui/widgets/WidgetsScreen.kt`)
+
+The home tool "Widgets" (`ToolGroup.WIDGETS`, Page `Widgets`) is a card per widget with a live preview made from the
+widget's own `RemoteViews` (`WidgetPreview`, in `ui/music/MusicWidgetScreen.kt`), each opening that widget's page. A new
+widget: its provider + layouts + `xml/widget_*_info.xml` + manifest receiver, a page and `Page` key, a card here, README,
+FEATURES, CHANGELOG, and a smoke suite.
+
 ## Music widget (`music/`, `ui/music/`)
 
 1. `MusicListener` is a `NotificationListenerService` that ignores every notification. Android binds it while the person
@@ -144,8 +152,10 @@ part, recent videos, `tried` (the home tile's NEW badge until the first split), 
 2. `MusicSession.attach` (from `onListenerConnected`) listens for active sessions, picks the chosen player's
    (`MusicSettings.player`, YouTube Music by default, "" = whichever is playing) and follows it with a
    `MediaController.Callback`. `publish` turns metadata and playback state into `NowPlaying` (title, artist, art,
-   duration, position + speed + update time, playing, thumbs custom actions found by name) and redraws.
-   While playing with the screen on and a widget placed, a 1 s tick redraws the bar (the wave steps along; art and its
+   duration, position + speed + update time, playing, thumbs custom actions found by name, `Repeat`) and redraws.
+   Repeat isn't in the framework `MediaController`, so a `MediaControllerCompat` on the same token reads and sets it
+   once its extra binder is ready (`onSessionReady`); a custom action named repeat/loop is the fallback.
+   While playing with the screen on and a widget placed, a 1 s tick redraws the bar (art and its
    colours are cached, and the time is a `Chronometer` the launcher counts itself); screen on and configuration changes
    (dark/light) redraw too.
 3. `MusicWidget` (an `AppWidgetProvider`) draws `widget_music_row` or `widget_music_tall` for a `WidgetSize`
@@ -155,14 +165,31 @@ part, recent videos, `tried` (the home tile's NEW badge until the first split), 
    Colours (`WidgetColours`): from the art's main hue (`fromArt`) while playing and `artColours` is on, else
    `theme()`: wallpaper colours (system_accent/neutral resources) when "Colours from wallpaper" is on, else
    app-common's neutral schemes; dark or light from Toolkit's Theme setting.
-4. Buttons broadcast `PLAY/NEXT/PREV/LIKE/DISLIKE` back to `MusicWidget.onReceive` → transport controls. With no session,
+4. Buttons broadcast `PLAY/NEXT/PREV/LIKE/REPEAT` back to `MusicWidget.onReceive` → transport controls. With no session,
    play sends a media key through `AudioManager`, which resumes the last player.
-5. `MusicWidgetScreen` (Page `MusicWidget`, home tool "Music widget", NEW until access is granted): the access card,
+5. `MusicWidgetScreen` (Page `MusicWidget`, opened from Widgets): the access card,
    a live preview made from the real `RemoteViews`, Add to home screen (`requestPinAppWidget`) and the settings.
    Settings: SharedPreferences "music" (`player`, `art_colours`, `likes`, `tried`).
 
-Debug builds have `music/DebugMediaReceiver` (src/debug), which plays a pretend song so the smoke test's `music` suite
-can check the widget without YouTube Music.
+Debug builds have `music/DebugMediaReceiver` (src/debug), which plays a pretend song (a `MediaSessionCompat`, so it
+has a repeat mode) so the smoke test's `music` suite can check the widget without YouTube Music.
+
+## Step counter widget (`steps/`, `ui/widgets/StepCounterScreen.kt`)
+
+1. `StepMetric`: the five metrics (label, icon, default colour and goal, units: km or miles by region) and the palette.
+   `StepSettings` (SharedPreferences "steps"): `shown` (ordered, 1–3), goals, colours, `tried`. Each change redraws.
+2. `HealthData`: Health Connect's availability, which read permissions are granted (`granted`, cached), and `refresh`,
+   one `aggregate` call for today's totals of the shown metrics (calories = active calories, active minutes = exercise
+   session time), stored as JSON in "steps" so widgets draw without asking again. A reading from another day reads as none.
+3. `StepArt.round` draws the round widget at 480 px: curved label and line (`drawTextOnPath`), one ring or two
+   concentric ones, laps past 100% lighter with a shadow at the tip. `StepWidget` picks round / wide / row per size
+   (`kindFor`), sends a size map on Android 12+ with one shared ring bitmap, and fills tiles t1–t3 (layouts
+   `widget_steps_*`). `Frame.now(sample = true)` gives example numbers for previews.
+4. `StepRefreshWorker` (unique periodic "steps_refresh", 15 min) runs while a widget is placed (scheduled in
+   `onUpdate`/`onEnabled`, cancelled in `onDisabled`); `MainActivity.onStart` refreshes too, because background reads
+   need "Access data in the background" (Android 14+).
+5. The page asks with `PermissionController.createRequestPermissionResultContract`; `HealthRationaleActivity` (and the
+   `ViewPermissionUsageActivity` alias) is the explanation Health Connect insists on before it shows its dialog.
 
 ## Permissions (`ui/PermissionsScreen.kt`)
 
@@ -170,7 +197,7 @@ Settings › Permissions is app-common's layout (`PermissionsGroup`, the same pa
 `ToolkitPermissions`: each `PermissionItem` has a stable key, what it's for, whether Android allows it now, and where a
 tap goes (Android's dialog for notifications, otherwise that permission's settings screen). "Turned off" comes from
 app-common's `PermissionMemory`, which remembers keys it has seen allowed. The page reads everything again on each
-resume (`rememberResumeTick`). A new permission: add it to the manifest, then a `PermissionItem` in `needsOk` or
+resume (`rememberResumeTick`). Health Connect appears only on phones that have it. A new permission: add it to the manifest, then a `PermissionItem` in `needsOk` or
 `atInstall`, and say it in README's privacy part.
 
 ## Community recap

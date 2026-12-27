@@ -38,9 +38,9 @@
             <ImageView android:id="@+id/m_next_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/widget_shape_circle" android:importantForAccessibility="no" />
             <ImageView android:id="@+id/m_next_ic" android:layout_width="24dp" android:layout_height="24dp" android:layout_gravity="center" android:src="@drawable/ic_skip_next" android:importantForAccessibility="no" />
         </FrameLayout>
-        <FrameLayout android:id="@+id/m_down" android:foreground="@drawable/widget_ripple_circle" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:contentDescription="down">
-            <ImageView android:id="@+id/m_down_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/widget_shape_circle" android:importantForAccessibility="no" />
-            <ImageView android:id="@+id/m_down_ic" android:layout_width="24dp" android:layout_height="24dp" android:layout_gravity="center" android:src="@drawable/ic_thumb_down_off_alt" android:importantForAccessibility="no" />
+        <FrameLayout android:id="@+id/m_repeat" android:foreground="@drawable/widget_ripple_circle" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:contentDescription="repeat">
+            <ImageView android:id="@+id/m_repeat_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/widget_shape_circle" android:importantForAccessibility="no" />
+            <ImageView android:id="@+id/m_repeat_ic" android:layout_width="24dp" android:layout_height="24dp" android:layout_gravity="center" android:src="@drawable/ic_repeat" android:importantForAccessibility="no" />
         </FrameLayout>
     </LinearLayout>
 </FrameLayout>

@@ -8,36 +8,40 @@ import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Shader
-import android.media.MediaMetadata
-import android.media.session.MediaSession
-import android.media.session.PlaybackState
 import android.os.SystemClock
+import android.support.v4.media.MediaMetadataCompat
+import android.support.v4.media.session.MediaSessionCompat
+import android.support.v4.media.session.PlaybackStateCompat
 import android.util.Log
 
 /**
  * Debug builds only: plays a pretend song so the smoke test can see the music widget with art, times and buttons
  * (the emulator has no YouTube Music). `am broadcast -n <pkg>/.music.DebugMediaReceiver --es do play|pause|stop`.
  * The session belongs to Toolkit itself, so the test switches the widget to "Any app" first.
+ *
+ * It's a MediaSessionCompat, like most real players (YouTube Music included), so it has a repeat mode the widget can
+ * read and change; each change is logged ("repeat 2") for the test to check.
  */
 class DebugMediaReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val s = session ?: MediaSession(context.applicationContext, "toolkit-debug").also { session = it }
+        val s = session ?: MediaSessionCompat(context.applicationContext, "toolkit-debug").also { session = it }
         when (intent.getStringExtra("do") ?: "play") {
             "stop" -> { s.isActive = false; s.release(); session = null }
             else -> {
                 val playing = intent.getStringExtra("do") != "pause"
-                s.setCallback(object : MediaSession.Callback() {
+                s.setCallback(object : MediaSessionCompat.Callback() {
                     override fun onPlay() = state(s, true)
                     override fun onPause() = state(s, false)
                     override fun onSkipToNext() { Log.i(TAG, "next pressed") }
                     override fun onSkipToPrevious() { Log.i(TAG, "previous pressed") }
                     override fun onCustomAction(action: String, extras: android.os.Bundle?) { Log.i(TAG, "custom $action") }
+                    override fun onSetRepeatMode(repeatMode: Int) { s.setRepeatMode(repeatMode); Log.i(TAG, "repeat $repeatMode") }
                 })
-                s.setMetadata(MediaMetadata.Builder()
-                    .putString(MediaMetadata.METADATA_KEY_TITLE, "Golden Hour Drive")
-                    .putString(MediaMetadata.METADATA_KEY_ARTIST, "The Paper Lanterns")
-                    .putLong(MediaMetadata.METADATA_KEY_DURATION, 232_000)
-                    .putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, art())
+                s.setMetadata(MediaMetadataCompat.Builder()
+                    .putString(MediaMetadataCompat.METADATA_KEY_TITLE, "Golden Hour Drive (feat. The Long Title Band & Friends)")
+                    .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, "The Paper Lanterns")
+                    .putLong(MediaMetadataCompat.METADATA_KEY_DURATION, 232_000)
+                    .putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, art())
                     .build())
                 state(s, playing)
                 s.isActive = true
@@ -46,12 +50,12 @@ class DebugMediaReceiver : BroadcastReceiver() {
         Log.i(TAG, "debug session ${intent.getStringExtra("do") ?: "play"}")
     }
 
-    private fun state(s: MediaSession, playing: Boolean) {
-        s.setPlaybackState(PlaybackState.Builder()
-            .setActions(PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_SKIP_TO_NEXT or PlaybackState.ACTION_SKIP_TO_PREVIOUS)
-            .addCustomAction(PlaybackState.CustomAction.Builder("thumbs_up", "Like", android.R.drawable.star_off).build())
-            .addCustomAction(PlaybackState.CustomAction.Builder("thumbs_down", "Dislike", android.R.drawable.star_off).build())
-            .setState(if (playing) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED, 98_000, 1f, SystemClock.elapsedRealtime())
+    private fun state(s: MediaSessionCompat, playing: Boolean) {
+        s.setPlaybackState(PlaybackStateCompat.Builder()
+            .setActions(PlaybackStateCompat.ACTION_PLAY or PlaybackStateCompat.ACTION_PAUSE or PlaybackStateCompat.ACTION_SKIP_TO_NEXT or
+                PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS or PlaybackStateCompat.ACTION_SET_REPEAT_MODE)
+            .addCustomAction(PlaybackStateCompat.CustomAction.Builder("thumbs_up", "Like", android.R.drawable.star_off).build())
+            .setState(if (playing) PlaybackStateCompat.STATE_PLAYING else PlaybackStateCompat.STATE_PAUSED, 98_000, 1f, SystemClock.elapsedRealtime())
             .build())
         Log.i(TAG, if (playing) "playing" else "paused")
     }
@@ -67,6 +71,6 @@ class DebugMediaReceiver : BroadcastReceiver() {
 
     companion object {
         private const val TAG = "DebugMedia"
-        private var session: MediaSession? = null
+        private var session: MediaSessionCompat? = null
     }
 }

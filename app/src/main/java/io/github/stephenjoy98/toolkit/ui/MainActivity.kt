@@ -113,6 +113,9 @@ sealed interface Page {
     data object VideoSplitter : Page
     data object VideoSettings : Page
     data object MusicWidget : Page
+    // Widgets (ui/widgets/): the list, and the step counter's setup page.
+    data object Widgets : Page
+    data object StepCounter : Page
 
     fun key(): String = when (this) {
         Settings -> "settings"
@@ -137,6 +140,8 @@ sealed interface Page {
         VideoSplitter -> "video"
         VideoSettings -> "video/settings"
         MusicWidget -> "music"
+        Widgets -> "widgets"
+        StepCounter -> "widgets/steps"
     }
 
     companion object {
@@ -144,7 +149,7 @@ sealed interface Page {
             key.startsWith("links/kind:") -> key.removePrefix("links/kind:").split(':').let { p ->
                 if (p.size == 3) RecapKind(p[0], p[1].toIntOrNull() ?: 0, p[2].toIntOrNull() ?: 0) else null
             }
-            else -> listOf(Settings, Look, LinkRemoved, LinkChange, LinkRules, LinkKept, LinkAfter, About, Changelog, Features, Updates, LinkCleaner, LinkSettings, LinkHistory, LinkOwnRules, Recap, Community, VideoSplitter, VideoSettings, MusicWidget, Permissions)
+            else -> listOf(Settings, Look, LinkRemoved, LinkChange, LinkRules, LinkKept, LinkAfter, About, Changelog, Features, Updates, LinkCleaner, LinkSettings, LinkHistory, LinkOwnRules, Recap, Community, VideoSplitter, VideoSettings, MusicWidget, Widgets, StepCounter, Permissions)
                 .firstOrNull { it.key() == key }
         }
     }
@@ -224,6 +229,14 @@ class MainActivity : ComponentActivity() {
         // Back after a while away counts as opening the app again: a new version may be offered once more.
         if (stoppedAt > 0 && System.currentTimeMillis() - stoppedAt > NEW_SESSION_AFTER_MS) UpdatePrompt.offeredThisSession = false
         UpdateWorker.runNow(this)
+        // Health Connect answers Toolkit freely while it's open: freshen the step counter widget's numbers.
+        if (io.github.stephenjoy98.toolkit.steps.StepWidget.placed(this)) {
+            val app = applicationContext
+            lifecycleScope.launch {
+                io.github.stephenjoy98.toolkit.steps.HealthData.refresh(app)
+                io.github.stephenjoy98.toolkit.steps.StepWidget.updateAll(app)
+            }
+        }
     }
 
     override fun onStop() {
@@ -243,6 +256,10 @@ class MainActivity : ComponentActivity() {
         const val OPEN_VIDEO = "video"
         /** The Music widget page: the widget opens it when Toolkit has no notification access yet. */
         const val OPEN_MUSIC = "music"
+        /** The Step counter page: tapping the step counter widget opens it (and Toolkit reads Health Connect again). */
+        const val OPEN_STEPS = "steps"
+        /** The Widgets list (the smoke test opens it this way: its tile and filter chip share the name). */
+        const val OPEN_WIDGETS = "widgets"
         private const val NEW_SESSION_AFTER_MS = 30 * 60_000L
 
         /** A tap target for notifications; each page gets its own request code so their intents stay distinct. */
@@ -289,7 +306,10 @@ private fun App(requested: String?, onHandled: () -> Unit) {
             MainActivity.OPEN_UPDATES -> Page.Updates
             MainActivity.OPEN_VIDEO -> Page.VideoSplitter
             MainActivity.OPEN_MUSIC -> Page.MusicWidget
-            else -> null
+            MainActivity.OPEN_STEPS -> Page.StepCounter
+            MainActivity.OPEN_WIDGETS -> Page.Widgets
+            // Any other page by its key (the smoke test opens Settings › Permissions this way).
+            else -> requested?.let(Page::fromKey)
         }
         if (target != null) {
             stack.toList().forEach { saved.removeState(it.key()) }
@@ -345,6 +365,8 @@ private fun App(requested: String?, onHandled: () -> Unit) {
                             Page.VideoSplitter -> VideoSplitterScreen(::pop, ::open)
                             Page.VideoSettings -> VideoSettingsScreen(::pop)
                             Page.MusicWidget -> io.github.stephenjoy98.toolkit.ui.music.MusicWidgetScreen(::pop)
+                            Page.Widgets -> io.github.stephenjoy98.toolkit.ui.widgets.WidgetsScreen(::pop, ::open)
+                            Page.StepCounter -> io.github.stephenjoy98.toolkit.ui.widgets.StepCounterScreen(::pop)
                         }
                     }
                 }

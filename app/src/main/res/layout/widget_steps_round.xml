@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Step counter widget, round (2×2 and other squarish sizes): the ring bitmap alone. Filled by StepWidget; tiles t1..t3 are written out three times because RemoteViews
+     finds views by id, and ids inside an <include> would repeat. Generated once by a script; edit by hand now. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/s_root"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/s_ring" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="fitCenter" />
+</FrameLayout>

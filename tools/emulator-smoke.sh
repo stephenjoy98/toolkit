@@ -506,13 +506,16 @@ suite_music() {
     adb shell am force-stop "$PKG"; sleep 1
     adb shell am start -W -n "$PKG/.ui.MainActivity" > /dev/null
     sleep 3
-    tap_scrolling text "Music widget"
+    # 1.3.0: the home tile is "Widgets" (its filter chip has the same name), so open the page directly.
+    page widgets
+    shot 59-widgets 3
+    tap text "YouTube Music"
     shot 60-music-no-access 3
     adb shell cmd notification allow_listener "$LISTENER"
     sleep 3
     adb shell am broadcast -n "$PKG/.music.DebugMediaReceiver" --es do play > /dev/null
     sleep 2
-    back; tap_scrolling text "Music widget"
+    back; tap text "YouTube Music"
     tap_scrolling text "Any app"
     shot 61-music-playing 4
     adb logcat -d -s MusicSession | tail -1 | sed 's/^/logcat: /' >> "$NOTES"
@@ -523,6 +526,15 @@ suite_music() {
     tap desc "Next"
     sleep 1
     adb logcat -d -s DebugMedia | grep -q "next pressed" && note "widget next: reached the player" || note "MISSING widget next in the player's log"
+    # 1.3.0: repeat in place of dislike (the pretend player is a MediaSessionCompat, which has a repeat mode).
+    tap desc "Repeat off"
+    sleep 2
+    adb logcat -d -s DebugMedia | grep -q "repeat 2" && note "widget repeat: all reached the player" || note "MISSING widget repeat all in the player's log"
+    shot 62b-music-repeat-all 2
+    tap desc "Repeat all"
+    sleep 2
+    adb logcat -d -s DebugMedia | grep -q "repeat 1" && note "widget repeat: one reached the player" || note "MISSING widget repeat one in the player's log"
+    shot 62c-music-repeat-one 2
     tap desc "Play"
     # Put the widget on the home screen: Android asks, the launcher's dialog has an Add button.
     tap_scrolling text "Add to home screen"
@@ -542,12 +554,54 @@ suite_music() {
     back
 }
 
+# Opens one of Toolkit's pages the way a notification or widget does (MainActivity's EXTRA_OPEN).
+page() { adb shell am start -W -n "$PKG/.ui.MainActivity" --es open "$1" > /dev/null; sleep 2; }
+
+suite_steps() {
+    # 1.3.0 Step counter widget. The page first shows example numbers (nothing allowed), then a third metric is turned
+    # on and its colour sheet opened. Health Connect's read permissions are granted with pm grant (Android 14 keeps them
+    # as runtime permissions), the page reads again (the emulator has no step data: "No data yet"), and the widget is
+    # put on the home screen.
+    adb shell am force-stop "$PKG"; sleep 1
+    page widgets
+    shot 70-widgets 3
+    tap text "Step counter"
+    shot 71-steps-setup 3
+    tap_scrolling text "Calories burned"
+    shot 72-steps-three 2
+    tap_scrolling text "Floors climbed"
+    shot 73-steps-up-to-three 1
+    xy=$(centre_match prefix "Up to 3"); [ -n "$xy" ] && note "steps: fourth refused (Up to 3)" || note "MISSING the Up to 3 message"
+    adb shell input swipe 540 600 540 1700 300; sleep 1
+    adb shell input swipe 540 600 540 1700 300; sleep 1
+    shot 74-steps-preview-three 2
+    for p in READ_STEPS READ_DISTANCE READ_ACTIVE_CALORIES_BURNED READ_FLOORS_CLIMBED READ_EXERCISE READ_HEALTH_DATA_IN_BACKGROUND; do
+        adb shell pm grant "$PKG" "android.permission.health.$p" 2>&1 | sed "s/^/grant $p: /" >> "$NOTES"
+    done
+    adb shell am force-stop "$PKG"; sleep 1
+    page steps
+    shot 75-steps-allowed 4
+    adb logcat -d -s HealthData | tail -3 | sed 's/^/logcat: /' >> "$NOTES"
+    tap_scrolling text "Add to home screen"
+    sleep 3
+    for label in "Add" "ADD" "Add automatically" "ADD AUTOMATICALLY"; do
+        xy=$(centre_of "$label"); [ -n "$xy" ] && { adb shell input tap $xy; note "pin dialog: tapped $label"; sleep 2; }
+    done
+    adb shell input keyevent KEYCODE_HOME
+    shot 76-steps-home 4
+    adb shell dumpsys appwidget | grep -c "StepWidget" | sed 's/^/step widget entries: /' >> "$NOTES"
+    page permissions
+    shot 77-permissions-health 3
+    back
+}
+
 case "$SUITE" in
     links) suite_links ;;
     app) suite_app ;;
     video) suite_video ;;
     music) suite_music ;;
-    all) suite_links; suite_app; suite_video; suite_music ;;
+    steps) suite_steps ;;
+    all) suite_links; suite_app; suite_video; suite_music; suite_steps ;;
     *) note "Unknown suite: $SUITE"; exit 2 ;;
 esac
 

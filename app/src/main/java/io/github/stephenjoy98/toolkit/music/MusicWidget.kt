@@ -10,7 +10,6 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.Path
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.RectF
@@ -25,8 +24,6 @@ import io.github.stephenjoy98.common.haptics.Haptic
 import io.github.stephenjoy98.common.haptics.Haptics
 import io.github.stephenjoy98.toolkit.R
 import io.github.stephenjoy98.toolkit.ui.MainActivity
-import kotlin.math.PI
-import kotlin.math.sin
 
 /**
  * The size a music widget is drawn at. Picked from the widget's width and height in dp, never from a cell count,
@@ -41,9 +38,9 @@ enum class WidgetSize(val tall: Boolean, val minWidthDp: Float, val minHeightDp:
     ROW_L(false, 250f, 0f),
     /** 5×1 and wider: plus the times beside the bar and the like buttons. */
     ROW_XL(false, 320f, 0f),
-    /** 3×2: art beside the song, wavy bar, previous · play · next. */
+    /** 3×2: art beside the song, the bar, previous · play · next. */
     TALL_M(true, 180f, 130f),
-    /** 4×2: bigger, plus the app's name and the like buttons. */
+    /** 4×2: bigger, plus the app's name, like and repeat. */
     TALL_L(true, 250f, 130f),
     /** 5×2 and wider: the same with more room between the buttons. */
     TALL_XL(true, 320f, 130f);
@@ -80,7 +77,7 @@ class MusicWidget : AppWidgetProvider() {
             ACTION_PLAY -> if (MusicSession.nowPlaying.value?.playing == true) Haptic.OFF else Haptic.ON
             ACTION_NEXT, ACTION_PREV -> Haptic.SELECT
             ACTION_LIKE -> Haptic.CONFIRM
-            ACTION_DISLIKE -> Haptic.OFF
+            ACTION_REPEAT -> if (MusicSession.nowPlaying.value?.repeat?.next == Repeat.Mode.OFF) Haptic.OFF else Haptic.ON
             else -> null
         }
         feel?.let { Haptics.play(context, it) }
@@ -89,7 +86,7 @@ class MusicWidget : AppWidgetProvider() {
             ACTION_NEXT -> MusicSession.next()
             ACTION_PREV -> MusicSession.previous()
             ACTION_LIKE -> MusicSession.custom(MusicSession.nowPlaying.value?.likeAction)
-            ACTION_DISLIKE -> MusicSession.custom(MusicSession.nowPlaying.value?.dislikeAction)
+            ACTION_REPEAT -> MusicSession.cycleRepeat()
             else -> super.onReceive(context, intent)
         }
     }
@@ -99,7 +96,7 @@ class MusicWidget : AppWidgetProvider() {
         const val ACTION_NEXT = "io.github.stephenjoy98.toolkit.music.NEXT"
         const val ACTION_PREV = "io.github.stephenjoy98.toolkit.music.PREV"
         const val ACTION_LIKE = "io.github.stephenjoy98.toolkit.music.LIKE"
-        const val ACTION_DISLIKE = "io.github.stephenjoy98.toolkit.music.DISLIKE"
+        const val ACTION_REPEAT = "io.github.stephenjoy98.toolkit.music.REPEAT"
 
         /** Redraws every music widget on the home screen. Cheap when there are none. */
         fun updateAll(context: Context) {
@@ -124,7 +121,7 @@ class MusicWidget : AppWidgetProvider() {
          * RemoteViews are sent once (RemoteViews keeps one bitmap cache for a size map), which keeps the update well
          * under the 1 MB a widget update may carry.
          */
-        class Frame(val now: NowPlaying?, val colours: WidgetColours, val art: Bitmap, val rowBar: Bitmap?, val wavyBar: Bitmap?, val access: Boolean) {
+        class Frame(val now: NowPlaying?, val colours: WidgetColours, val art: Bitmap, val rowBar: Bitmap?, val tallBar: Bitmap?, val access: Boolean) {
             companion object {
                 fun now(context: Context): Frame {
                     val np = MusicSession.nowPlaying.value
@@ -140,7 +137,7 @@ class MusicWidget : AppWidgetProvider() {
                     val frac = np?.let { if (it.durationMs > 0) it.positionNow().toFloat() / it.durationMs else 0f }
                     return Frame(
                         np, colours, art ?: placeholderArt(context, colours),
-                        frac?.let { bar(it, colours, wavy = false) }, frac?.let { bar(it, colours, wavy = np.playing, tall = true) },
+                        frac?.let { bar(it, colours) }, frac?.let { bar(it, colours, tall = true) },
                         MusicSession.hasAccess(context),
                     )
                 }
@@ -172,11 +169,11 @@ class MusicWidget : AppWidgetProvider() {
             v.setViewVisibility(R.id.m_text, if (textShown) View.VISIBLE else View.GONE)
             if (!size.tall) v.setViewVisibility(R.id.m_space, if (textShown) View.GONE else View.VISIBLE)
 
-            // Progress: thin on 4×1, with times from 5×1, wavy on two rows.
+            // Progress: thin on 4×1, with times from 5×1. Straight everywhere: it can't be dragged, so it shouldn't look alive (owner, 2026-12-27).
             val barShown = np != null && np.durationMs > 0 && size != WidgetSize.ROW_S && size != WidgetSize.ROW_M
             v.setViewVisibility(R.id.m_bar_row, if (barShown) View.VISIBLE else View.GONE)
             if (barShown) {
-                v.setImageViewBitmap(R.id.m_bar, if (size.tall) frame.wavyBar else frame.rowBar)
+                v.setImageViewBitmap(R.id.m_bar, if (size.tall) frame.tallBar else frame.rowBar)
                 val timesShown = size.tall || size == WidgetSize.ROW_XL
                 v.setViewVisibility(R.id.m_pos, if (timesShown) View.VISIBLE else View.GONE)
                 v.setViewVisibility(R.id.m_dur, if (timesShown) View.VISIBLE else View.GONE)
@@ -188,17 +185,21 @@ class MusicWidget : AppWidgetProvider() {
                 v.setTextViewText(R.id.m_dur, clock(np.durationMs)); v.setTextColor(R.id.m_dur, c.variant)
             }
 
-            // Buttons: play always; skip from 4×1 (3×2 when tall); likes on two rows (4×2 and wider) when the player offers them;
-            // never on one row: at 5×1 they squeezed the song and the times (owner, 2026-12-26).
+            // Buttons: play always; skip from 4×1 (3×2 when tall); like and repeat on two rows (4×2 and wider) when the player
+            // offers them; never on one row: at 5×1 they squeezed the song and the times (owner, 2026-12-26). Repeat took
+            // dislike's place (owner, 2026-12-27): off is a plain button, all and one fill with the pill colour.
             val skips = np != null && size != WidgetSize.ROW_S && size != WidgetSize.ROW_M
-            val likes = skips && MusicSettings.likes.value && size in setOf(WidgetSize.TALL_L, WidgetSize.TALL_XL) &&
-                (np!!.likeAction != null || np.dislikeAction != null)
+            val extras = skips && MusicSettings.likes.value && size in setOf(WidgetSize.TALL_L, WidgetSize.TALL_XL)
+            val rep = np?.repeat
             button(context, v, R.id.m_play, R.id.m_play_bg, R.id.m_play_ic, c.pill, c.onPill, ACTION_PLAY, true,
                 if (np?.playing == true) R.drawable.ic_pause else R.drawable.ic_play_arrow, if (np?.playing == true) "Pause" else "Play")
             button(context, v, R.id.m_prev, R.id.m_prev_bg, R.id.m_prev_ic, c.button, c.on, ACTION_PREV, skips, R.drawable.ic_skip_previous, "Previous")
             button(context, v, R.id.m_next, R.id.m_next_bg, R.id.m_next_ic, c.button, c.on, ACTION_NEXT, skips, R.drawable.ic_skip_next, "Next")
-            button(context, v, R.id.m_up, R.id.m_up_bg, R.id.m_up_ic, c.button, c.on, ACTION_LIKE, likes && np?.likeAction != null, R.drawable.ic_thumb_up_off_alt, "Like")
-            button(context, v, R.id.m_down, R.id.m_down_bg, R.id.m_down_ic, c.button, c.on, ACTION_DISLIKE, likes && np?.dislikeAction != null, R.drawable.ic_thumb_down_off_alt, "Dislike")
+            button(context, v, R.id.m_up, R.id.m_up_bg, R.id.m_up_ic, c.button, c.on, ACTION_LIKE, extras && np?.likeAction != null, R.drawable.ic_thumb_up_off_alt, "Like")
+            val repOn = rep != null && rep.mode != Repeat.Mode.OFF
+            button(context, v, R.id.m_repeat, R.id.m_repeat_bg, R.id.m_repeat_ic, if (repOn) c.pill else c.button, if (repOn) c.onPill else c.variant,
+                ACTION_REPEAT, extras && rep != null, if (rep?.mode == Repeat.Mode.ONE) R.drawable.ic_repeat_one else R.drawable.ic_repeat,
+                when (rep?.mode) { Repeat.Mode.ALL -> "Repeat all"; Repeat.Mode.ONE -> "Repeat one"; else -> "Repeat off" })
 
             // The art and the words open the player, or Toolkit's setup page without access.
             val open = if (!frame.access) MainActivity.openIntent(context, MainActivity.OPEN_MUSIC)
@@ -273,31 +274,22 @@ class MusicWidget : AppWidgetProvider() {
         }
 
         /**
-         * The progress bar as a small bitmap, stretched by the layout: the played part in the pill colour (wavy, like
-         * the M3 Expressive player bar, while playing on two rows), a gap, the rest in the track colour, a stop mark.
+         * The progress bar as a small bitmap, stretched by the layout: the played part in the pill colour, a gap, the rest
+         * in the track colour, and on two rows a short upright mark where the song is.
          */
-        fun bar(fraction: Float, c: WidgetColours, wavy: Boolean, tall: Boolean = false): Bitmap {
-            // Two rows: always the 16 dp-tall bitmap (a thin line when paused), so the layout never stretches it thick.
+        fun bar(fraction: Float, c: WidgetColours, tall: Boolean = false): Bitmap {
+            // Two rows: always the 16 dp-tall bitmap, so the layout never stretches the line thick.
             val w = 400; val h = if (tall) 32 else 8
-            // The wave moves a quarter of its length each second (one redraw), so it travels like the M3 player's bar.
-            val phase = (SystemClock.elapsedRealtime() / 1000 % 4) * 10f
             val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(out)
-            val f = fraction.coerceIn(0f, 1f)
-            val x = (w * f)
+            val x = w * fraction.coerceIn(0f, 1f)
             val stroke = if (tall) 7f else h.toFloat()
             val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = stroke; strokeCap = Paint.Cap.ROUND }
             val mid = h / 2f
             p.color = c.track
             if (x + 10 < w - stroke / 2) canvas.drawLine(minOf(w - stroke / 2, x + 10), mid, w - stroke / 2, mid, p)
             p.color = c.pill
-            if (x > stroke / 2) {
-                if (wavy) {
-                    val path = Path(); var px = stroke / 2; path.moveTo(px, mid)
-                    while (px < x - 2) { px += 2f; path.lineTo(px, mid + (h / 2f - stroke) * sin((px - phase) / 40f * 2 * PI).toFloat()) }
-                    canvas.drawPath(path, p)
-                } else canvas.drawLine(stroke / 2, mid, maxOf(stroke / 2, x - 2), mid, p)
-            }
+            if (x > stroke / 2) canvas.drawLine(stroke / 2, mid, maxOf(stroke / 2, x - 2), mid, p)
             if (tall) { p.strokeWidth = 6f; canvas.drawLine(x.coerceIn(3f, w - 3f), 2f, x.coerceIn(3f, w - 3f), h - 2f, p) }
             return out
         }
