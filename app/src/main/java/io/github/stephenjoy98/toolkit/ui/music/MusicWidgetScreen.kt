@@ -54,9 +54,10 @@ fun MusicWidgetScreen(onBack: () -> Unit) = SettingsPage("Music widget", onBack)
         val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_RESUME) access = MusicSession.hasAccess(context) }
         owner.lifecycle.addObserver(obs); onDispose { owner.lifecycle.removeObserver(obs) }
     }
-    // The preview moves with the song, like the widget does.
+    // The preview's bar moves every 5 s (its time is a Chronometer, so it counts every second by itself). Not every
+    // second like the widget: a page that changes that often never goes idle for accessibility services.
     var tick by remember { mutableIntStateOf(0) }
-    LaunchedEffect(now?.playing) { while (now?.playing == true) { delay(MusicSession.TICK_MS); tick++ } }
+    LaunchedEffect(now?.playing) { while (now?.playing == true) { delay(PREVIEW_TICK_MS); tick++ } }
 
     if (!access) {
         Card(shape = RoundedCornerShape(28.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
@@ -134,12 +135,20 @@ fun MusicWidgetScreen(onBack: () -> Unit) = SettingsPage("Music widget", onBack)
     )
 }
 
+/** How often the page's preview redraws its bar while a song plays. */
+private const val PREVIEW_TICK_MS = 5_000L
+
 /** Shows [views] the way a launcher would, inside a 16 dp margin, [heightDp] tall. */
 @Composable
 private fun WidgetPreview(views: android.widget.RemoteViews, heightDp: Int, label: String) {
     AndroidView(
         factory = { ctx -> FrameLayout(ctx).apply { contentDescription = label } },
-        update = { frame -> frame.removeAllViews(); frame.addView(views.apply(frame.context, frame)) },
+        // Same layout as last time: update the views in place (no new views, so no flicker or focus jumps).
+        update = { frame ->
+            val shown = frame.getChildAt(0)
+            if (shown != null && shown.getTag(R.id.m_root) == views.layoutId) views.reapply(frame.context, shown)
+            else { frame.removeAllViews(); frame.addView(views.apply(frame.context, frame).also { it.setTag(R.id.m_root, views.layoutId) }) }
+        },
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(heightDp.dp).clip(RoundedCornerShape(28.dp)),
     )
 }
