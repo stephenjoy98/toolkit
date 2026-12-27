@@ -323,7 +323,7 @@ suite_app() {
     tap desc "Settings"
     tap_scrolling text "Permissions"
     shot 23b-permissions-allowed 3
-    adb shell settings put secure enabled_accessibility_services ""
+    adb shell settings delete secure enabled_accessibility_services > /dev/null  # (put with "" loses the quotes over adb)
     adb shell input keyevent KEYCODE_HOME; sleep 1
     adb shell am start -W -n "$PKG/.ui.MainActivity" > /dev/null
     shot 23c-permissions-turned-off 3
