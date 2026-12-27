@@ -8,6 +8,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -65,7 +67,10 @@ fun WidgetsScreen(onBack: () -> Unit, open: (Page) -> Unit) = SettingsPage("Widg
 private fun WidgetCard(title: String, subtitle: String, new: Boolean, onClick: () -> Unit, preview: @Composable () -> Unit) {
     Surface(
         shape = RoundedCornerShape(28.dp),
-        color = if (new) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+        // A new widget's card is a lighter grey than the others (owner, 2026-12-27: #3A3A3C on dark), not the
+        // near-white primary container, whose light background made the grey description unreadable.
+        color = if (!new) MaterialTheme.colorScheme.surfaceContainer
+            else if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) Color(0xFF3A3A3C) else MaterialTheme.colorScheme.surfaceContainerHighest,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(28.dp)).clickable(onClick = tapped(onClick = onClick)),
     ) {
         Column(Modifier.padding(vertical = 16.dp)) {

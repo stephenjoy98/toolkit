@@ -82,7 +82,7 @@ One **Widgets** tile on the home screen lists Toolkit's home screen widgets, eac
 
 A home screen player for YouTube Music (or whichever app is playing), in Toolkit's Material 3 Expressive look.
 
-- Album art, song, artist, a progress bar, and play/pause, previous and next. The song name stays on one line. Tap the art or the words to open the player.
+- Album art, song, artist, a progress bar, and play/pause, previous and next. The song name stays on one line. Tap anywhere but the buttons to open the player (YouTube Music when nothing plays).
 - **Resizable from 2×1 to 5×2**: 2×1 is the art and play/pause; 3×1 adds the song; 4×1 the bar and skip buttons; 5×1
   the times; two rows give bigger art, a bigger progress bar, the app's name, like and repeat. Layouts switch at
   widths in dp, so each launcher's grid gets the one that fits.
@@ -107,7 +107,10 @@ Today's activity from **Health Connect** (where your phone, watch and fitness ap
   **4×2** is the ring plus a tile per metric; **4×1** is a tile per metric side by side. Resizable from 2×1 to 5×2.
 - **Past the goal** the ring keeps going as a lighter second lap, and the tiles say "127% ✓".
 - It refreshes every 15 minutes when Health Connect allows background reading (Android 14+), and whenever you open
-  Toolkit or tap the widget. Distances follow your region (miles in the US).
+  Toolkit. Distances follow your region (miles in the US).
+- **Tap** it to open the app your steps come from (the one that recorded the most today), or Health Connect.
+- On the round 2×2 with two rings, small curved labels say what each number is: the top one with its unit
+  ("Distance · km"), the bottom one by name; steps are never labelled "steps" twice.
 - **Setup**: the Step counter page asks Health Connect for what the widget shows, previews it at three sizes and has
   **Add to home screen**.
 

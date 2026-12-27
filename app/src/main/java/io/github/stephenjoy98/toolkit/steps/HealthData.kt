@@ -10,6 +10,7 @@ import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.FloorsClimbedRecord
 import androidx.health.connect.client.records.StepsRecord
+import androidx.health.connect.client.records.metadata.DataOrigin
 import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -66,6 +67,29 @@ object HealthData {
         HealthConnectClient.SDK_AVAILABLE -> Availability.AVAILABLE
         HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED -> Availability.NEEDS_INSTALL
         else -> Availability.UNSUPPORTED
+    }
+
+    /** A number out of any of the aggregate metrics (count, length, energy, floors, duration), to compare apps. */
+    private fun amount(x: Any?): Double = when (x) {
+        is Number -> x.toDouble()
+        is androidx.health.connect.client.units.Length -> x.inMeters
+        is androidx.health.connect.client.units.Energy -> x.inKilocalories
+        is java.time.Duration -> x.seconds.toDouble()
+        else -> 0.0
+    }
+
+    private fun launchable(context: Context, pkg: String) = context.packageManager.getLaunchIntentForPackage(pkg) != null
+
+    /**
+     * Where tapping the step counter goes: the app today's numbers came from (the one that wrote the most), else
+     * Health Connect itself (its own app on Android 13 and older, its settings screen on 14+).
+     */
+    fun openSourceIntent(context: Context): android.content.Intent {
+        val pkg = context.getSharedPreferences("steps", Context.MODE_PRIVATE).getString("source", null)
+        pkg?.let { context.packageManager.getLaunchIntentForPackage(it) }?.let { return it }
+        // The library's own constant for this isn't public in 1.1.0; these are the two actions it stands for.
+        return android.content.Intent(if (android.os.Build.VERSION.SDK_INT >= 34) "android.health.connect.action.HEALTH_HOME_SETTINGS"
+            else "androidx.health.ACTION_HEALTH_CONNECT_SETTINGS")
     }
 
     /** The read permission for [m]. */
@@ -137,6 +161,20 @@ object HealthData {
                 StepMetric.ACTIVE -> result[ExerciseSessionRecord.EXERCISE_DURATION_TOTAL]?.toMinutes()?.toDouble()
             }
         }
+        // Which app the numbers come from, for the widget's tap: of the apps that wrote today's data, the one that
+        // gave the most of the first metric (one extra read per app when there are several).
+        val apps = result.dataOrigins.map { it.packageName }.filter { it != context.packageName && launchable(context, it) }
+        val source = if (apps.size <= 1) apps.firstOrNull() else {
+            val first = metrics.first()
+            apps.maxByOrNull { pkg ->
+                runCatching {
+                    val r = HealthConnectClient.getOrCreate(context, PROVIDER)
+                        .aggregate(AggregateRequest(setOf(first), TimeRangeFilter.between(start, end), setOf(DataOrigin(pkg))))
+                    amount(r[first])
+                }.getOrDefault(0.0)
+            }
+        }
+        context.getSharedPreferences("steps", Context.MODE_PRIVATE).edit().putString("source", source).apply()
         val t = Today(day, values, System.currentTimeMillis())
         _today.value = t
         val v = JSONObject().apply { values.forEach { (m, x) -> put(m.key, x ?: JSONObject.NULL) } }

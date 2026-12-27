@@ -101,7 +101,7 @@ model; copy its files and adapt them). Keep them true with every release, alongs
 
 ## Versioning
 
-`gradle.properties` → `appVersion` (currently **1.3.0**). versionCode = MAJOR*10000 + MINOR*100 + PATCH. Build
+`gradle.properties` → `appVersion` (currently **1.3.1**). versionCode = MAJOR*10000 + MINOR*100 + PATCH. Build
 fails without a `## [x.y.z]` CHANGELOG entry. Since 1.0.0 (stable, 2026-12-26: Link cleaner + Video splitter) the update channel defaults to STABLE (BETA before; an explicit choice is kept). Keep README,
 THIRD_PARTY_NOTICES and About `FEATURES` in sync. Signing: `app/signing/dev.keystore` (pkcs12, alias dev, password
 toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
@@ -256,3 +256,9 @@ toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
   Reordering is by toggle order (drag to reorder from the mockup not built). Google Fit / Health screenshots were
   layout ideas only. Smoke suite `steps` (pm grants health permissions; emulator has no data, so "No data yet").
 - `MainActivity` opens any page by key from `--es open <key>` (smoke test: `widgets`, `steps`, `permissions`).
+- 1.3.1 (owner, 2026-12-27): taps open the respective apps: music widget root → player (`openPlayerIntent`, YouTube Music
+  when idle), step widget → `HealthData.openSourceIntent` (prefs "steps" `source` = launchable data origin with the most
+  of the first metric; else Health Connect settings; Toolkit while not set up). Two-ring round widget has curved labels
+  (`ringLabel`: top with unit, bottom name only; no unit where it repeats the name: steps, floors; mockup
+  `v7/ring_labels_mock.png`, top label made smaller). New widget card on the Widgets page = #3A3A3C on dark
+  (owner picked it after mockups at #2B2B2B/#3A3A3C/#4E4E52), surfaceContainerHighest on light.

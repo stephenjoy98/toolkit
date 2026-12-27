@@ -88,15 +88,33 @@ object StepArt {
             ring(c, cx, cy, r * 0.83f, r * 0.153f, a.fraction, ca, p)
             ring(c, cx, cy, r * 0.63f, r * 0.153f, b.fraction, cb, p)
             paint.color = p.inner; c.drawCircle(cx, cy, r * 0.53f, paint)
+            // Small curved labels say what each number is (mockup approved 2026-12-27): the top one with its unit
+            // ("Distance · km"), the bottom one the name alone; steps never get "steps" twice.
+            curved(c, cx, cy, r * 0.42f, ringLabel(a.metric, withUnit = true), text(r * 0.08f, p.variant, Typeface.DEFAULT_BOLD), top = true)
             val big = text(r * 0.29f, ca, Typeface.create("sans-serif-medium", Typeface.BOLD))
-            fitWidth(big, a.number, r * 0.92f)
-            c.drawText(a.number, cx, cy - r * 0.02f, big)
+            fitWidth(big, a.number, r * 0.86f)
+            c.drawText(a.number, cx, cy - r * 0.05f, big)
             val small = text(r * 0.15f, cb, Typeface.DEFAULT_BOLD)
-            val second = if (setUp != null) setUp else if (b.value == null) "No data" else "${b.number} ${b.metric.unit()}"
-            fitWidth(small, second, r * 0.9f)
-            c.drawText(second, cx, cy + r * 0.22f, small)
+            val second = when {
+                setUp != null -> setUp
+                b.value == null -> "No data"
+                b.metric == StepMetric.STEPS || b.metric == StepMetric.FLOORS -> b.number
+                else -> "${b.number} ${b.metric.unit()}"
+            }
+            fitWidth(small, second, r * 0.82f)
+            c.drawText(second, cx, cy + r * 0.2f, small)
+            if (setUp == null) curved(c, cx, cy, r * 0.42f, ringLabel(b.metric, withUnit = false), text(r * 0.095f, p.variant, Typeface.DEFAULT_BOLD), top = false)
         }
         return out
+    }
+
+    /**
+     * A ring label: "Steps", "Distance · km", "Calories · kcal", "Floors", "Active · min". The unit is left out where
+     * it would only repeat the name (steps, floors).
+     */
+    private fun ringLabel(m: StepMetric, withUnit: Boolean): String {
+        val name = if (m == StepMetric.CALORIES) "Calories" else m.short
+        return if (!withUnit || m.unit().equals(name, ignoreCase = true)) name else "$name · ${m.unit()}"
     }
 
     /** One ring: under the goal a track and the done part; past it the full ring plus a lighter second lap. */
