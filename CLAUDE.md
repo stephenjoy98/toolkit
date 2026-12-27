@@ -8,7 +8,7 @@ every release.
 
 **Toolkit**: an Android toolbox app. The user (2026-12-10) picked these tools: Measure, Convert & calculate,
 Light & signal, Time, and tools built on every sensor on the phone, plus a **link cleaner** like linkcleaner.app.
-**One feature at a time, polished before the next** (user's rule). Done: Link cleaner (0.1.0), Video splitter (0.10.0), Music widget (1.1.0). Waiting: Speedometer (mockups A–E sent 2026-12-26, no pick yet). Next: whichever the
+**One feature at a time, polished before the next** (user's rule). Done: Link cleaner (0.1.0), Video splitter (0.10.0), Music widget (1.1.0), Widgets tile + Step counter (1.3.0). Waiting: Speedometer (mockups A–E sent 2026-12-26, no pick yet). Next: whichever the
 user picks; the approved early mockups (scratchpad, may be gone) showed home, all sensors, barometer, level, unit
 converter, stopwatch.
 
@@ -80,7 +80,7 @@ model; copy its files and adapt them). Keep them true with every release, alongs
   "platforms;android-36" "build-tools;36.0.0"`; `local.properties` has `sdk.dir`). `./gradlew --no-daemon -q
   assembleDebug testDebugUnitTest` (~3 min cold).
 - CI runs in parallel (2026-12-24, user: "break down tests into smaller chunks and run in parallel"): `build` (APKs) ‖
-  `unit-tests` ‖ then `emulator` as a matrix of suites `links` / `app` / `video` (one emulator each, `emulator-smoke.sh
+  `unit-tests` ‖ then `emulator` as a matrix of suites `links` / `app` / `video` / `music` / `steps` (one emulator each, `emulator-smoke.sh
   <apk> <version> <out> <suite>`) → `screenshots` merges them onto ci-screenshots (steps.txt has a section per suite;
   logcat-<suite>.txt, run-<suite>.mp4); `publish` (main only) needs build + unit-tests. A new screen's taps go in the
   suite it belongs to, or a new suite (add it to the matrix).
@@ -101,7 +101,7 @@ model; copy its files and adapt them). Keep them true with every release, alongs
 
 ## Versioning
 
-`gradle.properties` → `appVersion` (currently **1.2.0**). versionCode = MAJOR*10000 + MINOR*100 + PATCH. Build
+`gradle.properties` → `appVersion` (currently **1.3.0**). versionCode = MAJOR*10000 + MINOR*100 + PATCH. Build
 fails without a `## [x.y.z]` CHANGELOG entry. Since 1.0.0 (stable, 2026-12-26: Link cleaner + Video splitter) the update channel defaults to STABLE (BETA before; an explicit choice is kept). Keep README,
 THIRD_PARTY_NOTICES and About `FEATURES` in sync. Signing: `app/signing/dev.keystore` (pkcs12, alias dev, password
 toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
@@ -240,3 +240,19 @@ toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
   notifications (asks with POST_NOTIFICATIONS on 13+), accessibility, notification access, install apps, storage on
   8–9 only; at install: internet, vibration). Settings tree row "Permissions" (ic_lock) with the summary. Location
   Ticker still has its own page; moving it onto the shared one is offered, not done.
+
+## Widgets and the step counter (1.3.0, owner 2026-12-27: "Build both, call the tile Widgets")
+
+- Home tile **Widgets** (`ToolGroup.WIDGETS`, `Page.Widgets`, `ui/widgets/WidgetsScreen.kt`) replaced "Music widget":
+  cards with live previews for the YouTube Music widget (`Page.MusicWidget`, title "YouTube Music widget") and the
+  Step counter. NEW until the step counter page is first opened (`StepSettings.tried`).
+- Music widget changes (mockup `v5/widget_fix_mock.png`): no wave (plain bar; "seekbar is not interactive"), repeat in
+  place of dislike via androidx.media `MediaControllerCompat` (framework MediaController has no repeat mode; fallback =
+  custom action named repeat/loop), tall title one line. Debug player is a MediaSessionCompat so repeat shows.
+- Step counter (mockups `sp/steps_mix_mock.png`, `steps_mix_mock2.png` (no pill marker on rings, owner),
+  `steps_exceeded_mock.png`): `steps/` (`StepMetric`, `StepSettings` prefs "steps", `HealthData` (connect-client 1.1.0,
+  aggregate today's totals, cached JSON), `StepArt` (round bitmap), `StepWidget` + `StepRefreshWorker` 15 min) and
+  `ui/widgets/StepCounterScreen.kt` + `HealthRationaleActivity` (+ manifest alias, required by Health Connect).
+  Reordering is by toggle order (drag to reorder from the mockup not built). Google Fit / Health screenshots were
+  layout ideas only. Smoke suite `steps` (pm grants health permissions; emulator has no data, so "No data yet").
+- `MainActivity` opens any page by key from `--es open <key>` (smoke test: `widgets`, `steps`, `permissions`).

@@ -172,7 +172,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [links, app, video, music]
+        suite: [links, app, video, music, steps]
     name: emulator (${{ matrix.suite }})
     steps:
       - uses: actions/checkout@v5

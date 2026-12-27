@@ -4,6 +4,25 @@ Everything that changes in Toolkit, newest first. Versions follow [Semantic Vers
 first number goes up when something you rely on stops working the same way, the second for new features, the
 third for fixes. This file is shown in the app as "What's new" and under About › Changelog.
 
+## [1.3.0]
+
+### Added
+
+- **Step counter widget**: today's steps from Health Connect on your home screen, with up to two more of distance,
+  calories burned, floors climbed and active minutes, each in a colour you pick and with its own daily goal. 2×2 is
+  round (one ring, or a ring each for two), 4×2 adds a tile per item, 4×1 is tiles side by side. Past a goal the ring
+  keeps going as a lighter second lap and the tiles show how far over you are ("127%"). Set it up on the new Step
+  counter page.
+- **Widgets**: one home tile for Toolkit's widgets (the YouTube Music player and the step counter), each with a live
+  preview. It replaces the Music widget tile.
+
+### Changed
+
+- YouTube Music widget: **repeat** in place of dislike: off → the whole queue → this song, like the player's own
+  button, lit while on. The progress bar is a plain line now (it can't be dragged, so the wave suggested something it
+  couldn't do), and a long song name stays on one line so "YouTube Music" under it isn't cut off.
+- Settings › Permissions lists Health Connect on phones that have it.
+
 ## [1.2.0]
 
 ### Added

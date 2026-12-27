@@ -1,13 +1,15 @@
 # Toolkit
 
 An Android toolbox by [@stephenjoy98](https://github.com/stephenjoy98): small, private tools in one Material 3 app.
-Tools arrive one at a time, each finished before the next: the **link cleaner**, the **video splitter** and the
-**music widget** so far.
+Tools arrive one at a time, each finished before the next: the **link cleaner**, the **video splitter** and two
+**widgets** (a YouTube Music player and a step counter) so far.
 Measuring, unit conversion, light and signal, time tools and the phone's sensors come next.
 
 No account, no ads, no analytics. Toolkit has the internet permission only to update the tracker rules, check
 GitHub for app updates and list my other apps. Videos are split on the phone and never uploaded. The music widget
 reads only the music player's controls (through notification access, which it asks for once) and sends nothing anywhere.
+The step counter reads only today's totals from Health Connect, only for what it shows, writes nothing there, and keeps
+the numbers on the phone.
 
 ## Link cleaner
 
@@ -72,23 +74,42 @@ in the Share menu or **Open with** (of several shared videos the first is taken)
   No extra permission is needed because Toolkit made the files (after a reinstall Android no longer counts it as their
   owner, and those parts simply stay).
 
-## Music widget
+## Widgets
+
+One **Widgets** tile on the home screen lists Toolkit's home screen widgets, each with a live preview.
+
+### YouTube Music widget
 
 A home screen player for YouTube Music (or whichever app is playing), in Toolkit's Material 3 Expressive look.
 
-- Album art, song, artist, a progress bar, and play/pause, previous and next. Tap the art or the words to open the player.
+- Album art, song, artist, a progress bar, and play/pause, previous and next. The song name stays on one line. Tap the art or the words to open the player.
 - **Resizable from 2×1 to 5×2**: 2×1 is the art and play/pause; 3×1 adds the song; 4×1 the bar and skip buttons; 5×1
-  the times; two rows give bigger art, a wavy progress bar, the app's name and like buttons. Layouts switch at
+  the times; two rows give bigger art, a bigger progress bar, the app's name, like and repeat. Layouts switch at
   widths in dp, so each launcher's grid gets the one that fits.
 - **Colours**: from the album art while a song plays (can be turned off); Toolkit's theme (and your wallpaper colours,
   if that's on) when nothing plays.
-- **Like and dislike** buttons on two rows (4×2 and bigger), when the player offers them to other apps (there's no standard way
-  to like a song on Android, so it depends on the player).
+- **Like** and **repeat** on two rows (4×2 and bigger). Repeat goes off → the whole queue → this song, like the player's
+  own button; it lights up while on. Both show only when the player offers them to other apps (there's no standard way
+  to like a song on Android, so like depends on the player).
 - **Setup**: the Music widget page asks for notification access once, because Android hands music controls only to
   apps that have it. Toolkit reads no notifications, only the player's song, picture, position and buttons. The page
   shows the widget live and has **Add to home screen**.
-- The time counts every second and the progress bar moves every second while the screen is on; on two rows its wave
-  travels. Home screen widgets can't animate smoothly, so this is a step a second, not a glide.
+- The time counts every second and the progress bar moves every second while the screen is on. The bar only shows
+  where the song is; home screen widgets can't be dragged, so it isn't a seek bar.
+
+### Step counter widget
+
+Today's activity from **Health Connect** (where your phone, watch and fitness apps put it), in your colours.
+
+- Pick **one to three** of steps, distance, calories burned, floors climbed and active minutes, in the order you like,
+  each with its own colour (12 to choose from) and daily goal. Defaults: steps in blue (8,000), distance in green.
+- **2×2** is round: one metric gets a ring with its name curved along the top; two get a ring each, the first outside.
+  **4×2** is the ring plus a tile per metric; **4×1** is a tile per metric side by side. Resizable from 2×1 to 5×2.
+- **Past the goal** the ring keeps going as a lighter second lap, and the tiles say "127% ✓".
+- It refreshes every 15 minutes when Health Connect allows background reading (Android 14+), and whenever you open
+  Toolkit or tap the widget. Distances follow your region (miles in the US).
+- **Setup**: the Step counter page asks Health Connect for what the widget shows, previews it at three sizes and has
+  **Add to home screen**.
 
 ## Everything else
 
@@ -99,7 +120,7 @@ A home screen player for YouTube Music (or whichever app is playing), in Toolkit
 - Updates from GitHub releases (stable, stable features only, or beta), and a list of my other apps on the About
   page.
 - **Settings**: one short page of sections, each with a page of its own, in the same order in all my apps: Look and feel,
-  Link cleaner, Video splitter, Updates, About. The music widget's settings are on its own page.
+  Link cleaner, Video splitter, Updates, About. Each widget's settings are on its own page under Widgets.
 - **Permissions** (Settings › Permissions): every permission Toolkit has, what it's for, and whether it's allowed, not
   allowed yet, or turned off after being allowed; a tap opens Android's dialog or settings for it.
 - **Dock**: a floating dock at the bottom, the same in all my apps: Tools · Settings.

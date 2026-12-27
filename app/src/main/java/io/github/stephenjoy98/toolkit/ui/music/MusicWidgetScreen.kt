@@ -37,7 +37,7 @@ import kotlinx.coroutines.delay
  * "Add to home screen", and holds the widget's settings.
  */
 @Composable
-fun MusicWidgetScreen(onBack: () -> Unit) = SettingsPage("Music widget", onBack) {
+fun MusicWidgetScreen(onBack: () -> Unit) = SettingsPage("YouTube Music widget", onBack) {
     val context = LocalContext.current
     val now by MusicSession.nowPlaying.collectAsStateWithLifecycle()
     val connected by MusicSession.connected.collectAsStateWithLifecycle()
@@ -124,12 +124,12 @@ fun MusicWidgetScreen(onBack: () -> Unit) = SettingsPage("Music widget", onBack)
                 checked = artColours, onChecked = { MusicSettings.setArtColours(context, it) })
         }
         tile {
-            SettingRow(R.drawable.ic_thumb_up, "Like buttons", "On 4×2 and bigger, if the player offers them",
+            SettingRow(R.drawable.ic_thumb_up, "Like and repeat", "On 4×2 and bigger, if the player offers them",
                 checked = likes, onChecked = { MusicSettings.setLikes(context, it) })
         }
     }
     Text(
-        "The widget follows Toolkit's Theme and \"Colours from wallpaper\" when nothing is playing. Its progress bar moves every few seconds while the screen is on.",
+        "The widget follows Toolkit's Theme and \"Colours from wallpaper\" when nothing is playing. Its progress bar moves every second while the screen is on.",
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(horizontal = 28.dp, vertical = 10.dp),
     )
@@ -138,9 +138,14 @@ fun MusicWidgetScreen(onBack: () -> Unit) = SettingsPage("Music widget", onBack)
 /** How often the page's preview redraws its bar while a song plays. */
 private const val PREVIEW_TICK_MS = 5_000L
 
-/** Shows [views] the way a launcher would, inside a 16 dp margin, [heightDp] tall. */
+/** The width (dp) a [WidgetPreview] really gets: the screen minus its margins and [extraMarginDp], so the widget draws the layout that fits. */
 @Composable
-private fun WidgetPreview(views: android.widget.RemoteViews, heightDp: Int, label: String) {
+fun previewWidthDp(extraMarginDp: Int = 0): Float = (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp - 32 - extraMarginDp).toFloat()
+
+/** Shows [views] the way a launcher would, inside a 16 dp margin, [heightDp] tall. Also used by the Widgets pages. */
+
+@Composable
+fun WidgetPreview(views: android.widget.RemoteViews, heightDp: Int, label: String) {
     AndroidView(
         factory = { ctx -> FrameLayout(ctx).apply { contentDescription = label } },
         // Same layout as last time: update the views in place (no new views, so no flicker or focus jumps).

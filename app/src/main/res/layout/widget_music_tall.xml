@@ -11,7 +11,7 @@
             <LinearLayout android:id="@+id/m_text" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
                 android:layout_marginStart="14dp" android:layout_marginTop="4dp" android:orientation="vertical">
                 <TextView android:id="@+id/m_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="19sp"
-                    android:fontFamily="sans-serif-medium" android:maxLines="2" android:ellipsize="end" />
+                    android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" />
                 <TextView android:id="@+id/m_artist" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="15sp"
                     android:layout_marginTop="2dp" android:maxLines="1" android:ellipsize="end" />
                 <TextView android:id="@+id/m_app" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="13sp"
@@ -47,9 +47,9 @@
             <ImageView android:id="@+id/m_next_ic" android:layout_width="24dp" android:layout_height="24dp" android:layout_gravity="center" android:src="@drawable/ic_skip_next" android:importantForAccessibility="no" />
         </FrameLayout>
         <FrameLayout android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
-        <FrameLayout android:id="@+id/m_down" android:foreground="@drawable/widget_ripple_circle" android:layout_width="44dp" android:layout_height="44dp" android:layout_marginStart="0dp" android:layout_marginEnd="0dp" android:contentDescription="down">
-            <ImageView android:id="@+id/m_down_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/widget_shape_circle" android:importantForAccessibility="no" />
-            <ImageView android:id="@+id/m_down_ic" android:layout_width="24dp" android:layout_height="24dp" android:layout_gravity="center" android:src="@drawable/ic_thumb_down_off_alt" android:importantForAccessibility="no" />
+        <FrameLayout android:id="@+id/m_repeat" android:foreground="@drawable/widget_ripple_circle" android:layout_width="44dp" android:layout_height="44dp" android:layout_marginStart="0dp" android:layout_marginEnd="0dp" android:contentDescription="repeat">
+            <ImageView android:id="@+id/m_repeat_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/widget_shape_circle" android:importantForAccessibility="no" />
+            <ImageView android:id="@+id/m_repeat_ic" android:layout_width="24dp" android:layout_height="24dp" android:layout_gravity="center" android:src="@drawable/ic_repeat" android:importantForAccessibility="no" />
         </FrameLayout>
         <FrameLayout android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
         </LinearLayout>
