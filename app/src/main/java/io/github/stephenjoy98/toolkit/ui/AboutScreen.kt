@@ -75,6 +75,7 @@ import io.github.stephenjoy98.common.about.*
 private val FEATURES = listOf(
     R.drawable.ic_cleaning_services to "Link cleaner: removes trackers from links as you copy them (utm_ tags, fbclid, share IDs, affiliate tags), so what you paste is clean",
     R.drawable.ic_content_cut to "Video splitter: split a video at markers you place on its timeline, or into equal parts of any length, on the phone",
+    R.drawable.ic_lock to "Permissions page: what Toolkit is allowed to do, what for, and what you turned off",
     R.drawable.ic_library_music to "Music widget: a home screen player for YouTube Music, resizable from 2×1 to 5×2, coloured from the album art",
     R.drawable.ic_insights to "Your recap of links cleaned by week, month, quarter or year: top sites, top trackers and the kinds of trackers",
     R.drawable.ic_link_off to "Unwraps redirect links (Google, Facebook…) and can expand short links",

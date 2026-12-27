@@ -4,6 +4,16 @@ Everything that changes in Toolkit, newest first. Versions follow [Semantic Vers
 first number goes up when something you rely on stops working the same way, the second for new features, the
 third for fixes. This file is shown in the app as "What's new" and under About › Changelog.
 
+## [1.2.0]
+
+### Added
+
+- **Settings › Permissions**: everything Toolkit can be allowed to do, what each is for, and where it stands:
+  **Allowed**, **Not allowed yet**, or **Turned off** (allowed once, then taken back). Notifications, accessibility
+  (the link cleaner's clean as you copy), notification access (the music widget) and installing apps (updates), plus
+  the ones Android gives at install. Tap one to allow it or change it in Android's settings. The Settings row sums it
+  up ("4 allowed · 1 not yet"). It's the same page my other apps will use.
+
 ## [1.1.2]
 
 ### Changed

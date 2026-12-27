@@ -286,6 +286,10 @@ suite_app() {
     tap text "Dark"
     sleep 1
     back
+    # 1.2.0 Settings › Permissions (app-common's layout): what Toolkit may do, before anything is allowed.
+    tap_scrolling text "Permissions"
+    shot 21b-permissions 3
+    back
     tap_scrolling text "About Toolkit"
     shot 20-about 4
     adb shell input swipe 540 1700 540 400 300
@@ -314,6 +318,17 @@ suite_app() {
     adb shell am start -W -n "$PKG/.ui.MainActivity" > /dev/null
     tap text "Link cleaner"
     shot 23-after-copy 3
+    back
+    # Permissions again: Accessibility is allowed now; switched off, it reads "Turned off" (allowed once, taken back).
+    tap desc "Settings"
+    tap_scrolling text "Permissions"
+    shot 23b-permissions-allowed 3
+    adb shell settings put secure enabled_accessibility_services ""
+    adb shell input keyevent KEYCODE_HOME; sleep 1
+    adb shell am start -W -n "$PKG/.ui.MainActivity" > /dev/null
+    shot 23c-permissions-turned-off 3
+    centre_of "Turned off" | grep -q . && note "permissions: accessibility reads Turned off" || note "MISSING Turned off on the Permissions page"
+    back
     back
 
     # 1.x (2026-12-22): the winter switch, then What's new after an update (short, then all the notes). Pretends the
