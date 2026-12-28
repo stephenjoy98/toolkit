@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.toolkit.ui.links
 
+import io.github.stephenjoy98.common.ui.AppTextField
 import io.github.stephenjoy98.common.haptics.*
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
@@ -33,8 +34,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -280,12 +279,12 @@ private fun TestField() {
         value = if (text.isBlank()) null else withContext(Dispatchers.Default) { RulesStore.cleaner(context).cleanText(text, options) }
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        TextField(
+        AppTextField(
             value = text,
             onValueChange = { text = it },
-            placeholder = { Text("Paste or type a link to test") },
-            leadingIcon = { MaterialIcon(R.drawable.ic_link, null) },
-            trailingIcon = {
+            hint = "Paste or type a link to test",
+            icon = R.drawable.ic_link,
+            end = {
                 if (text.isEmpty()) {
                     TipIconButton(R.drawable.ic_content_paste, "Paste", {
                         val cm = context.getSystemService(android.content.ClipboardManager::class.java)
@@ -296,12 +295,6 @@ private fun TestField() {
                 }
             },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
-            shape = RoundedCornerShape(28.dp),
-            colors = TextFieldDefaults.colors(
-                focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
-                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            ),
             modifier = Modifier.fillMaxWidth(),
         )
         result?.let { r ->
