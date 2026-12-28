@@ -20,6 +20,10 @@ third for fixes. This file is shown in the app as "What's new" and under About â
 - **Vibrations feel clearer**: good news rises, bad news is heavy, and phones without fine vibration get short clicks instead of a
   buzz.
 
+### Fixed
+
+- **A page opened from a widget or a notification** opens even when Android restarts Toolkit's screen while it's still starting.
+
 ## [1.3.4] - 2026-12-28
 
 ### Changed

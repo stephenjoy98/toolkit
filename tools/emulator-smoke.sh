@@ -531,7 +531,8 @@ suite_music() {
     shot 61-music-playing 4
     adb logcat -d -s MusicSession | tail -1 | sed 's/^/logcat: /' >> "$NOTES"
     tap desc "Pause"
-    sleep 2
+    # A slow emulator can take a while to pass the tap on.
+    for _ in 1 2 3 4 5; do sleep 2; adb logcat -d -s DebugMedia | grep -q "paused" && break; done
     adb logcat -d -s DebugMedia | grep -q "paused" && note "widget pause: reached the player" || note "MISSING widget pause in the player's log"
     shot 62-music-paused 2
     tap desc "Next"
