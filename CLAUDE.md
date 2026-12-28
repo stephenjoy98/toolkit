@@ -67,6 +67,11 @@ model; copy its files and adapt them). Keep them true with every release, alongs
   `tapped { }` / `tapped(Haptic.X) { }` / `switched { }` on every control, `Haptics.play(Haptic.X)` for outcomes
   (CONFIRM copied/updated, REJECT nothing to clean/failed/cleared, WARNING before a destructive question, DONE);
   never wrap `SettingRow`/About parts (they buzz already).
+- **Newer shared rules (2026-12-28, details in app-common's CLAUDE.md and docs/)**: every text box is app-common's
+  `AppTextField` and every search bar its `SearchField`, never a bare `OutlinedTextField` (Toolkit since 1.3.4); haptics
+  follow app-common's [docs/HAPTICS.md](app-common/docs/HAPTICS.md) (read it before adding a control: `slid`/`rememberNotches`
+  for drags, `GRAB`/`DROP`, rising CONFIRM/DONE); click handlers are lambdas (`tapped { save() }`, never `::save`); a
+  release's notes go in app-common's `UpdateNotes` box (replaces `notesText`, not done here yet).
 - Change shared things **in app-common** (never fork a copy into an app): edit, build, push its `main`, then in each
   app `git submodule update --remote app-common`, build, commit (version + CHANGELOG if people will see it). Keep its
   API stable (new parameters get defaults). The app keeps only its own bits: a thin `ui/Theme.kt` that feeds its prefs
@@ -84,6 +89,8 @@ model; copy its files and adapt them). Keep them true with every release, alongs
   <apk> <version> <out> <suite>`) → `screenshots` merges them onto ci-screenshots (steps.txt has a section per suite;
   logcat-<suite>.txt, run-<suite>.mp4); `publish` (main only) needs build + unit-tests. A new screen's taps go in the
   suite it belongs to, or a new suite (add it to the matrix).
+  One job named `emulator` (`emulator-passed`, since PR #22, app-common docs/CI.md) passes only when every suite did, because
+  main's protection rule asks for checks named exactly `build` and `emulator`.
   Also (user: "Try all six"): emulator snapshot cached (`actions/cache` key `avd-34-…-v1`, made once, then
   `-no-snapshot-save`); Gradle build + configuration cache + parallel in gradle.properties (clean rebuild 54 s → 8 s
   locally); branches build only `assembleDebug`, main adds `assembleRelease`; pushes touching only *.md / docs/ /
@@ -93,9 +100,12 @@ model; copy its files and adapt them). Keep them true with every release, alongs
   taps through home grid/list, Link cleaner, recap, kind page, settings, About; Community recap and the opt-in sheet (declined)) and pushes results to
   the **`ci-screenshots`** branch: look at them before saying a change works. Keep tap labels in sync.
 - Server: `cd server && npm run check && npm test`.
-- Progress in chat (user, 2026-12-24: "Show me the progress bar on every update and how long it will take"): every
-  update in chat starts with a 16-block bar, the percentage and the time left, e.g. `▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱ 57% · about 4 min
-  left`, then a line per job (`python3 -I app-common/tools/ci_progress.py stephenjoy98/toolkit <branch>`).
+- Progress in chat (user, 2026-12-24, "Show me the progress bar on every update and how long it will take"; 20 blocks on a
+  background and the owner's own time zone since 2026-12-28, app-common CLAUDE.md and ~/.claude/CLAUDE.md): every update in
+  chat starts with a bar of 20 blocks (5% each) in backticks, the percentage, the time left and the finish time in
+  America/Vancouver, never UTC, e.g. `▰▰▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱▱▱` 57% · about 4 min left (done ~8:31 AM), then a line per job
+  (✓ done, … running, ✗ failed): `TZ=America/Vancouver python3 -I app-common/tools/ci_progress.py stephenjoy98/toolkit
+  <commit or branch>`. For local work, estimate the share yourself and still show the bar.
 - Icons live in app-common (`tools/make_icons.py` there). Launcher icon = Material filled "handyman" in
   `ic_launcher_foreground/monochrome.xml` (stays in the app).
 
