@@ -256,6 +256,7 @@ private fun LastCopied(entry: HistoryEntry) {
                                 RulesStore.cleaner(context).cleanText(entry.original, LinkSettings.options.value).cleaned
                             }
                             ClipboardCleaner.write(context, fixed)
+                            Haptics.play(Haptic.CONFIRM)
                             Toast.makeText(context, "Parameters kept on ${entry.site} · link copied", Toast.LENGTH_SHORT).show()
                         }
                     }) {

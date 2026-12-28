@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.toolkit.ui.video
 
+import io.github.stephenjoy98.common.haptics.Haptics
 import androidx.compose.runtime.withFrameNanos
 import android.Manifest
 import android.content.Intent
@@ -121,6 +122,7 @@ fun VideoSplitterScreen(onBack: () -> Unit, open: (Page) -> Unit) {
             val loaded = VideoInfo.load(context, picked)
             if (loaded == null) {
                 VideoSettings.forgetRecent(picked)
+                Haptics.play(Haptic.REJECT)
                 snackbar.showSnackbar("Toolkit can't open that video")
             } else {
                 info = loaded

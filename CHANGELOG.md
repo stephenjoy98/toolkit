@@ -4,16 +4,32 @@ Everything that changes in Toolkit, newest first. Versions follow [Semantic Vers
 first number goes up when something you rely on stops working the same way, the second for new features, the
 third for fixes. This file is shown in the app as "What's new" and under About › Changelog.
 
-## [1.3.5] - 2026-12-28
+## [1.4.1] - 2026-12-28
 
 ### Changed
 
-- **Update notes in a box of their own**, with a background and a scrollbar that shows when there's more to read, on the
-  Updates page and the update card. The same in all my apps.
-- **You feel more of what you do**: the update download ticks as it fills; moving through a video on the Video splitter's
-  timeline ticks along the way and knocks at either end, and a marker you drag is felt as you pick it up and let it go.
-  Holding −1 s or +1 s now gives a soft tick each step.
-- Winter snow on cards now slides and falls off when you tilt the phone, and piles up more smoothly.
+- **Downloading an update ticks** as the bar fills, on the Updates page and the update card.
+- Video splitter: holding **−1 s** or **+1 s** gives a soft tick each step instead of a firmer one.
+
+## [1.4.0] - 2026-12-28
+
+### Added
+
+- **A timeline you can feel** in Video splitter: soft ticks as you drag along it, and a click when you pick up a marker and let
+  it go.
+- **More to feel**: choosing which updates to get, keeping a site's parameters, and a video that can't be opened.
+
+### Changed
+
+- **The winter snow behaves like snow**: it falls where the phone tilts and piles up slowly on the cards. Tilt the phone far and
+  part of it slides along the card while part crumbles and falls; tilt the other way and it all turns round.
+- **What's new in an update is easier to read**: the notes have a box of their own with a scrollbar.
+- **Vibrations feel clearer**: good news rises, bad news is heavy, and phones without fine vibration get short clicks instead of a
+  buzz.
+
+### Fixed
+
+- **A page opened from a widget or a notification** opens even when Android restarts Toolkit's screen while it's still starting.
 
 ## [1.3.4] - 2026-12-28
 

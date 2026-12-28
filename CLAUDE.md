@@ -71,8 +71,8 @@ model; copy its files and adapt them). Keep them true with every release, alongs
   `AppTextField` and every search bar its `SearchField`, never a bare `OutlinedTextField` (Toolkit since 1.3.4); haptics
   follow app-common's [docs/HAPTICS.md](app-common/docs/HAPTICS.md) (read it before adding a control: `slid`/`rememberNotches`
   for drags, `GRAB`/`DROP`, rising CONFIRM/DONE); click handlers are lambdas (`tapped { save() }`, never `::save`); a
-  release's notes go in app-common's `UpdateNotes` box (Toolkit since 1.3.5; `notesText` is gone). `MaterialIcon`,
-  `TipIconButton`, `WideAlertDialog` and `EmptyState` come from app-common's `ui/Basics.kt` since 1.3.5 (import
+  release's notes go in app-common's `UpdateNotes` box (Toolkit since 1.4.0; `notesText` is gone). `MaterialIcon`,
+  `TipIconButton`, `WideAlertDialog` and `EmptyState` come from app-common's `ui/Basics.kt` since 1.4.1 (import
   `io.github.stephenjoy98.common.ui.<name>`); `ui/Common.kt` keeps only `BackButton`, `PageScaffold`, `SectionHeader`.
 - Change shared things **in app-common** (never fork a copy into an app): edit, build, push its `main`, then in each
   app `git submodule update --remote app-common`, build, commit (version + CHANGELOG if people will see it). Keep its
@@ -113,7 +113,7 @@ model; copy its files and adapt them). Keep them true with every release, alongs
 
 ## Versioning
 
-`gradle.properties` → `appVersion` (currently **1.3.5**). versionCode = MAJOR*10000 + MINOR*100 + PATCH. Build
+`gradle.properties` → `appVersion` (currently **1.4.1**). versionCode = MAJOR*10000 + MINOR*100 + PATCH. Build
 fails without a `## [x.y.z]` CHANGELOG entry. Since 1.0.0 (stable, 2026-12-26: Link cleaner + Video splitter) the update channel defaults to STABLE (BETA before; an explicit choice is kept). Keep README,
 THIRD_PARTY_NOTICES and About `FEATURES` in sync. Signing: `app/signing/dev.keystore` (pkcs12, alias dev, password
 toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
@@ -277,3 +277,6 @@ toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
 - 1.3.3 (owner: "open google health instead of google fit as fit is being deprecated"): `openSourceIntent` maps Google Fit
   (`com.google.android.apps.fitness`) and "no source" to Google Health (`com.fitbit.FitbitMobile`, the Fitbit app's
   package, kept after the 2026 rename) when installed.
+- **1.4.0 (user, 2026-12-28)**: app-common's snow that piles up, slides, falls and turns with the phone; `UpdateNotes` for an update's
+  notes (`notesText` is gone); its haptics by Google's guides (its docs/HAPTICS.md: read it before adding a control). Gaps
+  filled here: `VideoTimeline` (notches across what is seen, GRAB/DROP for a marker), the update frequency and two outcomes.

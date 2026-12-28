@@ -29,7 +29,7 @@ receiver, declared in the library's manifest), `ui.SwipeSnackbarHost` and all `R
 (`android.nonTransitiveRClass=false` merges them into Toolkit's `R`). Change them there, not here: see
 app-common's README. After cloning run `git submodule update --init`.
 
-Small building blocks come from app-common's `ui/Basics.kt` too (since 1.3.5): `MaterialIcon`, `TipIconButton`,
+Small building blocks come from app-common's `ui/Basics.kt` too (since 1.4.1): `MaterialIcon`, `TipIconButton`,
 `WideAlertDialog` and `EmptyState`; import them from `io.github.stephenjoy98.common.ui`. Toolkit's own `ui/Common.kt`
 keeps only `BackButton`, `PageScaffold` and `SectionHeader`. A release's notes (Updates page and update sheet) are drawn
 by app-common's `UpdateNotes`, and the download bar there has `ProgressHaptics`.
@@ -39,8 +39,8 @@ segmented buttons and radio rows; `tapped(Haptic.CONFIRM)` where the tap copies 
 and outcomes `Haptics.play(…)` (CleanActivity: CONFIRM when a link was cleaned, REJECT when there was none; rules
 updated or not; Clear history WARNING then REJECT). `SettingRow` and the About parts buzz by themselves. There's
 no switch: it follows the phone's touch feedback setting.
-Drags follow app-common's docs/HAPTICS.md: the Video splitter's timeline has `rememberNotches(20)` (a STEP each
-twentieth of the video while scrubbing or moving a marker, EDGE at either end), GRAB when a marker starts to move and DROP
+Drags follow app-common's docs/HAPTICS.md: the Video splitter's timeline has `rememberNotches(20)` across what is seen (a STEP
+each twentieth of the strip while scrubbing or moving a marker, EDGE at either end, as far apart however far it's zoomed), GRAB when a marker starts to move and DROP
 when it's let go; the −1 s / +1 s buttons play STEP on every step, held or not.
 
 ## Pages
