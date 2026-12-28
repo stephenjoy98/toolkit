@@ -1,5 +1,8 @@
 package io.github.stephenjoy98.toolkit.ui.video
 
+import io.github.stephenjoy98.common.haptics.rememberNotches
+import io.github.stephenjoy98.common.haptics.rememberHaptic
+import io.github.stephenjoy98.common.haptics.Haptic
 import android.graphics.Bitmap
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -114,6 +117,9 @@ fun VideoTimeline(
     val cutsNow by rememberUpdatedState(cuts)
     val selectedNow by rememberUpdatedState(selected)
     val dur = durationMs.coerceAtLeast(1)
+    val haptic = rememberHaptic()
+    // Notches across the timeline as it's seen, so they're as far apart under the finger however far it's zoomed in.
+    val felt = rememberNotches(20)
     // Zoom far enough that about 5 seconds fill the width, so a marker can be put on the second.
     val maxScale = (dur / 5000f).coerceAtLeast(1f)
 
@@ -130,6 +136,7 @@ fun VideoTimeline(
                 val startX = down.position.x
                 val grabbed = if (interactive) selectedNow?.takeIf { s -> cutsNow.getOrNull(s)?.let { abs(xOf(it) - startX) < touch } == true } else null
                 var moved = false
+                felt.reset()
                 var multi = false
                 while (true) {
                     val event = awaitPointerEvent(PointerEventPass.Main)
@@ -145,7 +152,10 @@ fun VideoTimeline(
                         event.changes.forEach { it.consume() }
                     } else if (!multi) {
                         val ch = pressed.first()
-                        if (abs(ch.position.x - startX) > viewConfiguration.touchSlop) moved = true
+                        if (!moved && abs(ch.position.x - startX) > viewConfiguration.touchSlop) {
+                            moved = true
+                            if (grabbed != null) haptic(Haptic.GRAB)
+                        }
                         if (moved && ch.positionChanged()) {
                             // Dragging past an edge while zoomed scrolls the window along.
                             if (zoom.scale > 1f) {
@@ -153,11 +163,13 @@ fun VideoTimeline(
                                 if (ch.position.x < edge) zoom.pan(0.01f) else if (ch.position.x > size.width - edge) zoom.pan(-0.01f)
                             }
                             val t = timeAt(ch.position.x)
+                            felt.at(ch.position.x / size.width)
                             if (grabbed != null) onMoveCut(grabbed, t) else onSeek(t)
                             ch.consume()
                         }
                     }
                 }
+                if (moved && grabbed != null) haptic(Haptic.DROP)
                 if (!moved && !multi) {
                     val near = if (interactive && down.position.y < flagTop + stripHeight.toPx()) cutNear(startX) else null
                     if (near != null) onSelect(if (near == selectedNow) null else near)

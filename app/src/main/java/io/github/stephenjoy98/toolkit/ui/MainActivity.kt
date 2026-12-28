@@ -163,7 +163,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null) requested.value = takeSharedVideo(intent) ?: intent?.getStringExtra(EXTRA_OPEN)
+        requested.value = if (savedInstanceState == null) takeSharedVideo(intent) ?: intent?.getStringExtra(EXTRA_OPEN)
+            else savedInstanceState.getString(STATE_REQUESTED)
         setContent {
             ToolkitTheme {
                 Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
@@ -173,6 +174,15 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    /**
+     * Keeps a page that was asked for but not opened yet: Android can recreate the activity (a configuration change)
+     * before the first page is drawn on a slow start, and the request would be lost.
+     */
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        requested.value?.let { outState.putString(STATE_REQUESTED, it) }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -251,6 +261,7 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_OPEN = "open"
+        private const val STATE_REQUESTED = "requested"
         const val OPEN_LINKS = "links"
         const val OPEN_UPDATES = "updates"
         const val OPEN_VIDEO = "video"
