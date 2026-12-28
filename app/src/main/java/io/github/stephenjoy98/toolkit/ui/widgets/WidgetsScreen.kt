@@ -23,7 +23,7 @@ import io.github.stephenjoy98.toolkit.music.WidgetSize
 import io.github.stephenjoy98.toolkit.steps.HealthData
 import io.github.stephenjoy98.toolkit.steps.StepSettings
 import io.github.stephenjoy98.toolkit.steps.StepWidget
-import io.github.stephenjoy98.toolkit.ui.MaterialIcon
+import io.github.stephenjoy98.common.ui.MaterialIcon
 import io.github.stephenjoy98.toolkit.ui.Page
 import io.github.stephenjoy98.toolkit.ui.SettingsPage
 import io.github.stephenjoy98.toolkit.ui.music.WidgetPreview

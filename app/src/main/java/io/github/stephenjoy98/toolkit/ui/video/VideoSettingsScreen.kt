@@ -22,7 +22,7 @@ import io.github.stephenjoy98.common.settings.SettingsGroup
 import io.github.stephenjoy98.common.ui.ConnectedButtonGroup
 import io.github.stephenjoy98.toolkit.R
 import io.github.stephenjoy98.toolkit.ui.SettingsPage
-import io.github.stephenjoy98.toolkit.ui.WideAlertDialog
+import io.github.stephenjoy98.common.ui.WideAlertDialog
 import io.github.stephenjoy98.toolkit.video.*
 
 /**

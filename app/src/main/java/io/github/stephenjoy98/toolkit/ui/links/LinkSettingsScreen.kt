@@ -4,7 +4,7 @@ import io.github.stephenjoy98.common.ui.fieldColor
 import io.github.stephenjoy98.common.ui.AppTextField
 import io.github.stephenjoy98.toolkit.ui.SettingsPage
 import io.github.stephenjoy98.common.haptics.*
-import io.github.stephenjoy98.toolkit.ui.MaterialIcon
+import io.github.stephenjoy98.common.ui.MaterialIcon
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Spacer
 import android.widget.Toast
@@ -43,11 +43,11 @@ import io.github.stephenjoy98.toolkit.links.LinkStore
 import io.github.stephenjoy98.toolkit.links.RulesStore
 import io.github.stephenjoy98.toolkit.links.RulesUpdateWorker
 import io.github.stephenjoy98.toolkit.ui.ChoiceDialog
-import io.github.stephenjoy98.toolkit.ui.EmptyState
+import io.github.stephenjoy98.common.ui.EmptyState
 import io.github.stephenjoy98.toolkit.ui.Page
 import io.github.stephenjoy98.toolkit.ui.PageScaffold
 import androidx.compose.foundation.layout.height
-import io.github.stephenjoy98.toolkit.ui.WideAlertDialog
+import io.github.stephenjoy98.common.ui.WideAlertDialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -332,7 +332,7 @@ private fun ChipEditor(title: String, hint: String, body: String, values: Set<St
             androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 values.sorted().forEach { v ->
                     InputChip(selected = false, onClick = tapped(Haptic.SELECT) { onChange(values - v) }, label = { Text(v) },
-                        trailingIcon = { io.github.stephenjoy98.toolkit.ui.MaterialIcon(R.drawable.ic_close, "Remove $v") })
+                        trailingIcon = { io.github.stephenjoy98.common.ui.MaterialIcon(R.drawable.ic_close, "Remove $v") })
                 }
             }
             if (values.isEmpty()) Text("None yet", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

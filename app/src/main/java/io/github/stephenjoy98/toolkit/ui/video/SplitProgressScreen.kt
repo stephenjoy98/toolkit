@@ -27,8 +27,8 @@ import io.github.stephenjoy98.common.ui.WavyCircularProgress
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import io.github.stephenjoy98.toolkit.R
-import io.github.stephenjoy98.toolkit.ui.MaterialIcon
-import io.github.stephenjoy98.toolkit.ui.TipIconButton
+import io.github.stephenjoy98.common.ui.MaterialIcon
+import io.github.stephenjoy98.common.ui.TipIconButton
 import io.github.stephenjoy98.toolkit.video.*
 
 /** Green for the "saved" tick on Done (the same green as the mockup; generated content colours aren't themed). */

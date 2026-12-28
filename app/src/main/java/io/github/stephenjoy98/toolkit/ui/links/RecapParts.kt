@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.stephenjoy98.toolkit.R
 import io.github.stephenjoy98.toolkit.links.TrackerKind
-import io.github.stephenjoy98.toolkit.ui.TipIconButton
+import io.github.stephenjoy98.common.ui.TipIconButton
 import io.github.stephenjoy98.toolkit.ui.isDarkTheme
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -206,7 +206,7 @@ fun KindRow(kind: TrackerKind, count: Long, total: Long, onClick: (() -> Unit)?)
             Text(percent(count, total), style = MaterialTheme.typography.bodyLarge)
             Text(count.toString(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if (onClick != null) io.github.stephenjoy98.toolkit.ui.MaterialIcon(R.drawable.ic_chevron_right, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (onClick != null) io.github.stephenjoy98.common.ui.MaterialIcon(R.drawable.ic_chevron_right, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
