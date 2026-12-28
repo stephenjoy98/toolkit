@@ -47,8 +47,8 @@ import io.github.stephenjoy98.toolkit.links.CommunityUploadWorker
 import io.github.stephenjoy98.toolkit.links.LinkSettings
 import io.github.stephenjoy98.toolkit.links.LinkStore
 import io.github.stephenjoy98.toolkit.links.TrackerKind
-import io.github.stephenjoy98.toolkit.ui.EmptyState
-import io.github.stephenjoy98.toolkit.ui.MaterialIcon
+import io.github.stephenjoy98.common.ui.EmptyState
+import io.github.stephenjoy98.common.ui.MaterialIcon
 import io.github.stephenjoy98.toolkit.ui.PageScaffold
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

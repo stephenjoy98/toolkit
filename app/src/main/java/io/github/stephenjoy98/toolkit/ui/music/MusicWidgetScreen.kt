@@ -27,7 +27,7 @@ import io.github.stephenjoy98.common.ui.ConnectedButtonGroup
 import io.github.stephenjoy98.toolkit.R
 import io.github.stephenjoy98.toolkit.data.Prefs
 import io.github.stephenjoy98.toolkit.music.*
-import io.github.stephenjoy98.toolkit.ui.MaterialIcon
+import io.github.stephenjoy98.common.ui.MaterialIcon
 import io.github.stephenjoy98.toolkit.ui.SettingsPage
 import kotlinx.coroutines.delay
 

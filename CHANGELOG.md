@@ -4,6 +4,13 @@ Everything that changes in Toolkit, newest first. Versions follow [Semantic Vers
 first number goes up when something you rely on stops working the same way, the second for new features, the
 third for fixes. This file is shown in the app as "What's new" and under About › Changelog.
 
+## [1.4.1] - 2026-12-28
+
+### Changed
+
+- **Downloading an update ticks** as the bar fills, on the Updates page and the update card.
+- Video splitter: holding **−1 s** or **+1 s** gives a soft tick each step instead of a firmer one.
+
 ## [1.4.0] - 2026-12-28
 
 ### Added

@@ -67,11 +67,11 @@ import io.github.stephenjoy98.toolkit.links.LinkSettings
 import io.github.stephenjoy98.toolkit.links.LinkStore
 import io.github.stephenjoy98.toolkit.links.RulesStore
 import io.github.stephenjoy98.toolkit.links.UrlParts
-import io.github.stephenjoy98.toolkit.ui.MaterialIcon
+import io.github.stephenjoy98.common.ui.MaterialIcon
 import io.github.stephenjoy98.toolkit.ui.Page
 import io.github.stephenjoy98.toolkit.ui.PageScaffold
-import io.github.stephenjoy98.toolkit.ui.TipIconButton
-import io.github.stephenjoy98.toolkit.ui.WideAlertDialog
+import io.github.stephenjoy98.common.ui.TipIconButton
+import io.github.stephenjoy98.common.ui.WideAlertDialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 

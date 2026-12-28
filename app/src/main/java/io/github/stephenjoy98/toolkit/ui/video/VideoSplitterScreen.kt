@@ -78,10 +78,10 @@ import io.github.stephenjoy98.common.theme.spatialSpring
 import io.github.stephenjoy98.common.theme.effectsSpring
 import io.github.stephenjoy98.common.ui.ConnectedButtonGroup
 import io.github.stephenjoy98.toolkit.R
-import io.github.stephenjoy98.toolkit.ui.MaterialIcon
+import io.github.stephenjoy98.common.ui.MaterialIcon
 import io.github.stephenjoy98.toolkit.ui.PageScaffold
 import io.github.stephenjoy98.toolkit.ui.Page
-import io.github.stephenjoy98.toolkit.ui.TipIconButton
+import io.github.stephenjoy98.common.ui.TipIconButton
 import io.github.stephenjoy98.toolkit.video.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -557,7 +557,7 @@ private fun MoveMarkerCard(index: Int, timeMs: Long, onMove: (Long) -> Unit, onR
             Column(Modifier.padding(16.dp)) {
                 Text("Move marker ${index + 1}", style = MaterialTheme.typography.titleMedium)
                 Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    StepButton(R.drawable.ic_remove, "Back 1 second", "−1 s") { haptic(Haptic.SELECT); onMove(currentTime - 1000) }
+                    StepButton(R.drawable.ic_remove, "Back 1 second", "−1 s") { haptic(Haptic.STEP); onMove(currentTime - 1000) }
                     AppTextField(
                         value = text,
                         onValueChange = { text = it },
@@ -569,7 +569,7 @@ private fun MoveMarkerCard(index: Int, timeMs: Long, onMove: (Long) -> Unit, onR
                             if (f.isFocused) editing = true else if (editing) commit()
                         },
                     )
-                    StepButton(R.drawable.ic_add, "Forward 1 second", "+1 s") { haptic(Haptic.SELECT); onMove(currentTime + 1000) }
+                    StepButton(R.drawable.ic_add, "Forward 1 second", "+1 s") { haptic(Haptic.STEP); onMove(currentTime + 1000) }
                 }
                 Text(
                     "Hold − or + to keep moving · type m:ss or seconds",
