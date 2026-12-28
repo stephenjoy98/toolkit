@@ -255,6 +255,38 @@ jobs:
           name: emulator-${{ needs.build.outputs.version }}-${{ matrix.suite }}
           path: emulator-output
 
+  # One check named "emulator" for the whole matrix: main's protection rule asks for a check with exactly that name, and
+  # the suites above are called "emulator (…)". Passes only when every suite passed. A push that only touched docs skips
+  # the suites, so then the commit before it must have passed. If that one was never tested, run this workflow by hand
+  # on the branch, which always runs the suites. always(): a skipped job would count as passed.
+  emulator-passed:
+    name: emulator
+    needs: [build, emulator]
+    if: always() && github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      checks: read
+    steps:
+      - name: Did every suite pass?
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD: ${{ needs.build.result }}
+          SUITES: ${{ needs.emulator.result }}
+          APP_CHANGED: ${{ needs.build.outputs.app_changed }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          echo "Build: $BUILD. Suites: $SUITES. App changed: $APP_CHANGED."
+          [ "$BUILD" = success ] || exit 1
+          if [ "$APP_CHANGED" = false ]; then
+            passed=$(gh api "repos/$GITHUB_REPOSITORY/commits/$BEFORE/check-runs?check_name=emulator" \
+              --jq '[.check_runs[] | select(.conclusion == "success")] | length')
+            echo "Only docs changed. Passed emulator checks on $BEFORE: $passed."
+            [ "$passed" -gt 0 ]
+          else
+            [ "$SUITES" = success ]
+          fi
+
   # Gathers every suite's results into one commit on the ci-screenshots branch (replaced each run), so the latest
   # screenshots can be fetched with git. Screenshot names don't overlap between suites; steps.txt joins the suites'
   # notes, and logs and recordings keep the suite in their name.
