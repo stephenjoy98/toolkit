@@ -156,6 +156,8 @@ note "Suite $SUITE: Toolkit $VERSION on $(adb shell getprop ro.build.version.rel
 # -g grants the runtime permissions it asks for (notifications).
 adb install -r -g "$APK" | tee -a "$NOTES"
 
+# Every haptic played goes to the log (app-common's docs/HAPTICS.md); steps.txt lists them at the end.
+adb shell setprop log.tag.Haptics VERBOSE
 adb logcat -c
 adb shell screenrecord --time-limit 170 --bit-rate 3000000 /sdcard/run.mp4 &
 REC=$!
@@ -379,6 +381,15 @@ suite_video() {
     shot 31-video-marker-added 2
     tap desc "Timeline"
     shot 32-video-marker-selected 2
+    # Dragging the picked marker away and back: a click when it's picked up and let go, ticks on the way.
+    read -r tx ty <<< "$(centre_match desc Timeline)"
+    if [ -n "${tx:-}" ]; then
+        adb shell input swipe "$tx" "$ty" "$((tx + 250))" "$ty" 1200; sleep 1
+        adb shell input swipe "$((tx + 250))" "$ty" "$tx" "$ty" 1200; sleep 1
+        note "dragged the marker"
+    else
+        note "MISSING the timeline"
+    fi
     tap desc "Forward 1 second"
     tap desc "Forward 1 second"
     shot 33-video-marker-moved 2
@@ -610,6 +621,10 @@ sleep 3
 adb pull /sdcard/run.mp4 "$OUT/run.mp4" > /dev/null 2>&1 || note "no screen recording"
 
 adb logcat -d > "$OUT/logcat.txt"
+note "haptics played: $(grep -o 'Haptics *: .*' "$OUT/logcat.txt" | sed 's/.*: //' | tr -d '\r' | sort | uniq -c | awk '{printf "%s x%s, ", $2, $1}')"
+case "$SUITE" in
+    video | all) for kind in GRAB STEP DROP; do grep -q "Haptics *: $kind" "$OUT/logcat.txt" || note "MISSING haptic $kind (the video timeline)"; done ;;
+esac
 adb logcat -d -b crash > "$OUT/crash.txt"
 rm -f "$OUT/.ui.xml"
 

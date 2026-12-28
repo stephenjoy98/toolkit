@@ -4,6 +4,22 @@ Everything that changes in Toolkit, newest first. Versions follow [Semantic Vers
 first number goes up when something you rely on stops working the same way, the second for new features, the
 third for fixes. This file is shown in the app as "What's new" and under About › Changelog.
 
+## [1.4.0] - 2026-12-28
+
+### Added
+
+- **A timeline you can feel** in Video splitter: soft ticks as you drag along it, and a click when you pick up a marker and let
+  it go.
+- **More to feel**: choosing which updates to get, keeping a site's parameters, and a video that can't be opened.
+
+### Changed
+
+- **The winter snow behaves like snow**: it falls where the phone tilts and piles up slowly on the cards. Tilt the phone far and
+  part of it slides along the card while part crumbles and falls; tilt the other way and it all turns round.
+- **What's new in an update is easier to read**: the notes have a box of their own with a scrollbar.
+- **Vibrations feel clearer**: good news rises, bad news is heavy, and phones without fine vibration get short clicks instead of a
+  buzz.
+
 ## [1.3.4] - 2026-12-28
 
 ### Changed
