@@ -4,6 +4,12 @@ Everything that changes in Toolkit, newest first. Versions follow [Semantic Vers
 first number goes up when something you rely on stops working the same way, the second for new features, the
 third for fixes. This file is shown in the app as "What's new" and under About › Changelog.
 
+## [1.3.4] - 2026-12-28
+
+### Changed
+
+- **Text boxes have a background** now, the same in all my apps.
+
 ## [1.3.3]
 
 ### Changed

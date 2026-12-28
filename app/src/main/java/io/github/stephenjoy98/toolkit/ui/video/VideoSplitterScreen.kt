@@ -66,6 +66,8 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.SeekParameters
+import io.github.stephenjoy98.common.ui.fieldColor
+import io.github.stephenjoy98.common.ui.AppTextField
 import io.github.stephenjoy98.common.haptics.Haptic
 import io.github.stephenjoy98.common.haptics.rememberHaptic
 import io.github.stephenjoy98.common.haptics.tapped
@@ -554,15 +556,13 @@ private fun MoveMarkerCard(index: Int, timeMs: Long, onMove: (Long) -> Unit, onR
                 Text("Move marker ${index + 1}", style = MaterialTheme.typography.titleMedium)
                 Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                     StepButton(R.drawable.ic_remove, "Back 1 second", "−1 s") { haptic(Haptic.SELECT); onMove(currentTime - 1000) }
-                    OutlinedTextField(
+                    AppTextField(
                         value = text,
                         onValueChange = { text = it },
-                        label = { Text("Time") },
-                        singleLine = true,
+                        label = "Time", container = fieldColor(onCard = true),
                         textStyle = MaterialTheme.typography.headlineSmall.copy(textAlign = TextAlign.Center),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
                         keyboardActions = KeyboardActions(onDone = { commit() }),
-                        shape = RoundedCornerShape(16.dp),
                         modifier = Modifier.weight(1f).padding(horizontal = 12.dp).onFocusChanged { f ->
                             if (f.isFocused) editing = true else if (editing) commit()
                         },
@@ -629,13 +629,11 @@ private fun PartsRow(parts: List<SplitPlan.Part>, onOpen: () -> Unit) {
 private fun EqualControls(amount: String, onAmount: (String) -> Unit, minutes: Boolean, onMinutes: (Boolean) -> Unit) {
     Text("Cut every", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        OutlinedTextField(
+        AppTextField(
             value = amount,
             onValueChange = { v -> onAmount(v.filter { it.isDigit() || it == '.' || it == ',' }.take(6)) },
-            singleLine = true,
             textStyle = MaterialTheme.typography.headlineMedium,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
-            shape = RoundedCornerShape(18.dp),
             modifier = Modifier.width(116.dp).semantics { contentDescription = "Length of each part" },
         )
         // No tick inside the buttons: with it, "Seconds" doesn't fit beside the box on a normal phone.
@@ -663,13 +661,11 @@ private fun EqualControls(amount: String, onAmount: (String) -> Unit, minutes: B
 private fun SizeControls(amount: String, onAmount: (String) -> Unit, gb: Boolean, onGb: (Boolean) -> Unit) {
     Text("Each part under", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        OutlinedTextField(
+        AppTextField(
             value = amount,
             onValueChange = { v -> onAmount(v.filter { it.isDigit() || it == '.' || it == ',' }.take(6)) },
-            singleLine = true,
             textStyle = MaterialTheme.typography.headlineMedium,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
-            shape = RoundedCornerShape(18.dp),
             modifier = Modifier.width(116.dp).semantics { contentDescription = "Size of each part" },
         )
         ConnectedButtonGroup(listOf("MB", "GB"), if (gb) 1 else 0, { onGb(it == 1) }, Modifier.weight(1f).padding(start = 12.dp))

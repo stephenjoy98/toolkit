@@ -1,5 +1,7 @@
 package io.github.stephenjoy98.toolkit.ui.links
 
+import io.github.stephenjoy98.common.ui.fieldColor
+import io.github.stephenjoy98.common.ui.AppTextField
 import io.github.stephenjoy98.toolkit.ui.SettingsPage
 import io.github.stephenjoy98.common.haptics.*
 import io.github.stephenjoy98.toolkit.ui.MaterialIcon
@@ -19,7 +21,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -133,7 +134,7 @@ fun LinkChangeScreen(onBack: () -> Unit) {
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text("Added as tag= to every cleaned Amazon link, replacing anyone else's. Leave empty to add nothing.")
-                    OutlinedTextField(text, { text = it.trim() }, singleLine = true, placeholder = { Text("yourtag-20") }, modifier = Modifier.fillMaxWidth())
+                    AppTextField(text, { text = it.trim() }, hint = "yourtag-20", modifier = Modifier.fillMaxWidth())
                 }
             },
             confirm = { TextButton(onClick = tapped { LinkSettings.setAmazonTag(text.ifEmpty { null }); editTag = false }) { Text("Save") } },
@@ -321,7 +322,7 @@ private fun ChipEditor(title: String, hint: String, body: String, values: Set<St
             Text(title, style = MaterialTheme.typography.titleMedium)
             Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                OutlinedTextField(text, { text = it }, singleLine = true, placeholder = { Text(hint) }, modifier = Modifier.weight(1f))
+                AppTextField(text, { text = it }, hint = hint, container = fieldColor(onCard = true), modifier = Modifier.weight(1f))
                 TextButton(onClick = tapped {
                     val v = normalise(text)
                     if (v.isNotEmpty()) onChange(values + v)

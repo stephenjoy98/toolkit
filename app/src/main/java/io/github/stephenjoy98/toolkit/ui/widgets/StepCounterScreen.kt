@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.health.connect.client.PermissionController
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.stephenjoy98.common.ui.AppTextField
 import io.github.stephenjoy98.common.haptics.Haptic
 import io.github.stephenjoy98.common.haptics.rememberHaptic
 import io.github.stephenjoy98.common.haptics.tapped
@@ -237,9 +238,9 @@ private fun MetricSheet(m: StepMetric, onDismiss: () -> Unit) {
                 Spacer(Modifier.width(12.dp))
                 Text(m.label, style = MaterialTheme.typography.headlineSmall)
             }
-            OutlinedTextField(
+            AppTextField(
                 value = goalText, onValueChange = { goalText = it.filter { ch -> ch.isDigit() || ch == '.' || ch == ',' }.take(7) },
-                label = { Text("Daily goal") }, suffix = { Text(m.unit()) }, singleLine = true,
+                label = "Daily goal", suffix = m.unit(),
                 keyboardOptions = KeyboardOptions(keyboardType = if (m == StepMetric.DISTANCE) KeyboardType.Decimal else KeyboardType.Number),
                 modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
             )
