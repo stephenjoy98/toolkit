@@ -74,12 +74,30 @@ model; copy its files and adapt them). Keep them true with every release, alongs
   release's notes go in app-common's `UpdateNotes` box (Toolkit since 1.4.0; `notesText` is gone). `MaterialIcon`,
   `TipIconButton`, `WideAlertDialog` and `EmptyState` come from app-common's `ui/Basics.kt` since 1.4.1 (import
   `io.github.stephenjoy98.common.ui.<name>`); `ui/Common.kt` keeps only `BackButton`, `PageScaffold`, `SectionHeader`.
-- Change shared things **in app-common** (never fork a copy into an app): edit, build, push its `main`, then in each
-  app `git submodule update --remote app-common`, build, commit (version + CHANGELOG if people will see it). Keep its
-  API stable (new parameters get defaults). The app keeps only its own bits: a thin `ui/Theme.kt` that feeds its prefs
-  to `AppTheme`, its About text, `FEATURES` and `LIBRARIES`. Rules still apply: settings rows are tiles (outer corners
-  24 dp expressive / 16 dp, inner 4 dp, 2 dp gaps), a new feature's tile is highlighted with a NEW badge until people
-  have tried it, theme buttons Light · Dark · System.
+- Shared things live **in app-common**, never as a copy in this app. Keep its API stable (new parameters get defaults). The
+  app keeps only its own bits: a thin `ui/Theme.kt` that feeds its prefs to `AppTheme`, its About text, `FEATURES` and
+  `LIBRARIES`. Rules still apply: settings rows are tiles (outer corners 24 dp expressive / 16 dp, inner 4 dp, 2 dp gaps), a
+  new feature's tile is highlighted with a NEW badge until people have tried it, theme buttons Light · Dark · System. A
+  `SettingRow` that opens a question that can't be undone takes `feel = Haptic.WARNING` (app-common docs/HAPTICS.md), not a
+  second buzz in its `onClick`.
+
+## One leader for shared work (owner, 2026-12-29; app-common docs/ROLLOUT.md)
+
+The chat named "app-common" is the **leader**: it looks after the app-common repo, every app's version, and all messages
+between chats. This chat looks after Toolkit only.
+- Message only the leader (send_message to its session); never the other apps' chats. If another chat messages here, tell
+  the leader.
+- Never push to app-common or open or merge pull requests there. If Toolkit needs something shared added, changed or fixed,
+  send the leader what and why, the file, and the code if tried here; don't build a copy in Toolkit meanwhile. Unfinished
+  app-common work gets handed over (branch, PR number, what's done, what's left).
+- When the leader says a shared change is ready, that counts as the owner's request to update Toolkit: without asking, move
+  the submodule to the commit it names, make the listed changes, raise the version, update CHANGELOG, README, About and
+  CLAUDE.md, run every test, open a PR, and once all checks pass and the test pictures look right, merge it and release a beta.
+- Still ask the owner first for: a stable release, a new design (mockup), anything that deletes data or changes who can see
+  it, and anything the leader asks beyond the item above.
+- After each release, and when starting or finishing something big, send the leader: app, version, beta tag, app-common
+  commit, what changed, what was left out and why, and any problem in shared code.
+- `python3 -I app-common/tools/app_versions.py` shows every app's version and how far behind app-common it is.
 
 ## How to work here
 
