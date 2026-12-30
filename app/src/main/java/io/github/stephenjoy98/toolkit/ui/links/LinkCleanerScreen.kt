@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.toolkit.ui.links
 
+import io.github.stephenjoy98.common.localization.Dates
 import io.github.stephenjoy98.common.ui.AppTextField
 import io.github.stephenjoy98.common.haptics.*
 import kotlinx.coroutines.launch
@@ -385,7 +386,7 @@ private fun relativeTime(time: Long): String {
         mins < 1 -> "just now"
         mins < 60 -> "$mins min ago"
         mins < 24 * 60 -> "${mins / 60} h ago"
-        else -> java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(java.util.Date(time))
+        else -> Dates.show(java.time.Instant.ofEpochMilli(time).atZone(java.time.ZoneId.systemDefault()).toLocalDate())
     }
 }
 

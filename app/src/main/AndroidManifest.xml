@@ -178,5 +178,14 @@
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
+        <!-- Settings › Localization: lets the owner's other apps read the shared choices (read-only, nothing personal). -->
+        <provider
+            android:name="io.github.stephenjoy98.common.sharing.SharedSettingsProvider"
+            android:authorities="${applicationId}.shared"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="io.github.stephenjoy98.SHARED_SETTINGS" />
+            </intent-filter>
+        </provider>
     </application>
 </manifest>

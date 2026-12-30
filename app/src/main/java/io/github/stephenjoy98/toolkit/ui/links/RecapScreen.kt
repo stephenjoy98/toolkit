@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.toolkit.ui.links
 
+import io.github.stephenjoy98.common.localization.Dates
 import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -217,6 +218,5 @@ fun RecapKindScreen(page: Page.RecapKind, onBack: () -> Unit) {
 
 private fun periodText(from: Int, to: Int): String {
     fun d(day: Int) = LocalDate.of(day / 10000, (day / 100) % 100, day % 100)
-    val f = java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)
-    return "${d(from).format(f)} – ${d(to).format(f)}"
+    return "${Dates.show(d(from))} – ${Dates.show(d(to))}"
 }

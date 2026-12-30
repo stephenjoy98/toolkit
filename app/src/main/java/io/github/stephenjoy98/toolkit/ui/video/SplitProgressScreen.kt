@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.toolkit.ui.video
 
+import io.github.stephenjoy98.common.localization.Dates
 import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -276,7 +277,7 @@ internal fun inWords(ms: Long): String {
     return if (days == 1L) "1 day" else "$days days"
 }
 
-/** "Today at 9:41 AM", "Tomorrow at 9:41 AM" or "Mon, Dec 30 at 9:41 AM", in the phone's 12/24-hour style. */
+/** "Today at 9:41 AM", "Tomorrow at 9:41 AM" or "Mon, 2026-12-30 at 9:41 AM" (date in the chosen format), in the phone's 12/24-hour style. */
 private fun whenLabel(context: android.content.Context, at: Long): String {
     val time = android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(at))
     val day = java.time.Instant.ofEpochMilli(at).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
@@ -284,7 +285,7 @@ private fun whenLabel(context: android.content.Context, at: Long): String {
     val dayText = when (day) {
         today -> "Today"
         today.plusDays(1) -> "Tomorrow"
-        else -> day.format(java.time.format.DateTimeFormatter.ofPattern("EEE, MMM d"))
+        else -> day.format(java.time.format.DateTimeFormatter.ofPattern("EEE")) + ", " + Dates.show(day)
     }
     return "$dayText at $time"
 }

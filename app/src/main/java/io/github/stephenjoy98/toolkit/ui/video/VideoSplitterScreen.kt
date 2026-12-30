@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.toolkit.ui.video
 
+import io.github.stephenjoy98.common.ui.AppSheet
 import io.github.stephenjoy98.common.haptics.Haptics
 import androidx.compose.runtime.withFrameNanos
 import android.Manifest
@@ -697,7 +698,7 @@ private fun PartsSheet(parts: List<SplitPlan.Part>, onPlay: (SplitPlan.Part) -> 
     val tree by VideoSettings.customFolder.collectAsStateWithLifecycle()
     val exact by VideoSettings.exactCuts.collectAsStateWithLifecycle()
     var folderDialog by remember { mutableStateOf(false) }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    AppSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).navigationBarsPadding()) {
             Text("Parts", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(start = 8.dp))
             Text("Tap play to watch a part · hold a flag to move it", style = MaterialTheme.typography.bodyMedium,

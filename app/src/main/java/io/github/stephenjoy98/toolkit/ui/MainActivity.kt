@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.toolkit.ui
 
+import io.github.stephenjoy98.common.sharing.SharedSettings
 import io.github.stephenjoy98.toolkit.ui.video.VideoSettingsScreen
 import io.github.stephenjoy98.toolkit.ui.video.VideoSplitterScreen
 import io.github.stephenjoy98.toolkit.video.VideoInbox
@@ -88,6 +89,7 @@ import kotlinx.coroutines.launch
 sealed interface Page {
     data object Settings : Page
     data object Look : Page
+    data object Localization : Page
     data object Permissions : Page
     data object LinkRemoved : Page
     data object LinkChange : Page
@@ -120,6 +122,7 @@ sealed interface Page {
     fun key(): String = when (this) {
         Settings -> "settings"
         Look -> "look"
+        Localization -> "localization"
         Permissions -> "permissions"
         LinkRemoved -> "links/settings/removed"
         LinkChange -> "links/settings/change"
@@ -149,7 +152,7 @@ sealed interface Page {
             key.startsWith("links/kind:") -> key.removePrefix("links/kind:").split(':').let { p ->
                 if (p.size == 3) RecapKind(p[0], p[1].toIntOrNull() ?: 0, p[2].toIntOrNull() ?: 0) else null
             }
-            else -> listOf(Settings, Look, LinkRemoved, LinkChange, LinkRules, LinkKept, LinkAfter, About, Changelog, Features, Updates, LinkCleaner, LinkSettings, LinkHistory, LinkOwnRules, Recap, Community, VideoSplitter, VideoSettings, MusicWidget, Widgets, StepCounter, Permissions)
+            else -> listOf(Settings, Look, LinkRemoved, LinkChange, LinkRules, LinkKept, LinkAfter, About, Changelog, Features, Updates, LinkCleaner, LinkSettings, LinkHistory, LinkOwnRules, Recap, Community, VideoSplitter, VideoSettings, MusicWidget, Widgets, StepCounter, Permissions, Localization)
                 .firstOrNull { it.key() == key }
         }
     }
@@ -239,6 +242,9 @@ class MainActivity : ComponentActivity() {
         // Back after a while away counts as opening the app again: a new version may be offered once more.
         if (stoppedAt > 0 && System.currentTimeMillis() - stoppedAt > NEW_SESSION_AFTER_MS) UpdatePrompt.offeredThisSession = false
         UpdateWorker.runNow(this)
+        // "Same in all my apps": take over a date format chosen since in another of the owner's apps. Here, not in the
+        // Application: reading another app starts it, so doing it at start-up would have each app start all the others.
+        lifecycleScope.launch { SharedSettings.pull(applicationContext) }
         // Health Connect answers Toolkit freely while it's open: freshen the step counter widget's numbers.
         if (io.github.stephenjoy98.toolkit.steps.StepWidget.placed(this)) {
             val app = applicationContext
@@ -356,6 +362,7 @@ private fun App(requested: String?, onHandled: () -> Unit) {
                             null -> HomeScreen(::open)
                             Page.Settings -> SettingsScreen(::pop, ::open)
                             Page.Look -> LookScreen(::pop)
+                            Page.Localization -> LocalizationScreen(::pop)
                             Page.Permissions -> PermissionsScreen(::pop)
                             Page.LinkRemoved -> LinkRemovedScreen(::pop)
                             Page.LinkChange -> LinkChangeScreen(::pop)

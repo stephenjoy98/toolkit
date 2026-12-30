@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.toolkit.ui.links
 
+import io.github.stephenjoy98.common.localization.Dates
 import io.github.stephenjoy98.common.ui.fieldColor
 import io.github.stephenjoy98.common.ui.AppTextField
 import io.github.stephenjoy98.toolkit.ui.SettingsPage
@@ -156,7 +157,7 @@ fun LinkRulesScreen(onBack: () -> Unit, open: (Page) -> Unit) {
             tile {
                 SettingRow(
                     R.drawable.ic_rule, "ClearURLs rules · $sites sites",
-                    (LinkSettings.rulesUpdatedAt.takeIf { it > 0 }?.let { "Updated " + DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(it)) }
+                    (LinkSettings.rulesUpdatedAt.takeIf { it > 0 }?.let { "Updated " + Dates.show(java.time.Instant.ofEpochMilli(it).atZone(java.time.ZoneId.systemDefault()).toLocalDate()) }
                         ?: "The copy that came with the app") + " · tap to update now",
                     onClick = {
                         Toast.makeText(context, "Updating rules…", Toast.LENGTH_SHORT).show()

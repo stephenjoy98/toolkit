@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.toolkit.ui.links
 
+import io.github.stephenjoy98.common.ui.AppSheet
 import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -223,7 +224,7 @@ fun CommunityOptInSheet(onDismiss: () -> Unit) {
         CommunityUploadWorker.schedule(context)
         onDismiss()
     }
-    ModalBottomSheet(onDismissRequest = { LinkSettings.setCommunity(LinkSettings.community.value); onDismiss() }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    AppSheet(onDismissRequest = { LinkSettings.setCommunity(LinkSettings.community.value); onDismiss() }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 24.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Add your counts?", style = MaterialTheme.typography.headlineSmall)
             Text("Once a month Toolkit sends only this:", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
