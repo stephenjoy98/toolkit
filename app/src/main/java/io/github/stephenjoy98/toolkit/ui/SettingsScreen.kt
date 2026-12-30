@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.toolkit.ui
 
+import io.github.stephenjoy98.common.ui.PageScaffold
 import io.github.stephenjoy98.common.ui.WideAlertDialog
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.foundation.layout.ColumnScope

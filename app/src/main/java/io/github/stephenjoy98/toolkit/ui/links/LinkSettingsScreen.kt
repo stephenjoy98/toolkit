@@ -45,7 +45,7 @@ import io.github.stephenjoy98.toolkit.links.RulesUpdateWorker
 import io.github.stephenjoy98.toolkit.ui.ChoiceDialog
 import io.github.stephenjoy98.common.ui.EmptyState
 import io.github.stephenjoy98.toolkit.ui.Page
-import io.github.stephenjoy98.toolkit.ui.PageScaffold
+import io.github.stephenjoy98.common.ui.PageScaffold
 import androidx.compose.foundation.layout.height
 import io.github.stephenjoy98.common.ui.WideAlertDialog
 import kotlinx.coroutines.Dispatchers
@@ -203,7 +203,7 @@ fun LinkKeptScreen(onBack: () -> Unit) {
                     )
                 }
             }
-            tile { SettingRow(R.drawable.ic_delete, "Clear history and counts", "Deletes every saved link and your recap", onClick = { Haptics.play(Haptic.WARNING); confirmClear = true }) }
+            tile { SettingRow(R.drawable.ic_delete, "Clear history and counts", "Deletes every saved link and your recap", feel = Haptic.WARNING, onClick = { confirmClear = true }) }
         }
     }
 

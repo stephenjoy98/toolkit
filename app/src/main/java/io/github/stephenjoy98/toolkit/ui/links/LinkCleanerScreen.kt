@@ -69,7 +69,7 @@ import io.github.stephenjoy98.toolkit.links.RulesStore
 import io.github.stephenjoy98.toolkit.links.UrlParts
 import io.github.stephenjoy98.common.ui.MaterialIcon
 import io.github.stephenjoy98.toolkit.ui.Page
-import io.github.stephenjoy98.toolkit.ui.PageScaffold
+import io.github.stephenjoy98.common.ui.PageScaffold
 import io.github.stephenjoy98.common.ui.TipIconButton
 import io.github.stephenjoy98.common.ui.WideAlertDialog
 import kotlinx.coroutines.Dispatchers

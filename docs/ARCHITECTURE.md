@@ -29,9 +29,9 @@ receiver, declared in the library's manifest), `ui.SwipeSnackbarHost` and all `R
 (`android.nonTransitiveRClass=false` merges them into Toolkit's `R`). Change them there, not here: see
 app-common's README. After cloning run `git submodule update --init`.
 
-Small building blocks come from app-common's `ui/Basics.kt` too (since 1.4.1): `MaterialIcon`, `TipIconButton`,
-`WideAlertDialog` and `EmptyState`; import them from `io.github.stephenjoy98.common.ui`. Toolkit's own `ui/Common.kt`
-keeps only `BackButton`, `PageScaffold` and `SectionHeader`. A release's notes (Updates page and update sheet) are drawn
+Small building blocks come from app-common's `ui/Basics.kt` too: `MaterialIcon`, `TipIconButton`, `WideAlertDialog`,
+`EmptyState` (since 1.4.1), `BackButton`, `PageScaffold` and `SectionHeader` (since 1.4.2); import them from
+`io.github.stephenjoy98.common.ui`. Toolkit has no `ui/Common.kt` of its own any more. A release's notes (Updates page and update sheet) are drawn
 by app-common's `UpdateNotes`, and the download bar there has `ProgressHaptics`.
 
 Haptics: app-common's `haptics` package. Buttons use `onClick = tapped { … }` (TAP; `tapped(Haptic.SELECT)` for chips,
