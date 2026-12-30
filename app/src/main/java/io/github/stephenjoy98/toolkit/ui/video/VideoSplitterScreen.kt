@@ -79,7 +79,7 @@ import io.github.stephenjoy98.common.theme.effectsSpring
 import io.github.stephenjoy98.common.ui.ConnectedButtonGroup
 import io.github.stephenjoy98.toolkit.R
 import io.github.stephenjoy98.common.ui.MaterialIcon
-import io.github.stephenjoy98.toolkit.ui.PageScaffold
+import io.github.stephenjoy98.common.ui.PageScaffold
 import io.github.stephenjoy98.toolkit.ui.Page
 import io.github.stephenjoy98.common.ui.TipIconButton
 import io.github.stephenjoy98.toolkit.video.*

@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.toolkit.ui
 
+import io.github.stephenjoy98.common.ui.PageScaffold
 import io.github.stephenjoy98.common.changelog.UpdateNotes
 import io.github.stephenjoy98.common.ui.MaterialIcon
 import io.github.stephenjoy98.common.haptics.*

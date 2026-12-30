@@ -4,6 +4,14 @@ Everything that changes in Toolkit, newest first. Versions follow [Semantic Vers
 first number goes up when something you rely on stops working the same way, the second for new features, the
 third for fixes. This file is shown in the app as "What's new" and under About › Changelog.
 
+## [1.4.2] - 2026-12-29
+
+### Fixed
+
+- A tap right after going back no longer presses something on the page you just left.
+- The search box lets go when the keyboard is hidden, so the keyboard doesn't come back by itself.
+- "Clear history and counts" gives one warning buzz instead of two.
+
 ## [1.4.1] - 2026-12-28
 
 ### Changed

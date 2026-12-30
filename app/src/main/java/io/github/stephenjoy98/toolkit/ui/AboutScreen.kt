@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.toolkit.ui
 
+import io.github.stephenjoy98.common.ui.PageScaffold
 import io.github.stephenjoy98.common.changelog.ReleaseNotes
 import io.github.stephenjoy98.common.haptics.*
 import android.content.Intent

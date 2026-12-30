@@ -72,8 +72,9 @@ model; copy its files and adapt them). Keep them true with every release, alongs
   follow app-common's [docs/HAPTICS.md](app-common/docs/HAPTICS.md) (read it before adding a control: `slid`/`rememberNotches`
   for drags, `GRAB`/`DROP`, rising CONFIRM/DONE); click handlers are lambdas (`tapped { save() }`, never `::save`); a
   release's notes go in app-common's `UpdateNotes` box (Toolkit since 1.4.0; `notesText` is gone). `MaterialIcon`,
-  `TipIconButton`, `WideAlertDialog` and `EmptyState` come from app-common's `ui/Basics.kt` since 1.4.1 (import
-  `io.github.stephenjoy98.common.ui.<name>`); `ui/Common.kt` keeps only `BackButton`, `PageScaffold`, `SectionHeader`.
+  `TipIconButton`, `WideAlertDialog` and `EmptyState` come from app-common's `ui/Basics.kt` since 1.4.1, and
+  `BackButton`, `PageScaffold` and `SectionHeader` since 1.4.2 (import `io.github.stephenjoy98.common.ui.<name>`);
+  Toolkit's `ui/Common.kt` is gone.
 - Shared things live **in app-common**, never as a copy in this app. Keep its API stable (new parameters get defaults). The
   app keeps only its own bits: a thin `ui/Theme.kt` that feeds its prefs to `AppTheme`, its About text, `FEATURES` and
   `LIBRARIES`. Rules still apply: settings rows are tiles (outer corners 24 dp expressive / 16 dp, inner 4 dp, 2 dp gaps), a
@@ -131,7 +132,7 @@ between chats. This chat looks after Toolkit only.
 
 ## Versioning
 
-`gradle.properties` → `appVersion` (currently **1.4.1**). versionCode = MAJOR*10000 + MINOR*100 + PATCH. Build
+`gradle.properties` → `appVersion` (currently **1.4.2**). versionCode = MAJOR*10000 + MINOR*100 + PATCH. Build
 fails without a `## [x.y.z]` CHANGELOG entry. Since 1.0.0 (stable, 2026-12-26: Link cleaner + Video splitter) the update channel defaults to STABLE (BETA before; an explicit choice is kept). Keep README,
 THIRD_PARTY_NOTICES and About `FEATURES` in sync. Signing: `app/signing/dev.keystore` (pkcs12, alias dev, password
 toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
@@ -298,3 +299,8 @@ toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
 - **1.4.0 (user, 2026-12-28)**: app-common's snow that piles up, slides, falls and turns with the phone; `UpdateNotes` for an update's
   notes (`notesText` is gone); its haptics by Google's guides (its docs/HAPTICS.md: read it before adding a control). Gaps
   filled here: `VideoTimeline` (notches across what is seen, GRAB/DROP for a marker), the update frequency and two outcomes.
+- **1.4.2 (leader's rollout, owner approved, 2026-12-29)**: app-common eb9a4e0: a page that's leaving takes no touches
+  (`PredictiveBackPages`; taps right after Back used to land on the page just left), the search bar lets go of the focus
+  with the keyboard, `BackButton`/`PageScaffold`/`SectionHeader` from app-common, "Clear history and counts" =
+  `SettingRow(feel = Haptic.WARNING)`. Smoke suite `app` checks the fix (`checked_of`; animations ×5, Back then a tap 0.3 s
+  later where "Colours from wallpaper" was; screenshots 96–97).

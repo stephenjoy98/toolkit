@@ -135,6 +135,30 @@ for node in root.iter("node"):
 PY
 }
 
+# Prints "true" or "false": whether the switch on the row whose text is exactly $1 is on (the row's own checked state or
+# that of a switch inside it), nothing if the row isn't on screen.
+checked_of() {
+    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    adb pull /sdcard/ui.xml "$OUT/.ui.xml" > /dev/null 2>&1
+    python3 -I - "$OUT/.ui.xml" "$1" <<'PY'
+import sys, xml.etree.ElementTree as ET
+try:
+    root = ET.parse(sys.argv[1]).getroot()
+except Exception:
+    sys.exit(0)
+parents = {c: p for p in root.iter() for c in p}
+for node in root.iter("node"):
+    if node.get("text") == sys.argv[2]:
+        row = node
+        while row in parents and row.get("checkable") != "true" and not any(d.get("checkable") == "true" for d in row.iter("node")):
+            row = parents[row]
+        hits = [row] if row.get("checkable") == "true" else [d for d in row.iter("node") if d.get("checkable") == "true"]
+        if hits:
+            print(hits[0].get("checked"))
+        break
+PY
+}
+
 # Like tap, but scrolls down (up to 5 times) until the element is on screen.
 tap_scrolling() {
     local mode=$1 label=$2 attr
@@ -353,6 +377,37 @@ suite_app() {
     shot 94-whats-new-all 3
     tap text "Got it"
     shot 95-after-whats-new 2
+
+    # 1.4.2 (app-common eb9a4e0): a page that's leaving takes no touches. Before, for about half a second after Back, a
+    # tap landed on the invisible page just left and could flip a switch there. With animations 5x slower, press Back on
+    # Look and feel and tap where "Colours from wallpaper" was 0.3 s later, in one adb call; the switch mustn't change.
+    # Snow off first, or uiautomator can't read the page while it moves.
+    tap desc "Settings"
+    tap text "Look and feel"
+    [ "$(checked_of "Winter")" = true ] && tap_scrolling text "Winter" && sleep 1
+    xy=$(centre_of "Colours from wallpaper")
+    before=$(checked_of "Colours from wallpaper")
+    if [ -n "$xy" ] && [ -n "$before" ]; then
+        adb shell settings put global animator_duration_scale 5
+        sleep 1
+        adb shell "input keyevent KEYCODE_BACK; sleep 0.3; input tap $xy"
+        sleep 4
+        shot 96-tap-after-back 1
+        adb shell settings put global animator_duration_scale 1
+        adb shell am force-stop "$PKG"; sleep 1
+        adb shell am start -W -n "$PKG/.ui.MainActivity" > /dev/null
+        sleep 2
+        tap desc "Settings"
+        tap text "Look and feel"
+        after=$(checked_of "Colours from wallpaper")
+        shot 97-look-after-tap 1
+        if [ "$after" = "$before" ]; then note "tap after back: Colours from wallpaper stayed $before"
+        else note "MISSING: a tap after Back changed Colours from wallpaper ($before -> $after)"; fi
+    else
+        note "MISSING: Colours from wallpaper on Look and feel (xy='$xy' checked='$before')"
+    fi
+    back
+    back
 
 }
 
