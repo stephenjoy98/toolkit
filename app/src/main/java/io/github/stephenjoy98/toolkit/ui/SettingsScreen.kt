@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.toolkit.ui
 
+import io.github.stephenjoy98.common.localization.LocalizationTiles
 import io.github.stephenjoy98.common.ui.PageScaffold
 import io.github.stephenjoy98.common.ui.WideAlertDialog
 import androidx.compose.material3.SnackbarHostState
@@ -44,7 +45,7 @@ fun SettingsScreen(onBack: () -> Unit, open: (Page) -> Unit) {
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
             SettingsTree(
                 "Toolkit", BuildConfig.VERSION_NAME, updateStatus(), updateWaiting(),
-                onLook = { open(Page.Look) }, onUpdates = { open(Page.Updates) }, onAbout = { open(Page.About) },
+                onLook = { open(Page.Look) }, onLocalization = { open(Page.Localization) }, onUpdates = { open(Page.Updates) }, onAbout = { open(Page.About) },
             ) {
                 // Every tool with settings gets a row here, and its own page of sections (or of tiles, if there are few).
                 group {
@@ -65,6 +66,12 @@ fun SettingsPage(title: String, onBack: () -> Unit, snackbar: SnackbarHostState?
     PageScaffold(title, onBack, snackbar) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 24.dp), content = content)
     }
+
+/** Localization: app-common's page (the date format, and whether the owner's other apps share it), the same in every app. */
+@Composable
+fun LocalizationScreen(onBack: () -> Unit) = SettingsPage("Localization", onBack) {
+    LocalizationTiles("Toolkit")
+}
 
 /** Look and feel: app-common's tiles, the same in every app. */
 @Composable

@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.toolkit
 
+import io.github.stephenjoy98.common.localization.Localization
 import io.github.stephenjoy98.toolkit.video.SplitWorker
 import io.github.stephenjoy98.toolkit.video.VideoSettings
 import android.app.Application
@@ -21,6 +22,9 @@ class ToolkitApp : Application() {
     override fun onCreate() {
         super.onCreate()
         Prefs.init(this)
+        // Settings › Localization (app-common): the date format, kept in Toolkit's own prefs and shared with the owner's other
+        // apps when "Same in all my apps" is on. Their choices are read in MainActivity.onStart, never here (see SharedSettings.pull).
+        Localization.init(getSharedPreferences("toolkit", MODE_PRIVATE))
         LinkSettings.init(this)
         LinkStore.init(this)
         VideoSettings.init(this)

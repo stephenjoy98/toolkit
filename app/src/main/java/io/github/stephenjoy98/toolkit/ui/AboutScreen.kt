@@ -84,6 +84,7 @@ private val FEATURES = listOf(
     R.drawable.ic_rule to "Optional strict mode that removes every parameter a page doesn't need, like linkcleaner.app",
     R.drawable.ic_smart_display to "Optional link changes: FxTwitter and FxBluesky previews, short YouTube links, Shorts as normal videos, YouTube Music to YouTube, readable letters, your own Amazon tag",
     R.drawable.ic_content_paste to "Clean links from a Quick Settings tile, the Share menu, or \"Clean link\" when you select text",
+    R.drawable.ic_language to "Localization: dates written your way, the same in all my apps if you like",
     R.drawable.ic_history to "History of cleaned links, kept as long as you choose, and your own rules",
     R.drawable.ic_storage to "Split by size: every part under 10 MB, 25 MB or any size you type, measured from the video itself",
     R.drawable.ic_auto_delete to "Share all and delete: shares the parts, then deletes them after 5 minutes, an hour, a day or a week; keep them any time",

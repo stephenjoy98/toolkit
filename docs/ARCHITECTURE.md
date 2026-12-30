@@ -241,5 +241,13 @@ The winter theme is app-common's `winter` package: `ProvideSnow` in the theme, `
 
 The first page is app-common's `SettingsTree`, which decides the order in every app. All of it is in `ui/SettingsScreen.kt`:
 `SettingsScreen`: Look and feel (`LookScreen`), Link cleaner (`ui/links/LinkSettingsScreen.kt`: `LinkSettingsScreen` opens
-`LinkRemovedScreen`, `LinkChangeScreen`, `LinkRulesScreen`, `LinkKeptScreen` and `LinkAfterScreen`), Updates, About. A new
+`LinkRemovedScreen`, `LinkChangeScreen`, `LinkRulesScreen`, `LinkKeptScreen` and `LinkAfterScreen`), Permissions,
+Localization (`LocalizationScreen` = app-common's `LocalizationTiles`), Updates, About.
+
+**Localization (1.5.0)**: `ToolkitApp` calls `Localization.init` with the "toolkit" prefs; `MainActivity.onStart` calls
+`SharedSettings.pull` (never the Application: reading another app starts it); the manifest declares app-common's
+`SharedSettingsProvider` (read-only, harmless choices only). Every full date people see goes through `Dates.show(date)`
+(recap period and week titles, history, rules updated, split schedule); weekdays, clock times, month names and stored keys
+(`LinkStore` days, the community report) stay as they are. Sheets are app-common's `AppSheet`, and the update download
+has `DownloadHaptics` (progress, READY, REJECT) on the Updates page and in the sheet. A new
 tool with settings gets a `section(…)` in `SettingsScreen`, or a new `section(…)` with its own `Page` in `MainActivity`; never as a tile on the first page.

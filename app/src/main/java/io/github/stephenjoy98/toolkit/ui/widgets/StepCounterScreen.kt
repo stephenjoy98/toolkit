@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.toolkit.ui.widgets
 
+import io.github.stephenjoy98.common.ui.AppSheet
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
@@ -231,7 +232,7 @@ private fun MetricSheet(m: StepMetric, onDismiss: () -> Unit) {
         haptic(Haptic.CONFIRM)
         onDismiss()
     }
-    ModalBottomSheet(onDismissRequest = { save() }) {
+    AppSheet(onDismissRequest = { save() }) {
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 24.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 MaterialIcon(m.icon, null, Modifier.size(28.dp), tint = Color(colour))

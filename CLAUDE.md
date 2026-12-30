@@ -132,7 +132,7 @@ between chats. This chat looks after Toolkit only.
 
 ## Versioning
 
-`gradle.properties` → `appVersion` (currently **1.4.2**). versionCode = MAJOR*10000 + MINOR*100 + PATCH. Build
+`gradle.properties` → `appVersion` (currently **1.5.0**). versionCode = MAJOR*10000 + MINOR*100 + PATCH. Build
 fails without a `## [x.y.z]` CHANGELOG entry. Since 1.0.0 (stable, 2026-12-26: Link cleaner + Video splitter) the update channel defaults to STABLE (BETA before; an explicit choice is kept). Keep README,
 THIRD_PARTY_NOTICES and About `FEATURES` in sync. Signing: `app/signing/dev.keystore` (pkcs12, alias dev, password
 toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
@@ -304,3 +304,9 @@ toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
   with the keyboard, `BackButton`/`PageScaffold`/`SectionHeader` from app-common, "Clear history and counts" =
   `SettingRow(feel = Haptic.WARNING)`. Smoke suite `app` checks the fix (`checked_of`; animations ×5, Back then a tap 0.3 s
   later where "Colours from wallpaper" was; screenshots 96–97).
+- **1.5.0 (leader's rollout, owner approved, 2026-12-30)**: app-common 4ec5a95: stronger haptics, `AppSheet` for every sheet
+  (Updates, Community opt-in, Video splitter, Step counter), `DownloadHaptics` beside both update bars (the Video splitter keeps
+  its own `ProgressHaptics(steps = 100)`), the new swipe back, Settings › Localization (`Page.Localization`, `LocalizationScreen`,
+  `Localization.init` in ToolkitApp, `SharedSettings.pull` in onStart, `SharedSettingsProvider` in the manifest), dates through
+  `Dates.show`. Smoke suite `app`: Localization → 31 January, 2028, Settings summary checked, set back (screenshots 98–99); dumps
+  delete the old ui.xml first and logcat is 16 MB (app-common docs/CI.md traps 8–9). Picture picker not used (Toolkit has no pictures).

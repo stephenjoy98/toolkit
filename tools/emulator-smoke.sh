@@ -31,7 +31,7 @@ shot() {
 
 # The emulator itself sometimes shows "… isn't responding" (often the launcher); tap Wait so it doesn't block.
 dismiss_system_dialogs() {
-    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    adb shell rm -f /sdcard/ui.xml; rm -f "$OUT/.ui.xml"; adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
     if adb shell cat /sdcard/ui.xml | grep -q "isn't responding\|keeps stopping"; then
         local xy
         xy=$(adb shell cat /sdcard/ui.xml | python3 -I -c "
@@ -59,7 +59,7 @@ tap() {
     for try in 1 2 3 4 5 6 7 8 9 10; do
     # A failed dump would leave the previous tree behind; start from none.
     adb shell rm -f /sdcard/ui.xml
-    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    adb shell rm -f /sdcard/ui.xml; rm -f "$OUT/.ui.xml"; adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
     adb pull /sdcard/ui.xml "$OUT/.ui.xml" > /dev/null 2>&1
     if grep -q "isn't responding\|keeps stopping" "$OUT/.ui.xml" 2> /dev/null; then
         dismiss_system_dialogs
@@ -99,7 +99,7 @@ back() { adb shell input keyevent KEYCODE_BACK; sleep "${1:-1}"; }
 
 # Prints "x y" for the centre of the first element whose text is exactly $1 (nothing if there's none).
 centre_of() {
-    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    adb shell rm -f /sdcard/ui.xml; rm -f "$OUT/.ui.xml"; adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
     adb pull /sdcard/ui.xml "$OUT/.ui.xml" > /dev/null 2>&1
     python3 -I - "$OUT/.ui.xml" "$1" <<'PY'
 import re, sys, xml.etree.ElementTree as ET
@@ -117,7 +117,7 @@ PY
 
 # Centre of the first element whose text starts with $1 (mode "prefix") or whose content-desc is $1 (mode "desc").
 centre_match() {
-    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    adb shell rm -f /sdcard/ui.xml; rm -f "$OUT/.ui.xml"; adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
     adb pull /sdcard/ui.xml "$OUT/.ui.xml" > /dev/null 2>&1
     python3 -I - "$OUT/.ui.xml" "$1" "$2" <<'PY'
 import re, sys, xml.etree.ElementTree as ET
@@ -138,7 +138,7 @@ PY
 # Prints "true" or "false": whether the switch on the row whose text is exactly $1 is on (the row's own checked state or
 # that of a switch inside it), nothing if the row isn't on screen.
 checked_of() {
-    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    adb shell rm -f /sdcard/ui.xml; rm -f "$OUT/.ui.xml"; adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
     adb pull /sdcard/ui.xml "$OUT/.ui.xml" > /dev/null 2>&1
     python3 -I - "$OUT/.ui.xml" "$1" <<'PY'
 import sys, xml.etree.ElementTree as ET
@@ -164,7 +164,7 @@ tap_scrolling() {
     local mode=$1 label=$2 attr
     [ "$mode" = text ] && attr=text || attr=content-desc
     for _ in 1 2 3 4 5; do
-        adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+        adb shell rm -f /sdcard/ui.xml; rm -f "$OUT/.ui.xml"; adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
         if adb shell cat /sdcard/ui.xml | grep -q "$attr=\"$label\""; then
             tap "$mode" "$label"
             return
@@ -182,7 +182,7 @@ adb install -r -g "$APK" | tee -a "$NOTES"
 
 # Every haptic played goes to the log (app-common's docs/HAPTICS.md); steps.txt lists them at the end.
 adb shell setprop log.tag.Haptics VERBOSE
-adb logcat -c
+adb logcat -G 16M; adb logcat -c
 adb shell screenrecord --time-limit 170 --bit-rate 3000000 /sdcard/run.mp4 &
 REC=$!
 
@@ -331,7 +331,7 @@ suite_app() {
     sleep 4
     adb shell input keyevent KEYCODE_HOME
     sleep 2
-    adb logcat -c
+    adb logcat -G 16M; adb logcat -c
     adb shell am broadcast -n "$PKG/.links.DebugCopyReceiver" --es text "'https://www.youtube.com/watch?v=dQw4w9WgXcQ&si=CopyTest123&feature=share'" > /dev/null
     shot 22-copy-watcher-toast 1
     sleep 2
@@ -409,6 +409,23 @@ suite_app() {
     back
     back
 
+    # 1.5.0 Settings › Localization (app-common): change the date format, check a date shown elsewhere follows, then put it back.
+    page localization
+    shot 98-localization 2
+    tap text "Date format"
+    shot 98b-date-formats 2
+    tap text "31 January, 2028"
+    sleep 1
+    centre_of "31 January, 2028" | grep -q . && note "localization: Date format reads 31 January, 2028" || note "MISSING the new date format on the Localization page"
+    adb shell am start -W -n "$PKG/.ui.MainActivity" --es open settings > /dev/null; sleep 2
+    shot 99-settings-dates-changed 2
+    centre_of "Dates as 31 January, 2028" | grep -q . && note "localization: Settings reads Dates as 31 January, 2028" || note "MISSING Dates as 31 January, 2028 in Settings"
+    page localization
+    tap text "Date format"
+    tap text "2028-01-31"
+    sleep 1
+    back
+
 }
 
 suite_video() {
@@ -461,7 +478,7 @@ suite_video() {
     tap text "Split into 2 parts"
     shot 35-video-saving 2
     for _ in $(seq 1 40); do
-        adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+        adb shell rm -f /sdcard/ui.xml; rm -f "$OUT/.ui.xml"; adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
         adb shell cat /sdcard/ui.xml | grep -q 'parts saved\|Couldn.t finish' && break
         sleep 3
     done
@@ -479,7 +496,7 @@ suite_video() {
     shot 39-video-sheet-fast 2
     tap_scrolling text "Split into 2 parts"
     for _ in $(seq 1 30); do
-        adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+        adb shell rm -f /sdcard/ui.xml; rm -f "$OUT/.ui.xml"; adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
         adb shell cat /sdcard/ui.xml | grep -q 'parts saved\|Couldn.t finish' && break
         sleep 2
     done
@@ -494,7 +511,7 @@ suite_video() {
     tap text "Share all and delete"
     shot 40c-video-share-sheet 3
     back 2
-    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    adb shell rm -f /sdcard/ui.xml; rm -f "$OUT/.ui.xml"; adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
     adb shell cat /sdcard/ui.xml | grep -q "Deletes in" && note "MISSING nothing scheduled after backing out (rows say Deletes in)"
     adb root > /dev/null 2>&1; sleep 3; adb wait-for-device
     tap text "Share all and delete"
@@ -502,11 +519,11 @@ suite_video() {
     adb shell am broadcast -n "$PKG/.video.ChosenReceiver" 2>&1 | tail -1 | sed 's/^/picked an app: /' >> "$NOTES"
     back 2
     shot 40d-video-shared 1
-    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    adb shell rm -f /sdcard/ui.xml; rm -f "$OUT/.ui.xml"; adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
     adb shell cat /sdcard/ui.xml | grep -q "Deletes in 1 day" || note "MISSING rows saying Deletes in 1 day"
     tap text "Keep them"
     shot 40e-video-kept 2
-    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    adb shell rm -f /sdcard/ui.xml; rm -f "$OUT/.ui.xml"; adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
     adb shell cat /sdcard/ui.xml | grep -q "Deletes in" && note "MISSING Keep them (rows still count down)"
     tap text "Share all and delete"
     sleep 3
@@ -532,13 +549,13 @@ suite_video() {
     adb shell input text "0.15"
     adb shell input keyevent KEYCODE_ENTER
     shot 40h-video-by-size 3
-    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    adb shell rm -f /sdcard/ui.xml; rm -f "$OUT/.ui.xml"; adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
     note "by size: $(adb shell cat /sdcard/ui.xml | grep -o 'text="[^"]*each under[^"]*"\|text="[^"]*already under[^"]*"\|text="Measuring[^"]*"' | head -1)"
     adb logcat -d -s SizePlan | tail -2 | sed 's/^/logcat: /' >> "$NOTES"
     adb shell rm -rf /sdcard/Movies/VideoSplits
     tap_scrolling text "$(adb shell cat /sdcard/ui.xml | grep -o 'Split into [0-9]* parts' | head -1)"
     for _ in $(seq 1 30); do
-        adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+        adb shell rm -f /sdcard/ui.xml; rm -f "$OUT/.ui.xml"; adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
         adb shell cat /sdcard/ui.xml | grep -q 'parts saved\|Couldn.t finish' && break
         sleep 2
     done

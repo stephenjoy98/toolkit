@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.toolkit.ui.links
 
+import io.github.stephenjoy98.common.localization.Dates
 import io.github.stephenjoy98.common.ui.ConnectedButtonGroup
 import io.github.stephenjoy98.common.haptics.*
 import androidx.compose.foundation.Canvas
@@ -59,11 +60,11 @@ enum class RecapSpan(val label: String) {
         YEAR -> anchor.plusYears(by)
     }
 
-    /** "Week of 9 Dec", "December 2026", "Q4 2026", "2026". */
+    /** "Week of 2026-12-09" (in the chosen date format), "December 2026", "Q4 2026", "2026". */
     fun title(anchor: LocalDate): String {
         val r = range(anchor)
         return when (this) {
-            WEEK -> "Week of " + r.start.format(DateTimeFormatter.ofPattern("d MMM", Locale.getDefault()))
+            WEEK -> "Week of " + Dates.show(r.start)
             MONTH -> r.start.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.getDefault()))
             QUARTER -> "Q${anchor.get(IsoFields.QUARTER_OF_YEAR)} ${anchor.year}"
             YEAR -> anchor.year.toString()

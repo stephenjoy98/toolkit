@@ -1,5 +1,7 @@
 package io.github.stephenjoy98.toolkit.ui
 
+import io.github.stephenjoy98.common.haptics.DownloadHaptics
+import io.github.stephenjoy98.common.ui.AppSheet
 import io.github.stephenjoy98.common.ui.PageScaffold
 import io.github.stephenjoy98.common.changelog.UpdateNotes
 import io.github.stephenjoy98.common.ui.MaterialIcon
@@ -142,10 +144,10 @@ fun UpdatesScreen(onBack: () -> Unit) {
                         style = MaterialTheme.typography.bodySmall,
                         color = if (state is Updater.State.Failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    DownloadHaptics((state as? Updater.State.Downloading)?.fraction, state is Updater.State.Ready || state is Updater.State.Installing, state is Updater.State.Failed)
                     (state as? Updater.State.Downloading)?.let {
                         Spacer(Modifier.height(8.dp))
                         LinearProgressIndicator(progress = { it.fraction }, modifier = Modifier.fillMaxWidth())
-                        ProgressHaptics(it.fraction)
                     }
                     if (release != null && release.notes.isNotBlank()) {
                         Spacer(Modifier.height(12.dp))
@@ -273,7 +275,7 @@ fun UpdateSheet(onHome: Boolean) {
     }
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val close: () -> Unit = { scope.launch { sheet.hide() }.invokeOnCompletion { open = false; updating = false } }
-    ModalBottomSheet(
+    AppSheet(
         onDismissRequest = { open = false; updating = false },
         sheetState = sheet,
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -289,12 +291,13 @@ fun UpdateSheet(onHome: Boolean) {
                 }
             }
             Spacer(Modifier.height(12.dp))
+            // Every step of the download, then READY or REJECT; outside the `when`, so its end is felt too.
+            DownloadHaptics((state as? Updater.State.Downloading)?.fraction, state is Updater.State.Ready || state is Updater.State.Installing, state is Updater.State.Failed)
             when (val s = state) {
                 is Updater.State.Downloading -> {
                     Text("Downloading… ${(s.fraction * 100).toInt()}%", style = MaterialTheme.typography.bodyMedium)
                     Spacer(Modifier.height(8.dp))
                     LinearProgressIndicator(progress = { s.fraction }, modifier = Modifier.fillMaxWidth())
-                    ProgressHaptics(s.fraction)
                     Spacer(Modifier.height(12.dp))
                 }
                 is Updater.State.Installing -> {

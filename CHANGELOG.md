@@ -4,6 +4,20 @@ Everything that changes in Toolkit, newest first. Versions follow [Semantic Vers
 first number goes up when something you rely on stops working the same way, the second for new features, the
 third for fixes. This file is shown in the app as "What's new" and under About › Changelog.
 
+## [1.5.0] - 2026-12-30
+
+### Added
+
+- Settings › Localization: choose how dates are written (2028-01-31 by default, or 31 January, 2028 and four more). With
+  "Same in all my apps" on, my other apps on this phone write dates the same way, without an account.
+
+### Changed
+
+- Vibrations are stronger, and you feel a sheet as it slides up.
+- An update you download is felt all the way through, then once more when it's ready, or if it fails.
+- Swiping back: the page stays solid under your finger, smaller, over the darkened page you're going back to.
+- Dates in your recap, the link history, the rules' last update and the video splitter follow the date format.
+
 ## [1.4.2] - 2026-12-29
 
 ### Fixed

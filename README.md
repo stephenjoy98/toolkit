@@ -124,7 +124,9 @@ Today's activity from **Health Connect** (where your phone, watch and fitness ap
 - Updates from GitHub releases (stable, stable features only, or beta), and a list of my other apps on the About
   page.
 - **Settings**: one short page of sections, each with a page of its own, in the same order in all my apps: Look and feel,
-  Link cleaner, Video splitter, Updates, About. Each widget's settings are on its own page under Widgets.
+  Link cleaner, Video splitter, Permissions, Localization, Updates, About. Each widget's settings are on its own page under Widgets.
+- **Localization** (Settings › Localization): how dates are written, 2028-01-31 by default. "Same in all my apps" makes my
+  other apps on this phone use the same format: each lets the others read that choice and nothing else.
 - **Permissions** (Settings › Permissions): every permission Toolkit has, what it's for, and whether it's allowed, not
   allowed yet, or turned off after being allowed; a tap opens Android's dialog or settings for it.
 - **Dock**: a floating dock at the bottom, the same in all my apps: Tools · Settings.
