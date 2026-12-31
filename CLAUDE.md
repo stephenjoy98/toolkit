@@ -319,7 +319,7 @@ toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
   others know what it offers"; approved ("Yes") `picker_sources_mock.png`.
 - No Home tool. Settings › Picture picker (`Page.Picker`): drawn preview, switch "Let other apps use it" (off by default, NEW
   until first on), "What it offers". `PickActivity` is a disabled component while off. Code and flow: docs/ARCHITECTURE.md.
-- Frames: app-common's `PictureCropSheet(shapes, onShape)` (app-common #53, asked for by this chat): Square · Circle · 4:3 · 3:4 ·
+- Frames: app-common's `PictureCropSheet(shapes, onShape)` (app-common #53, merged as 58318f0; asked for by this chat): Square · Circle · 4:3 · 3:4 ·
   16:9 ("More" dropped, the owner never said what it should hold); none when the caller sent aspectX/aspectY. `mayShrink = false`.
   Smoke suite picks 16:9 (1440×810) and 3:4 (900×1200).
 - Not done: "com.android.camera.action.CROP" (offered to the owner, no answer); several pictures at once (one is returned).
