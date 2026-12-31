@@ -814,7 +814,9 @@ PY
     open_search
     shot 110-picker-search-empty-light 1
     centre_of "Search Google Images" | grep -q . && note "picker: search page opens empty" || note "MISSING the empty search page"
-    adb shell dumpsys input_method | grep -q "mInputShown=true" && note "picker: keyboard up on the search page" || note "picker: keyboard not shown (dumpsys)"
+    for _ in 1 2 3 4 5; do adb shell dumpsys input_method | grep -q "mInputShown=true" && break; sleep 1; done
+    adb shell dumpsys input_method | grep -q "mInputShown=true" && note "picker: keyboard up on the search page" || note "MISSING the keyboard on the empty search page"
+    shot 110b-picker-search-keyboard-light 1
     # Dark theme, the same page.
     adb shell am force-stop "$PKG"; sleep 1
     page look
@@ -822,6 +824,9 @@ PY
     sleep 1
     open_search
     shot 111-picker-search-empty-dark 1
+    # Type only once the keyboard is up (the page asks for it itself); else the words go nowhere.
+    for _ in 1 2 3 4 5; do adb shell dumpsys input_method | grep -q "mInputShown=true" && break; sleep 1; done
+    adb shell dumpsys input_method | grep -q "mInputShown=true" && note "picker: keyboard up (dark)" || { note "picker: keyboard not up by itself (dark); tapping the bar"; tap text "Search for a picture"; sleep 2; }
     adb shell input text "sunset"
     sleep 1
     adb shell input keyevent KEYCODE_ENTER

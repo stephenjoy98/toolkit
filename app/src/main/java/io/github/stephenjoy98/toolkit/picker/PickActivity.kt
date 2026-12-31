@@ -2,13 +2,11 @@ package io.github.stephenjoy98.toolkit.picker
 
 import android.content.ClipData
 import android.content.Intent
-import android.graphics.Color
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
 import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Column
@@ -29,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
 import io.github.stephenjoy98.common.crop.CropShape
 import io.github.stephenjoy98.common.crop.CropWords
 import io.github.stephenjoy98.common.crop.PictureCropSheet
@@ -83,9 +82,12 @@ class PickActivity : ComponentActivity() {
             val dark = isDarkTheme()
             ToolkitTheme(dark) {
                 PickFlow(caller, asked, side, debugPicture, onCancel = { finish() }, onFullPage = { page ->
-                    // Light status bar icons over a sheet's dark scrim or a dark page; dark ones on a light page.
-                    val style = if (page && !dark) SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT) else SystemBarStyle.dark(Color.TRANSPARENT)
-                    enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = if (dark) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT))
+                    // Dark status bar icons only on a light page; light ones over a sheet's dark scrim or a dark page. Only the icons
+                    // change: calling enableEdgeToEdge again here would set the window up anew and drop the keyboard the page asks for.
+                    WindowCompat.getInsetsController(window, window.decorView).run {
+                        isAppearanceLightStatusBars = page && !dark
+                        isAppearanceLightNavigationBars = !dark
+                    }
                 }) { uri ->
                     setResult(RESULT_OK, Intent().apply {
                         setDataAndType(uri, "image/jpeg")

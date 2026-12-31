@@ -189,7 +189,7 @@
             android:enabled="false"
             android:exported="true"
             android:excludeFromRecents="true"
-            android:theme="@style/Theme.Toolkit.Invisible">
+            android:theme="@style/Theme.Toolkit.Picker">
             <intent-filter>
                 <action android:name="android.intent.action.GET_CONTENT" />
                 <category android:name="android.intent.category.DEFAULT" />
