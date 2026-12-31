@@ -127,7 +127,9 @@ except Exception:
     sys.exit(0)
 mode, want = sys.argv[2], sys.argv[3]
 for node in root.iter("node"):
-    ok = (node.get("text") or "").startswith(want) if mode == "prefix" else node.get("content-desc") == want
+    if mode == "prefix": ok = (node.get("text") or "").startswith(want)
+    elif mode == "descprefix": ok = (node.get("content-desc") or "").startswith(want)
+    else: ok = node.get("content-desc") == want
     if ok:
         x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds", "")))
         print((x1 + x2) // 2, (y1 + y2) // 2)
@@ -748,6 +750,71 @@ suite_picker() {
         note "picker ($1): $got"
         echo "$got" | grep -q "$2 image/jpeg" && note "picker: $1 came back $2" || note "MISSING the $2 result for $1"
     done
+
+    # Real sources end to end. The cleanup job: WorkManager's jobs show in jobscheduler as Toolkit's SystemJobService.
+    jobs() { adb shell dumpsys jobscheduler | tr -d '\r' | grep -c "JOB #.*$PKG/androidx.work.impl.background.systemjob.SystemJobService"; }
+    note "picker: WorkManager jobs after sending: $(jobs)"
+    adb shell dumpsys jobscheduler | tr -d '\r' | grep -A3 "JOB #.*$PKG/androidx.work" | grep -i "delay\|Minimum latency\|Earliest" | head -4 | sed 's/^ */picker: job /' >> "$OUT/steps.txt"
+
+    # Choose from gallery: the test photo in the media store, picked in Android's photo picker.
+    adb push "$(dirname "$0")/smoke-picture.jpg" /sdcard/Pictures/smoke-picture.jpg > /dev/null
+    adb shell content call --uri content://media/ --method scan_volume --arg external_primary > /dev/null 2>&1
+    adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/smoke-picture.jpg > /dev/null 2>&1
+    sleep 3
+    adb logcat -c
+    adb shell am start -W -n "$PKG/.picker.DebugPickCaller" > /dev/null
+    sleep 2
+    tap text "Choose from gallery"
+    sleep 4
+    xy=$(centre_match descprefix "Photo")
+    if [ -n "$xy" ]; then
+        # shellcheck disable=SC2086
+        adb shell input tap $xy; note "picker: tapped the test photo in the photo picker at $xy"
+        shot 107-picker-gallery-crop 4
+        tap text "Send it"
+        sleep 3
+        got=$(adb logcat -d -s DebugPickCaller | grep -o "result: .*" | tail -1 | tr -d '\r')
+        note "picker (gallery): $got"
+        echo "$got" | grep -q "1200x1200 image/jpeg" && note "picker: gallery picture came back 1200x1200" || note "MISSING the 1200x1200 result from the gallery"
+    else
+        cp "$OUT/.ui.xml" "$OUT/missing-gallery-photo.xml" 2>/dev/null
+        shot 107-picker-gallery-empty 1
+        note "MISSING the test photo in the photo picker (UI tree saved as missing-gallery-photo.xml)"
+        back 2; back 2
+    fi
+
+    # Take a photo with the emulator's camera app (its virtual scene). Best effort: camera apps differ, so a miss is noted,
+    # not counted as a failure.
+    adb logcat -c
+    adb shell am force-stop "$PKG"; sleep 1
+    adb shell am start -W -n "$PKG/.picker.DebugPickCaller" > /dev/null
+    sleep 2
+    tap text "Take a photo"
+    sleep 5
+    for answer in "While using the app" "Only this time" "Allow" "NEXT" "Next" "GOT IT" "Got it"; do
+        xy=$(centre_of "$answer"); [ -n "$xy" ] && { adb shell input tap $xy; note "picker: camera prompt '$answer'"; sleep 2; }
+    done
+    shot 108-picker-camera 2
+    xy=$(centre_match desc "Shutter"); [ -z "$xy" ] && xy=$(centre_match descprefix "Take photo"); [ -z "$xy" ] && xy=$(centre_match descprefix "Capture")
+    if [ -n "$xy" ]; then
+        adb shell input tap $xy; note "picker: camera shutter at $xy"; sleep 4
+        shot 108b-picker-camera-review 1
+        xy=$(centre_match desc "Done"); [ -z "$xy" ] && xy=$(centre_of "OK"); [ -z "$xy" ] && xy=$(centre_match descprefix "Accept")
+        [ -n "$xy" ] && { adb shell input tap $xy; note "picker: camera Done at $xy"; sleep 4; }
+        if centre_of "Send it" | grep -q .; then
+            shot 108c-picker-camera-crop 1
+            tap text "Send it"; sleep 3
+            got=$(adb logcat -d -s DebugPickCaller | grep -o "result: .*" | tail -1 | tr -d '\r')
+            note "picker (camera): $got"
+            echo "$got" | grep -q "image/jpeg" && note "picker: camera photo came back" || note "picker: camera photo did not come back (not counted)"
+        else
+            note "picker: camera: no crop sheet after the shutter (not counted)"
+        fi
+    else
+        cp "$OUT/.ui.xml" "$OUT/camera-tree.xml" 2>/dev/null
+        note "picker: camera: no shutter found (tree in camera-tree.xml; not counted)"
+    fi
+    adb shell am force-stop "$PKG"; sleep 1
 
     # An app that asks for 16:9 at 640 px wide (aspectX/aspectY/outputX, as some apps send).
     adb logcat -c

@@ -26,7 +26,7 @@ object PickedPicture {
     /** The result's longer side when the asking app doesn't say: plenty for a cover or a profile picture. */
     const val DEFAULT_SIDE = 1440
     /** Results are kept this long for the asking app to read, then deleted by [PickedCleanupWorker] (and when the picker opens). */
-    private const val KEEP_MS = 60 * 60 * 1000L
+    internal const val KEEP_MS = 60 * 60 * 1000L
     private const val DIR = "picked"
 
     fun authority(context: Context) = context.packageName + ".picker"
@@ -35,9 +35,12 @@ object PickedPicture {
     fun folder(context: Context) = File(context.cacheDir, DIR).apply { mkdirs() }
 
     /** Deletes what was handed over more than an hour ago: Toolkit keeps nobody's pictures longer than that. */
-    fun cleanUp(context: Context) {
-        val old = System.currentTimeMillis() - KEEP_MS
-        folder(context).listFiles()?.filter { it.lastModified() < old }?.forEach { it.delete() }
+    fun cleanUp(context: Context) = deleteOld(folder(context))
+
+    /** Deletes the files in [dir] last written more than [KEEP_MS] before [now], and nothing else. Returns how many went. */
+    internal fun deleteOld(dir: File, now: Long = System.currentTimeMillis()): Int {
+        val old = now - KEEP_MS
+        return dir.listFiles()?.filter { it.isFile && it.lastModified() < old }?.count { it.delete() } ?: 0
     }
 
     /** A file for the camera app to write a photo into, and its content URI to give it. */
