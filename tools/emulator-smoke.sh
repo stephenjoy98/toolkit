@@ -710,7 +710,7 @@ suite_picker() {
     adb logcat -c
     adb shell am start -W -n "$PKG/.picker.DebugPickCaller" > /dev/null
     shot 102-picker-sources 3
-    for row in "Take a photo" "Find on Google Photos" "Choose from gallery"; do
+    for row in "Take a photo" "Find on Google Images" "Choose from gallery"; do
         centre_of "$row" | grep -q . && note "picker: source '$row' shown" || note "picker: source '$row' not shown (no such app on this emulator?)"
     done
     tap text "Choose from gallery"
@@ -796,6 +796,62 @@ PY
         note "MISSING the test photo in the photo picker (UI tree saved as missing-gallery-photo.xml)"
         back 2; back 2
     fi
+
+    # Find on Google Images (1.7.0, app-common's ImageSearchPage), against tools/fake_image_search.py on the host, never Google:
+    # the empty page with the keyboard (System = light on this emulator, then dark), a search, press and hold the picture, fit it, send it.
+    python3 -I "$(dirname "$0")/fake_image_search.py" 8093 > "$OUT/.fake-search.txt" 2>&1 &
+    FAKE_SEARCH=$!
+    sleep 1
+    search_api="http://10.0.2.2:8093/images?q="
+    open_search() {
+        adb logcat -c
+        adb shell am force-stop "$PKG"; sleep 1
+        adb shell am start -W -n "$PKG/.picker.DebugPickCaller" --es image_search "$search_api" > /dev/null
+        sleep 2
+        tap text "Find on Google Images"
+        sleep 3
+    }
+    open_search
+    shot 110-picker-search-empty-light 1
+    centre_of "Search Google Images" | grep -q . && note "picker: search page opens empty" || note "MISSING the empty search page"
+    for _ in 1 2 3 4 5; do adb shell dumpsys input_method | grep -q "mInputShown=true" && break; sleep 1; done
+    adb shell dumpsys input_method | grep -q "mInputShown=true" && note "picker: keyboard up on the search page" || note "MISSING the keyboard on the empty search page"
+    shot 110b-picker-search-keyboard-light 1
+    # Dark theme, the same page.
+    adb shell am force-stop "$PKG"; sleep 1
+    page look
+    tap text "Dark"
+    sleep 1
+    open_search
+    shot 111-picker-search-empty-dark 1
+    # Type only once the keyboard is up (the page asks for it itself); else the words go nowhere.
+    for _ in 1 2 3 4 5; do adb shell dumpsys input_method | grep -q "mInputShown=true" && break; sleep 1; done
+    adb shell dumpsys input_method | grep -q "mInputShown=true" && note "picker: keyboard up by itself (dark)" || note "MISSING the keyboard on the empty search page (dark)"
+    adb shell input text "sunset"
+    sleep 1
+    adb shell input keyevent KEYCODE_ENTER
+    shot 112-picker-search-results 5
+    grep -q "GET /images?q=sunset" "$OUT/.fake-search.txt" && note "picker: searched the stand-in for 'sunset'" || note "MISSING the search reaching the stand-in"
+    # Press and hold the picture (the stand-in's page shows it full width, about y 590-1300 on the 1080x2400 emulator).
+    adb shell input swipe 540 950 540 950 1500
+    shot 113-picker-search-crop 4
+    if centre_of "Send it" | grep -q .; then
+        tap text "Send it"; sleep 3
+        got=$(adb logcat -d -s DebugPickCaller | grep -o "result: .*" | tail -1 | tr -d '\r')
+        note "picker (Google Images stand-in): $got"
+        # Web pictures are read at most 1440 px on the long side (app-common's download), so 1600x1200 becomes 1440x1080: square 1080.
+        echo "$got" | grep -q "1080x1080 image/jpeg" && note "picker: picture from the search came back 1080x1080" || note "MISSING the 1080x1080 result from the search"
+    else
+        note "MISSING the crop sheet after pressing and holding the picture"
+    fi
+    sed 's/^/stand-in: /' "$OUT/.fake-search.txt" >> "$OUT/steps.txt"
+    kill "$FAKE_SEARCH" 2> /dev/null
+    rm -f "$OUT/.fake-search.txt"
+    # Back to the phone's theme for the rest.
+    adb shell am force-stop "$PKG"; sleep 1
+    page look
+    tap text "System"
+    sleep 1
 
     # Take a photo with the emulator's camera app (its virtual scene). Best effort: camera apps differ, so a miss is noted,
     # not counted as a failure.

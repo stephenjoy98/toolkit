@@ -2,7 +2,8 @@
 <!-- Debug builds only: hooks the emulator smoke test uses to stand in for a copy in another app, and for a music
      player (the emulator has no YouTube Music). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application>
+    <!-- Plain http, for the smoke test's stand-in for Google Images (tools/fake_image_search.py on the host, 10.0.2.2). -->
+    <application android:usesCleartextTraffic="true">
         <receiver
             android:name=".links.DebugCopyReceiver"
             android:exported="true"

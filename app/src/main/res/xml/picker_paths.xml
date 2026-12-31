@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The only files the picture picker hands out: cropped results and camera shots, deleted within the hour (PickedPicture). -->
+<!-- The only files the picture picker hands out: cropped results, deleted within the hour (PickedPicture). -->
 <paths>
     <cache-path name="picked" path="picked/" />
 </paths>

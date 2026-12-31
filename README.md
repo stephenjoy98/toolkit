@@ -6,7 +6,7 @@ Tools arrive one at a time, each finished before the next: the **link cleaner**,
 Measuring, unit conversion, light and signal, time tools and the phone's sensors come next.
 
 No account, no ads, no analytics. Toolkit has the internet permission only to update the tracker rules, check
-GitHub for app updates and list my other apps. Videos are split on the phone and never uploaded. The music widget
+GitHub for app updates, list my other apps, and search Google Images when you choose that in the picture picker. Videos are split on the phone and never uploaded. The music widget
 reads only the music player's controls (through notification access, which it asks for once) and sends nothing anywhere.
 The step counter reads only today's totals from Health Connect, only for what it shows, writes nothing there, and keeps
 the numbers on the phone.
@@ -121,12 +121,15 @@ Toolkit has no picture tool of its own; it helps your other apps when they ask y
 **Settings › Picture picker** (off until you do; the page shows what it offers). Then, when an app asks for a picture:
 
 - Choose **Toolkit** in Android's list, then **Take a photo** (your camera app takes it, so Toolkit needs no camera
-  permission), **Find on Google Photos** (shown only if it's installed) or **Choose from gallery** (Android's photo picker,
-  so Toolkit needs no storage permission and sees only the picture you pick).
+  permission), **Find on Google Images** (a search in Toolkit: type what you want, then press and hold a picture) or
+  **Choose from gallery** (Android's photo picker, so Toolkit needs no storage permission and sees only the picture you
+  pick).
 - Fit it in a frame by pinching and dragging, then **Send to** the app. If the app asked for a shape or size, Toolkit
   uses it.
 - **Privacy**: the app gets only the cropped picture, re-encoded as a JPEG, so the photo's location, camera and time are
   left out. Toolkit keeps its copy for an hour, for the app to read, then deletes it, even if you don't open Toolkit again.
+  Only when you search Google Images does anything go to Google: it gets what you search for, as in a browser (the
+  address, the browser's name and Google's cookies in Toolkit), and the site a picture comes from gets asked for it.
 - **Frames**: square, circle, 4:3, 3:4 or 16:9; the picture always fills the frame. A circle comes back as the square around
   it, as Android's contacts and round profile pictures expect, so an app that doesn't round it shows a square.
 - **Limits**: one picture is returned each time, even when an app asks for several. Apps that open Android's own photo picker never
