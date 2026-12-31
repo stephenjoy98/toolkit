@@ -752,9 +752,23 @@ suite_picker() {
     done
 
     # Real sources end to end. The cleanup job: WorkManager's jobs show in jobscheduler as Toolkit's SystemJobService.
-    jobs() { adb shell dumpsys jobscheduler | tr -d '\r' | grep -c "JOB #.*$PKG/androidx.work.impl.background.systemjob.SystemJobService"; }
-    note "picker: WorkManager jobs after sending: $(jobs)"
-    adb shell dumpsys jobscheduler | tr -d '\r' | grep -A3 "JOB #.*$PKG/androidx.work" | grep -i "delay\|Minimum latency\|Earliest" | head -4 | sed 's/^ */picker: job /' >> "$OUT/steps.txt"
+    # Read from WorkManager's own database (copied out with run-as): one waiting PickedCleanupWorker per picture sent, ~61 min.
+    rm -rf "$OUT/.wm"; mkdir -p "$OUT/.wm"
+    for f in androidx.work.workdb androidx.work.workdb-wal androidx.work.workdb-shm; do
+        adb shell "run-as $PKG cat no_backup/$f" > "$OUT/.wm/$f" 2>/dev/null
+    done
+    note "picker: $(python3 -I - "$OUT/.wm/androidx.work.workdb" <<'PY'
+import sqlite3, sys
+try:
+    rows = sqlite3.connect(sys.argv[1]).execute(
+        "SELECT state, initial_delay FROM WorkSpec WHERE worker_class_name LIKE '%PickedCleanupWorker'").fetchall()
+except Exception as e:
+    print("cleanup jobs: can't read WorkManager's database:", e); sys.exit()
+waiting = [d for s, d in rows if s == 0]
+print(f"cleanup jobs waiting: {len(waiting)} of {len(rows)}, delays {sorted(set(d // 60000 for d in waiting))} min")
+PY
+)"
+    rm -rf "$OUT/.wm"
 
     # Choose from gallery: the test photo in the media store, picked in Android's photo picker.
     adb push "$(dirname "$0")/smoke-picture.jpg" /sdcard/Pictures/smoke-picture.jpg > /dev/null
@@ -790,7 +804,7 @@ suite_picker() {
     adb shell am start -W -n "$PKG/.picker.DebugPickCaller" > /dev/null
     sleep 2
     tap text "Take a photo"
-    sleep 5
+    shot 108a-picker-camera-opened 5
     for answer in "While using the app" "Only this time" "Allow" "NEXT" "Next" "GOT IT" "Got it"; do
         xy=$(centre_of "$answer"); [ -n "$xy" ] && { adb shell input tap $xy; note "picker: camera prompt '$answer'"; sleep 2; }
     done
@@ -814,6 +828,7 @@ suite_picker() {
         cp "$OUT/.ui.xml" "$OUT/camera-tree.xml" 2>/dev/null
         note "picker: camera: no shutter found (tree in camera-tree.xml; not counted)"
     fi
+    adb logcat -d | grep -i "ActivityTaskManager: START\|camera\|DebugPickCaller\|AndroidRuntime: FATAL\|$PKG" | grep -v "WindowManagerShell\|Sent Transition\|CoreBackPreview\|InputManager-JNI\|ImeTracker" | cut -c1-240 | tail -40 | sed 's/^/camera log: /' >> "$OUT/steps.txt"
     adb shell am force-stop "$PKG"; sleep 1
 
     # An app that asks for 16:9 at 640 px wide (aspectX/aspectY/outputX, as some apps send).
