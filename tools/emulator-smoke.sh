@@ -827,8 +827,8 @@ PY
     adb shell input keyevent KEYCODE_ENTER
     shot 112-picker-search-results 5
     grep -q "GET /images?q=sunset" "$OUT/.fake-search.txt" && note "picker: searched the stand-in for 'sunset'" || note "MISSING the search reaching the stand-in"
-    # Press and hold the picture, in the middle of the page below the bar and tip.
-    adb shell input swipe 540 1400 540 1400 1500
+    # Press and hold the picture (the stand-in's page shows it full width, about y 590-1300 on the 1080x2400 emulator).
+    adb shell input swipe 540 950 540 950 1500
     shot 113-picker-search-crop 4
     if centre_of "Send it" | grep -q .; then
         tap text "Send it"; sleep 3
