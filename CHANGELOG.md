@@ -4,6 +4,14 @@ Everything that changes in Toolkit, newest first. Versions follow [Semantic Vers
 first number goes up when something you rely on stops working the same way, the second for new features, the
 third for fixes. This file is shown in the app as "What's new" and under About › Changelog.
 
+## [1.7.0] - 2026-12-31
+
+### Changed
+
+- Picture picker: **Find on Google Images** in place of Google Photos. Type what you want a picture of, press and hold
+  the one you like, then fit it in a frame as before. Google gets what you search for, as in a browser, and only when
+  you search.
+
 ## [1.6.0] - 2026-12-31
 
 ### Added

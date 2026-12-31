@@ -69,8 +69,9 @@ fun PickerSettingsScreen(onBack: () -> Unit) = SettingsPage("Picture picker", on
             Spacer(Modifier.height(10.dp))
             Text(
                 "When an app asks you for a picture, choose Toolkit:\n" +
-                    "• take a photo with your camera app,\n• find one on Google Photos, or\n• choose one from your gallery.\n" +
+                    "• take a photo with your camera app,\n• find one on Google Images, or\n• choose one from your gallery.\n" +
                     "Fit it in a frame, and the app gets only the result, without its location or camera details. Toolkit deletes its own copy after an hour.\n\n" +
+                    "Only when you search Google Images, Google gets what you search for, as in a browser.\n\n" +
                     "Apps that open Android’s own photo picker don’t offer it.",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -85,11 +86,11 @@ fun PickerSettingsScreen(onBack: () -> Unit) = SettingsPage("Picture picker", on
 @Composable
 private fun PickerPreview(modifier: Modifier = Modifier) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = MaterialTheme.shapes.extraLarge,
-        modifier = modifier.fillMaxWidth().semantics { contentDescription = "Camera, Google Photos or gallery, then a picture fitted in a frame" }) {
+        modifier = modifier.fillMaxWidth().semantics { contentDescription = "Camera, Google Images or gallery, then a picture fitted in a frame" }) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Surface(color = MaterialTheme.colorScheme.surfaceContainerHighest, shape = RoundedCornerShape(16.dp), modifier = Modifier.weight(1f)) {
                 Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    for ((icon, label) in listOf(R.drawable.ic_photo_camera to "Camera", R.drawable.ic_image_search to "Google Photos", R.drawable.ic_photo_library to "Gallery")) {
+                    for ((icon, label) in listOf(R.drawable.ic_photo_camera to "Camera", R.drawable.ic_image_search to "Google Images", R.drawable.ic_photo_library to "Gallery")) {
                         Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = RoundedCornerShape(10.dp)) {
                             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                                 MaterialIcon(icon, null, Modifier.size(18.dp), MaterialTheme.colorScheme.onSurface)

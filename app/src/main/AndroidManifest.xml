@@ -28,8 +28,7 @@
     <!-- Lets Toolkit find Health Connect's app on Android 13 and older (package visibility). -->
     <queries>
         <package android:name="com.google.android.apps.healthdata" />
-        <!-- Picture picker: is Google Photos here, and is there a camera app to take a photo with? -->
-        <package android:name="com.google.android.apps.photos" />
+        <!-- Picture picker: is there a camera app to take a photo with? -->
         <intent>
             <action android:name="android.media.action.IMAGE_CAPTURE" />
         </intent>
@@ -203,7 +202,7 @@
                 <data android:mimeType="image/*" />
             </intent-filter>
         </activity>
-        <!-- The picker's results and camera shots (cache/picked), read by the asking app or the camera app through a grant. -->
+        <!-- The picker's results (cache/picked), read by the asking app through a grant. -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.picker"

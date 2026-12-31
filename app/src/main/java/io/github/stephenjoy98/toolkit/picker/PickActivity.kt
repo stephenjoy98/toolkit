@@ -7,10 +7,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -32,6 +29,10 @@ import androidx.compose.ui.unit.dp
 import io.github.stephenjoy98.common.crop.CropShape
 import io.github.stephenjoy98.common.crop.CropWords
 import io.github.stephenjoy98.common.crop.PictureCropSheet
+import io.github.stephenjoy98.common.pictures.ImageSearch
+import io.github.stephenjoy98.common.pictures.ImageSearchPage
+import io.github.stephenjoy98.common.pictures.rememberPhotos
+import io.github.stephenjoy98.common.pictures.uprightPicture
 import io.github.stephenjoy98.common.haptics.Haptic
 import io.github.stephenjoy98.common.haptics.Haptics
 import io.github.stephenjoy98.common.settings.SettingRow
@@ -48,7 +49,7 @@ import java.io.File
  * Toolkit as a picture picker for other apps (Settings › Picture picker, owner-approved mockup 2026-12-31).
  *
  * Another app asks for a picture (ACTION_GET_CONTENT or ACTION_PICK, image/\*) and the person picks Toolkit. This shows a sheet
- * asking where the picture is: the camera app, Google Photos (if installed) or Android's photo picker. Then app-common's crop
+ * asking where the picture is: the camera app, Google Images (a search in the app) or Android's photo picker. Then app-common's crop
  * sheet fits it in a frame, and the cropped JPEG goes back as a content:// URI with a read grant. Back at any point answers
  * RESULT_CANCELED. The handed-over file is deleted an hour later ([PickedCleanupWorker]). One picture each time, even when the app asked for several (EXTRA_ALLOW_MULTIPLE): it gets one.
  *
@@ -70,6 +71,8 @@ class PickActivity : ComponentActivity() {
         val debugPicture = if (BuildConfig.DEBUG) intent.getStringExtra(DEBUG_PICTURE)?.let { name ->
             File(filesDir, name).takeIf { it.canonicalPath.startsWith(filesDir.canonicalPath + File.separator) && it.isFile }?.let(Uri::fromFile)
         } else null
+        // Debug builds only: the smoke test's stand-in for Google Images, so the emulator never searches Google.
+        if (BuildConfig.DEBUG) intent.getStringExtra(DEBUG_IMAGE_SEARCH)?.let { ImageSearch.api = it }
         setContent {
             ToolkitTheme {
                 PickFlow(caller, asked, side, debugPicture, onCancel = { finish() }) { uri ->
@@ -93,68 +96,61 @@ class PickActivity : ComponentActivity() {
 
     companion object {
         const val DEBUG_PICTURE = "debug_picture"
-        const val GOOGLE_PHOTOS = "com.google.android.apps.photos"
+        const val DEBUG_IMAGE_SEARCH = "image_search"
     }
 }
 
-/** Where a picture came from, for the line under it in the crop sheet. */
-private enum class Source(val label: String) { CAMERA("your camera"), PHOTOS("Google Photos"), GALLERY("your gallery"), TEST("the smoke test") }
+/** Where a picture came from, for the line under it in the crop sheet (which adds "From"). */
+private enum class Source(val label: String) { CAMERA("your camera"), GALLERY("your gallery"), WEB("the web"), TEST("the smoke test") }
 
 /** The frames the person can choose from in the crop sheet, when the asking app didn't name one. "More" from the mockup was left out. */
 internal val FRAMES = listOf("Square" to CropShape.Square, "Circle" to CropShape.Circle, "4:3" to CropShape.Rectangle(4f, 3f),
     "3:4" to CropShape.Rectangle(3f, 4f), "16:9" to CropShape.Rectangle(16f, 9f))
 
+/**
+ * Sources sheet → camera, Google Images or the photo picker → crop sheet → result. The camera and photo picker are app-common's
+ * [rememberPhotos], Google Images its [ImageSearchPage] (full screen here, as PickActivity has no page stack). The search page stays
+ * under the crop sheet, so "Another one" goes back to the results. What's being searched survives Android restarting the activity
+ * ([ImageSearchPage] keeps it); the web page is loaded again.
+ */
 @Composable
 private fun PickFlow(caller: String?, asked: CropShape?, side: Int, debugPicture: Uri?, onCancel: () -> Unit, onPicked: (Uri) -> Unit) {
     val context = LocalContext.current
-    var chosen by rememberSaveable { mutableStateOf(debugPicture?.toString()) }
+    val photos = rememberPhotos(maxSide = PickedPicture.MAX_DECODE)
     var source by rememberSaveable { mutableStateOf(if (debugPicture != null) Source.TEST else Source.GALLERY) }
-    var cameraFile by rememberSaveable { mutableStateOf<String?>(null) }
-    var picture by remember { mutableStateOf<Bitmap?>(null) }
+    var searching by rememberSaveable { mutableStateOf(false) }
+    var test by remember { mutableStateOf<Bitmap?>(null) }
+    var web by remember { mutableStateOf<Bitmap?>(null) }
+    var webHost by rememberSaveable { mutableStateOf<String?>(null) }
     var result by remember { mutableStateOf<Uri?>(null) }
     // The chosen frame as an index into FRAMES, so it survives the activity being recreated.
     var frame by rememberSaveable { mutableStateOf(0) }
     val shape = asked ?: FRAMES[frame].second
 
-    val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> uri?.let { source = Source.GALLERY; chosen = it.toString() } }
-    val photos = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
-        r.data?.data?.let { source = Source.PHOTOS; chosen = it.toString() }
+    LaunchedEffect(debugPicture) {
+        val uri = debugPicture ?: return@LaunchedEffect
+        test = withContext(Dispatchers.IO) { uprightPicture(PickedPicture.MAX_DECODE) { context.contentResolver.openInputStream(uri) } }
     }
-    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
-        val f = cameraFile?.let(::File)
-        if (ok && f != null && f.length() > 0) { source = Source.CAMERA; chosen = Uri.fromFile(f).toString() }
-    }
+    LaunchedEffect(photos.problem) { if (photos.problem != null) Haptics.play(context, Haptic.REJECT) }
 
-    LaunchedEffect(chosen) {
-        val uri = chosen?.let(Uri::parse) ?: return@LaunchedEffect
-        picture = withContext(Dispatchers.IO) { PickedPicture.decode(context, uri) }
-        if (picture == null) { Haptics.play(context, Haptic.REJECT); chosen = null }
-        // The camera's own file isn't needed once it's read; the cropped result is a file of its own.
-        if (source == Source.CAMERA) cameraFile?.let { File(it).delete() }
+    if (searching) {
+        ImageSearchPage(null, onBack = { searching = false }, onPicked = { bitmap, host -> source = Source.WEB; webHost = host; web = bitmap })
     }
-
-    val shown = picture
+    val shown = test ?: web ?: photos.picture
     if (shown == null) {
-        val pm = context.packageManager
-        val hasCamera = remember { Intent(MediaStore.ACTION_IMAGE_CAPTURE).resolveActivity(pm) != null }
-        val photosIntent = remember {
-            Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE).setPackage(PickActivity.GOOGLE_PHOTOS)
+        if (!searching) {
+            val hasCamera = remember { Intent(MediaStore.ACTION_IMAGE_CAPTURE).resolveActivity(context.packageManager) != null }
+            SourcesSheet(
+                caller, hasCamera, photos.problem, onDismiss = onCancel,
+                onCamera = { source = Source.CAMERA; photos.take() },
+                onSearch = { searching = true },
+                onGallery = { source = Source.GALLERY; photos.choose() },
+            )
         }
-        val hasPhotos = remember { photosIntent.resolveActivity(pm) != null }
-        SourcesSheet(
-            caller, hasCamera, hasPhotos, onDismiss = onCancel,
-            onCamera = {
-                val (f, uri) = PickedPicture.cameraTarget(context)
-                cameraFile = f.path
-                camera.launch(uri)
-            },
-            onPhotos = { photos.launch(photosIntent) },
-            onGallery = { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-        )
     } else {
         PictureCropSheet(
             shown,
-            onDismiss = { picture = null; chosen = null },
+            onDismiss = { test = null; web = null; photos.forget() },
             onUse = { result = PickedPicture.save(context, it) },
             onDone = { result?.let(onPicked) },
             shape = shape,
@@ -164,7 +160,7 @@ private fun PickFlow(caller: String?, asked: CropShape?, side: Int, debugPicture
                 cancel = "Another one",
                 use = if (caller != null) "Send to $caller" else "Send it",
             ),
-            source = source.label,
+            source = if (source == Source.WEB) webHost ?: source.label else source.label,
             // Always covered by the picture: a white margin beside it would be odd in another app's picture.
             mayShrink = false,
             // A frame the asking app named is fixed; otherwise the person chooses.
@@ -174,12 +170,12 @@ private fun PickFlow(caller: String?, asked: CropShape?, side: Int, debugPicture
     }
 }
 
-/** "Where is it?": the camera app, Google Photos and Android's photo picker, as tiles. Each row buzzes by itself (SettingRow). */
+/** "Where is it?": the camera app, Google Images and Android's photo picker, as tiles. Each row buzzes by itself (SettingRow). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SourcesSheet(
-    caller: String?, hasCamera: Boolean, hasPhotos: Boolean, onDismiss: () -> Unit,
-    onCamera: () -> Unit, onPhotos: () -> Unit, onGallery: () -> Unit,
+    caller: String?, hasCamera: Boolean, problem: String?, onDismiss: () -> Unit,
+    onCamera: () -> Unit, onSearch: () -> Unit, onGallery: () -> Unit,
 ) {
     AppSheet(onDismissRequest = onDismiss) {
         Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp)) {
@@ -188,9 +184,11 @@ private fun SourcesSheet(
                 modifier = Modifier.padding(horizontal = 24.dp).padding(bottom = 8.dp))
             SettingsGroup(null) {
                 if (hasCamera) tile { SettingRow(R.drawable.ic_photo_camera, "Take a photo", "With your camera app", onClick = { onCamera() }) }
-                if (hasPhotos) tile { SettingRow(R.drawable.ic_image_search, "Find on Google Photos", "Your library, albums and search", onClick = { onPhotos() }) }
+                tile { SettingRow(R.drawable.ic_image_search, "Find on Google Images", "Search, then press and hold a picture", onClick = { onSearch() }) }
                 tile { SettingRow(R.drawable.ic_photo_library, "Choose from gallery", "Android’s photo picker", onClick = { onGallery() }) }
             }
+            if (problem != null) Text(problem, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(top = 12.dp, start = 24.dp, end = 24.dp))
             Text(
                 "Then fit it in a frame. " + (if (caller != null) "$caller gets" else "The app gets") + " only the result.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,

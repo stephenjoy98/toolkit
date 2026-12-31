@@ -132,7 +132,7 @@ between chats. This chat looks after Toolkit only.
 
 ## Versioning
 
-`gradle.properties` → `appVersion` (currently **1.6.0**). versionCode = MAJOR*10000 + MINOR*100 + PATCH. Build
+`gradle.properties` → `appVersion` (currently **1.7.0**). versionCode = MAJOR*10000 + MINOR*100 + PATCH. Build
 fails without a `## [x.y.z]` CHANGELOG entry. Since 1.0.0 (stable, 2026-12-26: Link cleaner + Video splitter) the update channel defaults to STABLE (BETA before; an explicit choice is kept). Keep README,
 THIRD_PARTY_NOTICES and About `FEATURES` in sync. Signing: `app/signing/dev.keystore` (pkcs12, alias dev, password
 toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
@@ -323,4 +323,10 @@ toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
   16:9 ("More" dropped, the owner never said what it should hold); none when the caller sent aspectX/aspectY. `mayShrink = false`.
   Smoke suite picks 16:9 (1440×810) and 3:4 (900×1200).
 - Not done: "com.android.camera.action.CROP" (offered to the owner, no answer); several pictures at once (one is returned).
+- **1.7.0 Google Images in place of Google Photos** (owner, 2026-12-31: "Add google image search instead of google photos, similar to
+  MedicRx"; mockup `crop/picker_images_mock.png` approved "Yes"): app-common's `ImageSearchPage(null, …)` (moved there from MedicRx at this
+  chat's request, app-common #54) full screen in PickActivity; camera and photo picker are app-common's `rememberPhotos`, debug pictures
+  `uprightPicture` (Toolkit's own decode and camera file are gone). The leader changed two things from the mockup: the search bar replaces
+  the title, and the line reads "Google gets what you search for, as in a browser". Smoke suite `picker` searches
+  `tools/fake_image_search.py` on the host (10.0.2.2:8093, debug-only `image_search` extra, cleartext in debug only), never Google.
 
