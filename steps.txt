@@ -1,0 +1,427 @@
+
+===== app =====
+Suite app: Toolkit 1.7.0 on 14 (API 34)
+Performing Streamed Install
+Success
+Starting: Intent { cmp=io.github.stephenjoy98.toolkit/.ui.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: io.github.stephenjoy98.toolkit/.ui.MainActivity
+TotalTime: 5700
+WaitTime: 5714
+Complete
+tapped desc "Settings" at 655 2221
+screenshot 17-settings
+tapped text "Look and feel" at 310 629
+screenshot 17b-look
+tapped text "Light" at 228 762
+screenshot 18-look-light
+screenshot 18b-settings-light
+screenshot 19-home-light
+tapped desc "Settings" at 655 2221
+tapped text "Look and feel" at 310 629
+tapped text "Dark" at 541 762
+tapped text "Permissions" at 301 1517
+screenshot 21b-permissions
+tapped text "About Toolkit" at 233 2260
+screenshot 20-about
+screenshot 21-about-bottom
+screenshot 22-copy-watcher-toast
+logcat: 12-31 20:35:54.425  3425  3425 I CopyWatcher: Debug copy; service running: true
+logcat: 12-31 20:35:55.370  3425  3425 I CopyWatcher: No focus for the focus window; opening the cleaner instead
+logcat: 12-31 20:35:55.431   838   873 V WindowManagerShell: Transition requested: android.os.BinderProxy@99d2671 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { act=io.github.stephenjoy98.toolkit.CLEAN_CLIPBOARD flg=0x10810000 cmp=io.github.stephenjoy98.toolkit/.links.CleanActivity } baseActivity=ComponentInfo{io.github.stephenjoy98.toolkit/io.github.stephenjoy98.toolkit.links.CleanActivity} topActivity=ComponentInfo{io.github.stephenjoy98.toolkit/io.github.stephenjoy98.toolkit.links.CleanActivity} origActivity=null realActivity=ComponentInfo{io.github.stephenjoy98.toolkit/io.github.stephenjoy98.toolkit.links.CleanActivity} numActivities=1 lastActiveTime=127991 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@605fc56} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{3f2d4d7 io.github.stephenjoy98.toolkit.links.CleanActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+logcat: 12-31 20:35:55.435   526   886 I ActivityTaskManager: START u0 {act=io.github.stephenjoy98.toolkit.CLEAN_CLIPBOARD flg=0x10810000 cmp=io.github.stephenjoy98.toolkit/.links.CleanActivity (has extras)} with LAUNCH_MULTIPLE from uid 10192 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+logcat: 12-31 20:35:55.903   526  1974 D CoreBackPreview: Window{d7272cf u0 io.github.stephenjoy98.toolkit/io.github.stephenjoy98.toolkit.links.CleanActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@5dbb365, mPriority=-1, mIsAnimationCallback=false}
+logcat: 12-31 20:35:56.697   526   543 I ActivityTaskManager: Displayed io.github.stephenjoy98.toolkit/.links.CleanActivity for user 0: +828ms
+logcat: 12-31 20:35:56.697   526   543 V WindowManager: Sent Transition #10 createdAt=12-31 20:35:55.389 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { act=io.github.stephenjoy98.toolkit.CLEAN_CLIPBOARD flg=0x10810000 cmp=io.github.stephenjoy98.toolkit/.links.CleanActivity } baseActivity=ComponentInfo{io.github.stephenjoy98.toolkit/io.github.stephenjoy98.toolkit.links.CleanActivity} topActivity=ComponentInfo{io.github.stephenjoy98.toolkit/io.github.stephenjoy98.toolkit.links.CleanActivity} origActivity=null realActivity=ComponentInfo{io.github.stephenjoy98.toolkit/io.github.stephenjoy98.toolkit.links.CleanActivity} numActivities=1 lastActiveTime=127991 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{f1143ea Task{452b88a #9 type=standard I=io.github.stephenjoy98.toolkit/.links.CleanActivity}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{e0766db io.github.stephenjoy98.toolkit.links.CleanActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+logcat: 12-31 20:35:56.697   526   543 V WindowManager:     info={id=10 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{f1143ea Task{452b88a #9 type=standard I=io.github.stephenjoy98.toolkit/.links.CleanActivity}}} m=OPEN f=TRANSLUCENT|NO_ANIMATION leash=Surface(name=Task=9)/@0x893ecc7 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+logcat: 12-31 20:35:57.311   838   873 V WindowManagerShell: Transition requested: android.os.BinderProxy@af0402e TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=false baseIntent=Intent { act=io.github.stephenjoy98.toolkit.CLEAN_CLIPBOARD flg=0x10810000 cmp=io.github.stephenjoy98.toolkit/.links.CleanActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{io.github.stephenjoy98.toolkit/io.github.stephenjoy98.toolkit.links.CleanActivity} numActivities=0 lastActiveTime=128026 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@d6d87cf} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+logcat: 12-31 20:35:57.472   526   543 V WindowManager: Sent Transition #11 createdAt=12-31 20:35:57.310 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=false baseIntent=Intent { act=io.github.stephenjoy98.toolkit.CLEAN_CLIPBOARD flg=0x10810000 cmp=io.github.stephenjoy98.toolkit/.links.CleanActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{io.github.stephenjoy98.toolkit/io.github.stephenjoy98.toolkit.links.CleanActivity} numActivities=0 lastActiveTime=128026 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{f1143ea Task{452b88a #9 type=standard I=io.github.stephenjoy98.toolkit/.links.CleanActivity}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+logcat: 12-31 20:35:57.489   526   543 V WindowManager:     info={id=11 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{f1143ea Task{452b88a #9 type=standard I=io.github.stephenjoy98.toolkit/.links.CleanActivity}}} m=CLOSE f=TRANSLUCENT leash=Surface(name=Task=9)/@0x893ecc7 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+logcat: 12-31 20:35:57.571   526   758 D CoreBackPreview: Window{d7272cf u0 io.github.stephenjoy98.toolkit/io.github.stephenjoy98.toolkit.links.CleanActivity}: Setting back callback null
+logcat: 12-31 20:35:58.090   526   886 W InputManager-JNI: Input channel object 'd7272cf io.github.stephenjoy98.toolkit/io.github.stephenjoy98.toolkit.links.CleanActivity (client)' was disposed without first being removed with the input manager!
+COPY WATCHER: the focus window didn't clean the link (see the logcat lines above)
+tapped text "Link cleaner" at 159 1223
+screenshot 23-after-copy
+tapped desc "Settings" at 655 2221
+tapped text "Permissions" at 301 1517
+screenshot 23b-permissions-allowed
+screenshot 23c-permissions-turned-off
+permissions: accessibility reads Turned off
+screenshot 90-home-dock
+tapped desc "Settings" at 655 2221
+tapped text "Look and feel" at 310 629
+tapped text "Winter" at 242 1157
+screenshot 91-winter-switched
+tapped text "Winter" at 242 1125
+screenshot 92-winter-back
+screenshot 93-whats-new-short
+tapped text "All the notes" at 294 2211
+screenshot 94-whats-new-all
+tapped text "Got it" at 786 2211
+screenshot 95-after-whats-new
+tapped desc "Settings" at 655 2221
+tapped text "Look and feel" at 310 629
+tapped text "Winter" at 242 1157
+screenshot 96-tap-after-back
+tapped desc "Settings" at 655 2221
+tapped text "Look and feel" at 310 597
+screenshot 97-look-after-tap
+tap after back: Colours from wallpaper stayed true
+screenshot 98-localization
+tapped text "Date format" at 295 597
+screenshot 98b-date-formats
+tapped text "31 January, 2028" at 378 996
+localization: Date format reads 31 January, 2028
+screenshot 99-settings-dates-changed
+localization: Settings reads Dates as 31 January, 2028
+tapped text "Date format" at 295 597
+tapped text "2028-01-31" at 322 828
+haptics played: CONFIRM x1, OFF x2, ON x1, SELECT x6, SHEET x1, TAP x10, 
+No crashes
+
+===== links =====
+Suite links: Toolkit 1.7.0 on 14 (API 34)
+Performing Streamed Install
+Success
+shared https://www.amazon.ca/dp/B0C1234567?tag=someone-20&ref_=nav_signin&th=1
+shared https://youtu.be/dQw4w9WgXcQ?si=AbCdEf123456
+shared https://www.instagram.com/p/C1abcDEF/?igsh=MTc4MmM1YmI2Ng==
+shared https://example.com/article?utm_source=newsletter&utm_medium=email&utm_campaign=december
+shared https://www.nytimes.com/2026/12/01/world/story.html?smid=tw-share&fbclid=IwAR0abc
+screenshot 00-share-toast
+Starting: Intent { cmp=io.github.stephenjoy98.toolkit/.ui.MainActivity }
+Status: ok
+LaunchState: WARM
+Activity: io.github.stephenjoy98.toolkit/.ui.MainActivity
+TotalTime: 3298
+WaitTime: 3299
+Complete
+screenshot 01-home
+tapped desc "View: grid or list" at 1006 212
+screenshot 02-view-menu
+tapped text "List" at 827 485
+screenshot 03-home-list
+tapped desc "View: grid or list" at 1006 212
+tapped text "Group by kind" at 821 614
+screenshot 04-home-a-to-z
+tapped desc "View: grid or list" at 1006 212
+tapped text "Group by kind" at 821 614
+tapped text "Grid" at 831 359
+tapped text "Link cleaner" at 159 1223
+screenshot 05-link-cleaner
+tapped text "Clean as you copy" at 437 602
+screenshot 06-setup-dialog
+tapped text "Not now" at 542 1700
+tapped text "See all" at 947 1948
+screenshot 07-history
+tapped desc "Your recap" at 880 212
+screenshot 08-recap-week
+tapped text "Month" at 415 590
+screenshot 09-recap-month
+tapped text "Year" at 915 590
+screenshot 10-recap-year
+tapped text "Campaign tags" at 271 2090
+screenshot 11-recap-kind
+tapped text "Community recap ›" at 540 2149
+screenshot 12-community-ask
+tapped text "No thanks" at 294 2212
+screenshot 12b-community
+tapped desc "Link cleaner settings" at 1006 212
+screenshot 13-link-settings
+tapped text "What gets removed" at 368 629
+screenshot 13a-what-gets-removed
+tapped text "Remove every parameter" at 421 835
+screenshot 13b-remove-every-parameter-on
+tapped text "Remove every parameter" at 421 835
+tapped text "History and recap" at 351 1311
+screenshot 13d-history-and-recap
+tapped text "Add to the community recap" at 455 1102
+screenshot 13c-community-opt-in
+tapped text "No thanks" at 294 2212
+tapped text "Keep links" at 279 629
+screenshot 14-keep-links
+tapped text "Last 50 links" at 334 906
+tapped text "Change links" at 304 835
+screenshot 14b-change-links
+tapped text "Rules" at 233 1041
+screenshot 14c-rules
+tapped text "Your own rules" at 323 1102
+screenshot 15-own-rules
+tapped text "When a link is cleaned" at 395 1517
+screenshot 16-when-cleaned
+haptics played: CONFIRM x5, OFF x1, ON x3, SELECT x2, SHEET x2, TAP x24, 
+No crashes
+
+===== music =====
+Suite music: Toolkit 1.7.0 on 14 (API 34)
+Performing Streamed Install
+Success
+screenshot 59-widgets
+dismissed a system 'not responding' dialog
+tapped text "YouTube Music" at 257 1055
+screenshot 60-music-no-access
+tapped text "YouTube Music" at 257 1055
+tapped text "Any app" at 774 2286
+screenshot 61-music-playing
+logcat: 12-31 20:35:12.430  3506  3506 I MusicSession: sessions [io.github.stephenjoy98.toolkit, com.google.android.googlequicksearchbox], following io.github.stephenjoy98.toolkit
+tapped desc "Pause" at 809 753
+widget pause: reached the player
+screenshot 62-music-paused
+tapped desc "Next" at 951 752
+widget next: reached the player
+tapped desc "Repeat off" at 908 1362
+widget repeat: all reached the player
+screenshot 62b-music-repeat-all
+tapped desc "Repeat all" at 908 1362
+widget repeat: one reached the player
+screenshot 62c-music-repeat-one
+tapped desc "Play" at 809 753
+tapped text "Add to home screen" at 585 1573
+screenshot 63-music-pin-dialog
+screenshot 64-music-home
+appwidget entries: 3
+screenshot 65-music-home-nothing
+screenshot 66-music-nothing-page
+haptics played: CONFIRM x1, OFF x1, ON x3, SELECT x2, TAP x2, 
+No crashes
+
+===== picker =====
+Suite picker: Toolkit 1.7.0 on 14 (API 34)
+Performing Streamed Install
+Success
+Starting: Intent { cmp=io.github.stephenjoy98.toolkit/.ui.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: io.github.stephenjoy98.toolkit/.ui.MainActivity
+TotalTime: 5939
+WaitTime: 5950
+Complete
+who answers GET_CONTENT image/* (switch off):  com.google.android.providers.media.module/com.android.providers.media.photopicker.PhotoPickerGetContentActivity com.google.android.documentsui/com.android.documentsui.picker.PickActivity com.google.android.apps.docs/.app.GetContentActivity com.google.android.apps.photos/.picker.external.ExternalPickerActivity 
+who answers PICK image/* (switch off):  com.google.android.apps.photos/.picker.external.ExternalPickerActivity 
+picker: not offered while off
+screenshot 100-picker-settings
+picker: switch starts off
+tapped text "Let other apps use it" at 378 1196
+screenshot 101-picker-on
+picker: switched on
+who answers GET_CONTENT image/* (switch on):  com.google.android.providers.media.module/com.android.providers.media.photopicker.PhotoPickerGetContentActivity com.google.android.documentsui/com.android.documentsui.picker.PickActivity com.google.android.apps.docs/.app.GetContentActivity com.google.android.apps.photos/.picker.external.ExternalPickerActivity io.github.stephenjoy98.toolkit/.picker.PickActivity 
+who answers PICK image/* (switch on):  com.google.android.apps.photos/.picker.external.ExternalPickerActivity io.github.stephenjoy98.toolkit/.picker.PickActivity 
+picker: offered for GET_CONTENT once on
+screenshot 102-picker-sources
+picker: source 'Take a photo' shown
+picker: source 'Find on Google Images' shown
+picker: source 'Choose from gallery' shown
+tapped text "Choose from gallery" at 376 2079
+screenshot 103-picker-gallery
+screenshot 103b-picker-back-to-sources
+screenshot 103c-picker-cancelled
+picker: back answers cancelled
+screenshot 104-picker-crop
+tapped text "Send it" at 789 2233
+screenshot 105-picker-result
+picker: result: content://io.github.stephenjoy98.toolkit.picker/picked/picture-1798749325082.jpg 1200x1200 image/jpeg 27832 bytes
+picker: square, never enlarged (1200x1200 from 1600x1200)
+tapped text "16:9" at 932 1078
+screenshot 104-picker-frame-16x9
+picker: Send it on screen with 16:9
+tapped text "Send it" at 789 2233
+picker (16:9): result: content://io.github.stephenjoy98.toolkit.picker/picked/picture-1798749342973.jpg 1440x810 image/jpeg 35157 bytes
+picker: 16:9 came back 1440x810
+tapped text "3:4" at 736 1078
+screenshot 104-picker-frame-3x4
+picker: Send it on screen with 3:4
+tapped text "Send it" at 789 2233
+picker (3:4): result: content://io.github.stephenjoy98.toolkit.picker/picked/picture-1798749357688.jpg 900x1200 image/jpeg 24702 bytes
+picker: 3:4 came back 900x1200
+picker: cleanup jobs waiting: 3 of 3, delays [61] min
+tapped text "Choose from gallery" at 376 2079
+picker: tapped the test photo in the photo picker at 177 1586
+screenshot 107-picker-gallery-crop
+tapped text "Send it" at 789 2233
+picker (gallery): result: content://io.github.stephenjoy98.toolkit.picker/picked/picture-1798749385979.jpg 1200x1200 image/jpeg 27832 bytes
+picker: gallery picture came back 1200x1200
+tapped text "Find on Google Images" at 404 1873
+screenshot 110-picker-search-empty-light
+picker: search page opens empty
+picker: keyboard up on the search page
+screenshot 110b-picker-search-keyboard-light
+tapped text "Dark" at 541 762
+tapped text "Find on Google Images" at 404 1873
+screenshot 111-picker-search-empty-dark
+picker: keyboard up by itself (dark)
+screenshot 112-picker-search-results
+picker: searched the stand-in for 'sunset'
+screenshot 113-picker-search-crop
+tapped text "Send it" at 789 2233
+picker (Google Images stand-in): result: content://io.github.stephenjoy98.toolkit.picker/picked/picture-1798749449601.jpg 1080x1080 image/jpeg 29405 bytes
+picker: picture from the search came back 1080x1080
+stand-in: GET /images?q=sunset
+stand-in: GET /picture.jpg
+stand-in: GET /favicon.ico
+stand-in: GET /picture.jpg
+tapped text "System" at 852 762
+tapped text "Take a photo" at 304 1667
+screenshot 108a-picker-camera-opened
+screenshot 108-picker-camera
+picker: camera: no shutter found (tree in camera-tree.xml; not counted)
+camera log: 12-31 20:37:44.165   526   543 V WindowManager: Sent Transition #36 createdAt=12-31 20:37:43.163 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=13 displayId=0 
+camera log: 12-31 20:37:48.391   838   873 V WindowManagerShell: Transition requested: android.os.BinderProxy@8bd98ce TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=13 displayId=0 isR
+camera log: 12-31 20:37:48.905  3810  3810 E AndroidRuntime: FATAL EXCEPTION: main
+camera log: 12-31 20:37:48.905  3810  3810 E AndroidRuntime: Process: com.android.camera2, PID: 3810
+camera log: 12-31 20:37:48.911   526  2236 W ActivityTaskManager:   Force finishing activity com.android.camera2/com.android.camera.CaptureActivity
+camera log: 12-31 20:37:48.912   526  2236 W ActivityTaskManager:   Force finishing activity io.github.stephenjoy98.toolkit/.picker.PickActivity
+camera log: 12-31 20:37:48.933  8327  8327 I DebugPickCaller: result: cancelled
+camera log: 12-31 20:37:48.940   526   543 V WindowManager: Sent Transition #37 createdAt=12-31 20:37:48.388 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=13 displayId=0 
+screenshot 106-picker-crop-16-9
+tapped text "Send it" at 789 2233
+picker: result: content://io.github.stephenjoy98.toolkit.picker/picked/picture-1798749504971.jpg 640x360 image/jpeg 13089 bytes
+picker: 16:9 at 640 px as asked
+picker: result has no EXIF (location and camera left out)
+tapped text "Let other apps use it" at 378 1196
+picker: not offered once off again
+haptics played: CONFIRM x1, OFF x1, SHEET x2, TAP x1, 
+No crashes
+
+===== steps =====
+Suite steps: Toolkit 1.7.0 on 14 (API 34)
+Performing Streamed Install
+Success
+screenshot 70-widgets
+tapped text "Step counter" at 230 1648
+screenshot 71-steps-setup
+tapped text "Calories burned" at 455 2317
+screenshot 72-steps-three
+tapped text "Floors climbed" at 446 1648
+screenshot 73-steps-up-to-three
+steps: fourth refused (Up to 3)
+screenshot 74-steps-preview-three
+grant READ_HEALTH_DATA_IN_BACKGROUND: 
+grant READ_HEALTH_DATA_IN_BACKGROUND: Exception occurred while executing 'grant':
+grant READ_HEALTH_DATA_IN_BACKGROUND: java.lang.IllegalArgumentException: Unknown permission: android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND
+grant READ_HEALTH_DATA_IN_BACKGROUND: 	at com.android.server.pm.permission.PermissionManagerServiceImpl.grantRuntimePermissionInternal(PermissionManagerServiceImpl.java:1380)
+grant READ_HEALTH_DATA_IN_BACKGROUND: 	at com.android.server.pm.permission.PermissionManagerServiceImpl.grantRuntimePermission(PermissionManagerServiceImpl.java:1337)
+grant READ_HEALTH_DATA_IN_BACKGROUND: 	at com.android.server.pm.permission.PermissionManagerService.grantRuntimePermission(PermissionManagerService.java:551)
+grant READ_HEALTH_DATA_IN_BACKGROUND: 	at android.permission.PermissionManager.grantRuntimePermission(PermissionManager.java:609)
+grant READ_HEALTH_DATA_IN_BACKGROUND: 	at com.android.server.pm.PackageManagerShellCommand.runGrantRevokePermission(PackageManagerShellCommand.java:2672)
+grant READ_HEALTH_DATA_IN_BACKGROUND: 	at com.android.server.pm.PackageManagerShellCommand.onCommand(PackageManagerShellCommand.java:291)
+grant READ_HEALTH_DATA_IN_BACKGROUND: 	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+grant READ_HEALTH_DATA_IN_BACKGROUND: 	at android.os.ShellCommand.exec(ShellCommand.java:38)
+grant READ_HEALTH_DATA_IN_BACKGROUND: 	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onShellCommand(PackageManagerService.java:6350)
+grant READ_HEALTH_DATA_IN_BACKGROUND: 	at android.os.Binder.shellCommand(Binder.java:1068)
+grant READ_HEALTH_DATA_IN_BACKGROUND: 	at android.os.Binder.onTransact(Binder.java:888)
+grant READ_HEALTH_DATA_IN_BACKGROUND: 	at android.content.pm.IPackageManager$Stub.onTransact(IPackageManager.java:4352)
+grant READ_HEALTH_DATA_IN_BACKGROUND: 	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onTransact(PackageManagerService.java:6334)
+grant READ_HEALTH_DATA_IN_BACKGROUND: 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+grant READ_HEALTH_DATA_IN_BACKGROUND: 	at android.os.Binder.execTransact(Binder.java:1275)
+screenshot 75-steps-allowed
+logcat: 12-31 20:34:42.268  3532  3532 I HealthData: read steps, distance, calories: {STEPS=null, DISTANCE=null, CALORIES=null}
+logcat: 12-31 20:35:13.797  5849  5849 W HealthData: read failed (in the background without permission?): androidx.compose.runtime.LeftCompositionCancellationException: The coroutine scope left the composition
+logcat: 12-31 20:35:13.923  5849  5849 I HealthData: read steps, distance, calories: {STEPS=null, DISTANCE=null, CALORIES=null}
+tapped text "Add to home screen" at 585 1863
+screenshot 76-steps-home
+step widget entries: 1
+screenshot 77-permissions-health
+haptics played: CONFIRM x1, ON x1, REJECT x1, TAP x1, 
+No crashes
+
+===== video =====
+Suite video: Toolkit 1.7.0 on 14 (API 34)
+Performing Streamed Install
+Success
+shared the test video
+screenshot 30-video-markers
+tapped desc "Timeline" at 540 1457
+tapped text "Add marker" at 384 1795
+screenshot 31-video-marker-added
+tapped desc "Timeline" at 540 1457
+screenshot 32-video-marker-selected
+dragged the marker
+tapped desc "Forward 1 second" at 901 1569
+tapped desc "Forward 1 second" at 901 1569
+screenshot 33-video-marker-moved
+tapped text "Time" at 387 1529
+screenshot 33b-video-time-keyboard
+keyboard: shown
+tapped text "Done" at 838 2064
+tapped text "Parts" at 273 1866
+screenshot 34-video-parts-sheet
+tapped text "Split into 2 parts" at 585 2169
+screenshot 35-video-saving
+screenshot 36-video-done
+Movies/VideoSplits after the exact split: total 1492;-rwxrwx--- 1 u0_a180 media_rw 642469 2026-12-31 20:35 smoke-test-01.mp4;-rwxrwx--- 1 u0_a180 media_rw 872929 2026-12-31 20:35 smoke-test-02.mp4;
+tapped text "Split another video" at 584 2169
+screenshot 37-video-pick
+shared the test video
+tapped text "Equal parts" at 540 961
+tapped text "10 s" at 121 1440
+screenshot 38-video-equal
+tapped text "Parts" at 273 1893
+tapped text "Exact cuts" at 280 1975
+screenshot 39-video-sheet-fast
+tapped text "Split into 2 parts" at 585 2222
+screenshot 40-video-done-fast
+Movies/VideoSplits after the fast split: total 1900;-rwxrwx--- 1 u0_a180 media_rw 208756 2026-12-31 20:36 smoke-test-01 (2).mp4;-rwxrwx--- 1 u0_a180 media_rw 642469 2026-12-31 20:35 smoke-test-01.mp4;-rwxrwx--- 1 u0_a180 media_rw 198583 2026-12-31 20:36 smoke-test-02 (2).mp4;-rwxrwx--- 1 u0_a180 media_rw 872929 2026-12-31 20:35 smoke-test-02.mp4;
+logcat: 12-31 20:35:27.850  3306  6682 W TransformerInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.doSomeWork(ExoPlayerImplInternal.java:1484)
+logcat: 12-31 20:35:27.850  3306  6682 W TransformerInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:765)
+logcat: 12-31 20:35:27.850  3306  6682 W TransformerInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
+logcat: 12-31 20:35:27.850  3306  6682 W TransformerInternal:       at android.os.Looper.loopOnce(Looper.java:205)
+logcat: 12-31 20:35:27.850  3306  6682 W TransformerInternal:       at android.os.Looper.loop(Looper.java:294)
+logcat: 12-31 20:35:27.850  3306  6682 W TransformerInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
+logcat: 12-31 20:35:27.850  3306  6682 W TransformerInternal:   Caused by: java.lang.IllegalStateException: Invalid to call at Released state; only valid in executing state
+logcat: 12-31 20:35:27.850  3306  6682 W TransformerInternal:   
+logcat: 12-31 20:35:27.850  3306  6682 W TransformerInternal:       at android.media.MediaCodec.native_dequeueInputBuffer(Native Method)
+logcat: 12-31 20:35:27.850  3306  6682 W TransformerInternal:       at android.media.MediaCodec.dequeueInputBuffer(MediaCodec.java:3139)
+logcat: 12-31 20:35:27.850  3306  6682 W TransformerInternal:       at androidx.media3.transformer.DefaultCodec.maybeDequeueInputBuffer(DefaultCodec.java:194)
+logcat: 12-31 20:35:27.850  3306  6682 W TransformerInternal:       ... 9 more
+logcat: 12-31 20:35:27.851  3306  6680 I ExoPlayerImpl: Release a303b03 [AndroidXMedia3/1.11.2] [emu64xa, sdk_gphone64_x86_64, Google, 34] [media3.common, media3.exoplayer, media3.decoder, media3.datasource, media3.extractor, media3.transformer, media3.effect]
+logcat: 12-31 20:35:27.879  3306  6676 I TransformerInternal: Init 6489e3f [AndroidXMedia3/1.11.2] [emu64xa, sdk_gphone64_x86_64, Google, 34]
+logcat: 12-31 20:35:38.804  3306  6737 I TransformerInternal: Release 6489e3f [AndroidXMedia3/1.11.2] [emu64xa, sdk_gphone64_x86_64, Google, 34] [media3.common, media3.exoplayer, media3.decoder, media3.datasource, media3.extractor, media3.transformer, media3.effect]
+logcat: 12-31 20:35:38.867  3306  6737 I ExoPlayerImpl: Release dcc30c [AndroidXMedia3/1.11.2] [emu64xa, sdk_gphone64_x86_64, Google, 34] [media3.common, media3.exoplayer, media3.decoder, media3.datasource, media3.extractor, media3.transformer, media3.effect]
+logcat: 12-31 20:35:40.265  3306  3479 I WM-WorkerWrapper: Worker result SUCCESS for Work [ id=124b3146-8618-42ee-9f54-811af5d83d69, tags={ io.github.stephenjoy98.toolkit.video.SplitWorker } ]
+logcat: 12-31 20:36:21.202  3306  3306 D WM-WorkerWrapper: Starting work for io.github.stephenjoy98.toolkit.video.SplitWorker
+logcat: 12-31 20:36:21.355  3306  3306 I ExoPlayerImpl: Release 9ec4332 [AndroidXMedia3/1.11.2] [emu64xa, sdk_gphone64_x86_64, Google, 34] [media3.common, media3.exoplayer, media3.decoder, media3.datasource, media3.extractor, media3.transformer, media3.effect]
+logcat: 12-31 20:36:24.422  3306  3479 I WM-WorkerWrapper: Worker result SUCCESS for Work [ id=ae154e24-bf0a-4ff7-89fa-75bc00454bcc, tags={ io.github.stephenjoy98.toolkit.video.SplitWorker } ]
+screenshot 40b-video-share-delete
+tapped text "Share all and delete" at 396 1974
+screenshot 40c-video-share-sheet
+tapped text "Share all and delete" at 396 1974
+picked an app: Broadcast completed: result=0
+screenshot 40d-video-shared
+tapped text "Keep them" at 883 2002
+screenshot 40e-video-kept
+tapped text "Share all and delete" at 396 1974
+picked an app (20 s): Broadcast completed: result=0
+screenshot 40f-video-deleting-soon
+Movies/VideoSplits files before the delete: 4, after: 2
+logcat: --------- beginning of main
+logcat: 12-31 20:36:50.948  3306  3306 I ShareCleanup: scheduled 2 parts in 86400 s (id 1798749410947)
+logcat: 12-31 20:36:58.206  3306  3306 I ShareCleanup: kept 2 parts
+logcat: 12-31 20:37:07.497  3306  3306 I ShareCleanup: scheduled 2 parts in 20 s (id 1798749427494)
+logcat: 12-31 20:37:27.516  3306  8310 I ShareCleanup: deleted 2 of 2 parts (id 1798749427494)
+screenshot 40g-video-deleted
+tapped text "Split another video" at 584 2169
+shared the test video
+tapped text "By size" at 873 961
+tapped desc "Size of each part" at 194 1250
+screenshot 40h-video-by-size
+by size: text="4 parts, each under 150 KB (about 0:05)"
+logcat: --------- beginning of main
+logcat: 12-31 20:37:39.656  3306  3497 I SizePlan: read 1342 samples, 392615 bytes, 10 keyframes, file 405798 bytes, measured true
+tapped text "Split into 4 parts" at 585 2169
+screenshot 40i-video-done-by-size
+by size, parts: 124638 /sdcard/Movies/VideoSplits/smoke-test-01 (2).mp4;120116 /sdcard/Movies/VideoSplits/smoke-test-02 (2).mp4;116163 /sdcard/Movies/VideoSplits/smoke-test-03.mp4;44626 /sdcard/Movies/VideoSplits/smoke-test-04.mp4;
+tapped text "Split another video" at 584 2169
+tapped desc "Video splitter settings" at 1006 212
+screenshot 41-video-settings
+tapped text "5 min" at 189 1953
+screenshot 41b-video-settings-after-sharing
+tapped text "Save parts to" at 307 318
+screenshot 42-video-folder-dialog
+tapped text "Cancel" at 708 1658
+tapped text "Part names" at 292 1272
+screenshot 43-video-names-dialog
+tapped text "Cancel" at 708 1871
+screenshot 44-home-video
+haptics played: CONFIRM x12, DONE x3, DROP x2, GRAB x2, OFF x1, ON x1, SELECT x5, SHEET x2, STEP x9, TAP x15, progress x132, 
+No crashes
