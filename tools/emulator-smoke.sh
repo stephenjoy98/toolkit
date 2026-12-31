@@ -828,7 +828,9 @@ PY
         cp "$OUT/.ui.xml" "$OUT/camera-tree.xml" 2>/dev/null
         note "picker: camera: no shutter found (tree in camera-tree.xml; not counted)"
     fi
-    adb logcat -d | grep -i "ActivityTaskManager: START\|camera\|DebugPickCaller\|AndroidRuntime: FATAL\|$PKG" | grep -v "WindowManagerShell\|Sent Transition\|CoreBackPreview\|InputManager-JNI\|ImeTracker" | cut -c1-240 | tail -40 | sed 's/^/camera log: /' >> "$OUT/steps.txt"
+    # On the CI emulator (no camera set up) Android's camera app crashes as it opens, and Android then closes the activity
+    # that started it too, so the asking app gets "cancelled". Keep the few lines that show it.
+    adb logcat -d | grep "FATAL EXCEPTION\|Process: \|Force finishing\|No rear-facing camera\|DebugPickCaller" | cut -c1-200 | tail -8 | sed 's/^/camera log: /' >> "$OUT/steps.txt"
     adb shell am force-stop "$PKG"; sleep 1
 
     # An app that asks for 16:9 at 640 px wide (aspectX/aspectY/outputX, as some apps send).
