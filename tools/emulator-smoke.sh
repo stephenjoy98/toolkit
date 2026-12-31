@@ -753,7 +753,8 @@ suite_picker() {
     fi
     rm -f "$OUT/.picked.jpg"
 
-    # Off again: Android stops listing Toolkit.
+    # Off again: Android stops listing Toolkit. (The debug caller shares Toolkit's task, so stop it first, or it comes back on top.)
+    adb shell am force-stop "$PKG"; sleep 1
     page picker
     tap text "Let other apps use it"
     sleep 1
