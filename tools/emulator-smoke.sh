@@ -834,7 +834,8 @@ PY
         tap text "Send it"; sleep 3
         got=$(adb logcat -d -s DebugPickCaller | grep -o "result: .*" | tail -1 | tr -d '\r')
         note "picker (Google Images stand-in): $got"
-        echo "$got" | grep -q "1200x1200 image/jpeg" && note "picker: picture from the search came back 1200x1200" || note "MISSING the 1200x1200 result from the search"
+        # Web pictures are read at most 1440 px on the long side (app-common's download), so 1600x1200 becomes 1440x1080: square 1080.
+        echo "$got" | grep -q "1080x1080 image/jpeg" && note "picker: picture from the search came back 1080x1080" || note "MISSING the 1080x1080 result from the search"
     else
         note "MISSING the crop sheet after pressing and holding the picture"
     fi
