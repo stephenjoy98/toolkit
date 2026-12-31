@@ -826,7 +826,7 @@ PY
     shot 111-picker-search-empty-dark 1
     # Type only once the keyboard is up (the page asks for it itself); else the words go nowhere.
     for _ in 1 2 3 4 5; do adb shell dumpsys input_method | grep -q "mInputShown=true" && break; sleep 1; done
-    adb shell dumpsys input_method | grep -q "mInputShown=true" && note "picker: keyboard up (dark)" || { note "picker: keyboard not up by itself (dark); tapping the bar"; tap text "Search for a picture"; sleep 2; }
+    adb shell dumpsys input_method | grep -q "mInputShown=true" && note "picker: keyboard up by itself (dark)" || note "MISSING the keyboard on the empty search page (dark)"
     adb shell input text "sunset"
     sleep 1
     adb shell input keyevent KEYCODE_ENTER
