@@ -100,7 +100,7 @@ class PickActivity : ComponentActivity() {
 /** Where a picture came from, for the line under it in the crop sheet. */
 private enum class Source(val label: String) { CAMERA("your camera"), PHOTOS("Google Photos"), GALLERY("your gallery"), TEST("the smoke test") }
 
-/** The frames the person can choose from (once app-common's crop sheet offers a choice; until then the first is used). */
+/** The frames the person can choose from in the crop sheet, when the asking app didn't name one. "More" from the mockup was left out. */
 internal val FRAMES = listOf("Square" to CropShape.Square, "Circle" to CropShape.Circle, "4:3" to CropShape.Rectangle(4f, 3f),
     "3:4" to CropShape.Rectangle(3f, 4f), "16:9" to CropShape.Rectangle(16f, 9f))
 
@@ -112,7 +112,9 @@ private fun PickFlow(caller: String?, asked: CropShape?, side: Int, debugPicture
     var cameraFile by rememberSaveable { mutableStateOf<String?>(null) }
     var picture by remember { mutableStateOf<Bitmap?>(null) }
     var result by remember { mutableStateOf<Uri?>(null) }
-    val shape = asked ?: FRAMES.first().second
+    // The chosen frame as an index into FRAMES, so it survives the activity being recreated.
+    var frame by rememberSaveable { mutableStateOf(0) }
+    val shape = asked ?: FRAMES[frame].second
 
     val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> uri?.let { source = Source.GALLERY; chosen = it.toString() } }
     val photos = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
@@ -163,6 +165,11 @@ private fun PickFlow(caller: String?, asked: CropShape?, side: Int, debugPicture
                 use = if (caller != null) "Send to $caller" else "Send it",
             ),
             source = source.label,
+            // Always covered by the picture: a white margin beside it would be odd in another app's picture.
+            mayShrink = false,
+            // A frame the asking app named is fixed; otherwise the person chooses.
+            shapes = if (asked == null) FRAMES else emptyList(),
+            onShape = { s -> FRAMES.indexOfFirst { it.second == s }.takeIf { it >= 0 }?.let { frame = it } },
         )
     }
 }

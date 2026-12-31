@@ -733,6 +733,22 @@ suite_picker() {
     note "picker: $got"
     echo "$got" | grep -q "1200x1200 image/jpeg" && note "picker: square, never enlarged (1200x1200 from 1600x1200)" || note "MISSING the 1200x1200 square result"
 
+    # The person picks the frame (app-common's frame choice): 16:9 and 3:4 of the 1600x1200 test picture, longest side 1440.
+    for pick in "16:9 1440x810" "3:4 900x1200"; do
+        set -- $pick
+        adb logcat -c
+        adb shell am start -W -n "$PKG/.picker.DebugPickCaller" --es debug_picture smoke-picture.jpg > /dev/null
+        sleep 2
+        tap text "$1"
+        shot "104-picker-frame-${1/:/x}" 2
+        centre_of "Send it" | grep -q . && note "picker: Send it on screen with $1" || note "MISSING Send it on screen with $1"
+        tap text "Send it"
+        sleep 3
+        got=$(adb logcat -d -s DebugPickCaller | grep -o "result: .*" | tail -1 | tr -d '\r')
+        note "picker ($1): $got"
+        echo "$got" | grep -q "$2 image/jpeg" && note "picker: $1 came back $2" || note "MISSING the $2 result for $1"
+    done
+
     # An app that asks for 16:9 at 640 px wide (aspectX/aspectY/outputX, as some apps send).
     adb logcat -c
     adb shell am start -W -n "$PKG/.picker.DebugPickCaller" --es debug_picture smoke-picture.jpg --ei aspectX 16 --ei aspectY 9 --ei outputX 640 > /dev/null
