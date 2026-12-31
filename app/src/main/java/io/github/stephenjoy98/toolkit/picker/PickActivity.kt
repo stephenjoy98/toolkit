@@ -2,12 +2,15 @@ package io.github.stephenjoy98.toolkit.picker
 
 import android.content.ClipData
 import android.content.Intent
+import android.graphics.Color
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -41,6 +44,7 @@ import io.github.stephenjoy98.common.ui.AppSheet
 import io.github.stephenjoy98.toolkit.BuildConfig
 import io.github.stephenjoy98.toolkit.R
 import io.github.stephenjoy98.toolkit.ui.ToolkitTheme
+import io.github.stephenjoy98.toolkit.ui.isDarkTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -61,6 +65,8 @@ import java.io.File
  */
 class PickActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Edge to edge, or imePadding() gets no keyboard height on Android 14 and older and the keyboard covers the search page.
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         PickedPicture.cleanUp(this)
         setResult(RESULT_CANCELED)
@@ -74,8 +80,13 @@ class PickActivity : ComponentActivity() {
         // Debug builds only: the smoke test's stand-in for Google Images, so the emulator never searches Google.
         if (BuildConfig.DEBUG) intent.getStringExtra(DEBUG_IMAGE_SEARCH)?.let { ImageSearch.api = it }
         setContent {
-            ToolkitTheme {
-                PickFlow(caller, asked, side, debugPicture, onCancel = { finish() }) { uri ->
+            val dark = isDarkTheme()
+            ToolkitTheme(dark) {
+                PickFlow(caller, asked, side, debugPicture, onCancel = { finish() }, onFullPage = { page ->
+                    // Light status bar icons over a sheet's dark scrim or a dark page; dark ones on a light page.
+                    val style = if (page && !dark) SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT) else SystemBarStyle.dark(Color.TRANSPARENT)
+                    enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = if (dark) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT))
+                }) { uri ->
                     setResult(RESULT_OK, Intent().apply {
                         setDataAndType(uri, "image/jpeg")
                         clipData = ClipData.newUri(contentResolver, "Picture", uri)
@@ -114,7 +125,9 @@ internal val FRAMES = listOf("Square" to CropShape.Square, "Circle" to CropShape
  * ([ImageSearchPage] keeps it); the web page is loaded again.
  */
 @Composable
-private fun PickFlow(caller: String?, asked: CropShape?, side: Int, debugPicture: Uri?, onCancel: () -> Unit, onPicked: (Uri) -> Unit) {
+private fun PickFlow(
+    caller: String?, asked: CropShape?, side: Int, debugPicture: Uri?, onCancel: () -> Unit, onFullPage: (Boolean) -> Unit, onPicked: (Uri) -> Unit,
+) {
     val context = LocalContext.current
     val photos = rememberPhotos(maxSide = PickedPicture.MAX_DECODE)
     var source by rememberSaveable { mutableStateOf(if (debugPicture != null) Source.TEST else Source.GALLERY) }
@@ -133,6 +146,8 @@ private fun PickFlow(caller: String?, asked: CropShape?, side: Int, debugPicture
     }
     LaunchedEffect(photos.problem) { if (photos.problem != null) Haptics.play(context, Haptic.REJECT) }
 
+    // The status bar sits over the search page only while no sheet is up; otherwise over a sheet's scrim.
+    LaunchedEffect(searching, test ?: web ?: photos.picture) { onFullPage(searching && (test ?: web ?: photos.picture) == null) }
     if (searching) {
         ImageSearchPage(null, onBack = { searching = false }, onPicked = { bitmap, host -> source = Source.WEB; webHost = host; web = bitmap })
     }
