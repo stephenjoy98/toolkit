@@ -4,6 +4,15 @@ Everything that changes in Toolkit, newest first. Versions follow [Semantic Vers
 first number goes up when something you rely on stops working the same way, the second for new features, the
 third for fixes. This file is shown in the app as "What's new" and under About › Changelog.
 
+## [1.6.0] - 2026-12-31
+
+### Added
+
+- Picture picker for your other apps: when an app asks you for a picture, choose Toolkit, then take a photo, find one on
+  Google Photos or choose one from your gallery, and fit it in a frame. The app gets only the cropped picture, without its
+  location or camera details, and Toolkit deletes its own copy after an hour. Off until you turn it on in Settings › Picture picker, which also
+  shows what it offers.
+
 ## [1.5.0] - 2026-12-30
 
 ### Added

@@ -7,7 +7,7 @@
 #
 #   tools/emulator-smoke.sh <debug.apk> <version> [output dir] [suite]
 #
-# suite = links, app, video or all (default). CI runs links, app and video at once, each on its own emulator, so
+# suite = links, app, video, music, steps, picker or all (default). CI runs links, app and video at once, each on its own emulator, so
 # the whole check takes about as long as the slowest one; screenshot names don't overlap, so they share one folder.
 set -uo pipefail
 
@@ -127,7 +127,9 @@ except Exception:
     sys.exit(0)
 mode, want = sys.argv[2], sys.argv[3]
 for node in root.iter("node"):
-    ok = (node.get("text") or "").startswith(want) if mode == "prefix" else node.get("content-desc") == want
+    if mode == "prefix": ok = (node.get("text") or "").startswith(want)
+    elif mode == "descprefix": ok = (node.get("content-desc") or "").startswith(want)
+    else: ok = node.get("content-desc") == want
     if ok:
         x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds", "")))
         print((x1 + x2) // 2, (y1 + y2) // 2)
@@ -679,13 +681,195 @@ suite_steps() {
     back
 }
 
+# 1.6.0 Picture picker (owner-approved mockup 2026-12-31): Toolkit serves other apps that ask for a picture. Off by default, so
+# first check Android doesn't list it; switch it on in Settings › Picture picker; then the debug-only DebugPickCaller stands in for
+# another app (GET_CONTENT image/*). The emulator has no photos, so the crop step gets tools/smoke-picture.jpg (1600x1200, with a
+# made-up GPS position in its EXIF) through the debug-only debug_picture extra; the result must have no EXIF.
+handlers() {
+    for action in GET_CONTENT PICK; do
+        note "who answers $action image/* ($1): $(adb shell cmd package query-activities --brief -a android.intent.action.$action -t 'image/*' 2>/dev/null | tr -d '\r' | grep '/' | tr -s ' \n' ' ')"
+    done
+}
+suite_picker() {
+    open_home
+    handlers "switch off"
+    adb shell cmd package query-activities --brief -a android.intent.action.GET_CONTENT -t 'image/*' | grep -q "$PKG/" \
+        && note "MISSING: Toolkit is offered while the switch is off" || note "picker: not offered while off"
+    page picker
+    shot 100-picker-settings 2
+    [ "$(checked_of "Let other apps use it")" = false ] && note "picker: switch starts off" || note "MISSING the switch off at first"
+    tap text "Let other apps use it"
+    sleep 1
+    shot 101-picker-on 1
+    [ "$(checked_of "Let other apps use it")" = true ] && note "picker: switched on" || note "MISSING the switch turning on"
+    handlers "switch on"
+    adb shell cmd package query-activities --brief -a android.intent.action.GET_CONTENT -t 'image/*' | grep -q "$PKG/" \
+        && note "picker: offered for GET_CONTENT once on" || note "MISSING: Toolkit isn't offered once on"
+
+    # Where is it? The sources sheet, then Android's photo picker from it, then back out: the asking app gets nothing.
+    adb logcat -c
+    adb shell am start -W -n "$PKG/.picker.DebugPickCaller" > /dev/null
+    shot 102-picker-sources 3
+    for row in "Take a photo" "Find on Google Photos" "Choose from gallery"; do
+        centre_of "$row" | grep -q . && note "picker: source '$row' shown" || note "picker: source '$row' not shown (no such app on this emulator?)"
+    done
+    tap text "Choose from gallery"
+    shot 103-picker-gallery 4
+    back 2
+    shot 103b-picker-back-to-sources 1
+    back 2
+    shot 103c-picker-cancelled 1
+    adb logcat -d -s DebugPickCaller | grep -q "result: cancelled" && note "picker: back answers cancelled" || note "MISSING the cancelled result"
+
+    # Fit the test picture and send it.
+    adb push "$(dirname "$0")/smoke-picture.jpg" /data/local/tmp/smoke-picture.jpg > /dev/null
+    adb shell chmod 644 /data/local/tmp/smoke-picture.jpg
+    adb shell "run-as $PKG mkdir -p files"
+    adb shell "run-as $PKG cp /data/local/tmp/smoke-picture.jpg files/smoke-picture.jpg"
+    adb logcat -c
+    adb shell am start -W -n "$PKG/.picker.DebugPickCaller" --es debug_picture smoke-picture.jpg > /dev/null
+    shot 104-picker-crop 3
+    tap text "Send it"
+    shot 105-picker-result 3
+    got=$(adb logcat -d -s DebugPickCaller | grep -o "result: .*" | tail -1 | tr -d '\r')
+    note "picker: $got"
+    echo "$got" | grep -q "1200x1200 image/jpeg" && note "picker: square, never enlarged (1200x1200 from 1600x1200)" || note "MISSING the 1200x1200 square result"
+
+    # The person picks the frame (app-common's frame choice): 16:9 and 3:4 of the 1600x1200 test picture, longest side 1440.
+    for pick in "16:9 1440x810" "3:4 900x1200"; do
+        set -- $pick
+        adb logcat -c
+        adb shell am start -W -n "$PKG/.picker.DebugPickCaller" --es debug_picture smoke-picture.jpg > /dev/null
+        sleep 2
+        tap text "$1"
+        shot "104-picker-frame-${1/:/x}" 2
+        centre_of "Send it" | grep -q . && note "picker: Send it on screen with $1" || note "MISSING Send it on screen with $1"
+        tap text "Send it"
+        sleep 3
+        got=$(adb logcat -d -s DebugPickCaller | grep -o "result: .*" | tail -1 | tr -d '\r')
+        note "picker ($1): $got"
+        echo "$got" | grep -q "$2 image/jpeg" && note "picker: $1 came back $2" || note "MISSING the $2 result for $1"
+    done
+
+    # Real sources end to end. The cleanup job: WorkManager's jobs show in jobscheduler as Toolkit's SystemJobService.
+    # Read from WorkManager's own database (copied out with run-as): one waiting PickedCleanupWorker per picture sent, ~61 min.
+    rm -rf "$OUT/.wm"; mkdir -p "$OUT/.wm"
+    for f in androidx.work.workdb androidx.work.workdb-wal androidx.work.workdb-shm; do
+        adb shell "run-as $PKG cat no_backup/$f" > "$OUT/.wm/$f" 2>/dev/null
+    done
+    note "picker: $(python3 -I - "$OUT/.wm/androidx.work.workdb" <<'PY'
+import sqlite3, sys
+try:
+    rows = sqlite3.connect(sys.argv[1]).execute(
+        "SELECT state, initial_delay FROM WorkSpec WHERE worker_class_name LIKE '%PickedCleanupWorker'").fetchall()
+except Exception as e:
+    print("cleanup jobs: can't read WorkManager's database:", e); sys.exit()
+waiting = [d for s, d in rows if s == 0]
+print(f"cleanup jobs waiting: {len(waiting)} of {len(rows)}, delays {sorted(set(d // 60000 for d in waiting))} min")
+PY
+)"
+    rm -rf "$OUT/.wm"
+
+    # Choose from gallery: the test photo in the media store, picked in Android's photo picker.
+    adb push "$(dirname "$0")/smoke-picture.jpg" /sdcard/Pictures/smoke-picture.jpg > /dev/null
+    adb shell content call --uri content://media/ --method scan_volume --arg external_primary > /dev/null 2>&1
+    adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/smoke-picture.jpg > /dev/null 2>&1
+    sleep 3
+    adb logcat -c
+    adb shell am start -W -n "$PKG/.picker.DebugPickCaller" > /dev/null
+    sleep 2
+    tap text "Choose from gallery"
+    sleep 4
+    xy=$(centre_match descprefix "Photo")
+    if [ -n "$xy" ]; then
+        # shellcheck disable=SC2086
+        adb shell input tap $xy; note "picker: tapped the test photo in the photo picker at $xy"
+        shot 107-picker-gallery-crop 4
+        tap text "Send it"
+        sleep 3
+        got=$(adb logcat -d -s DebugPickCaller | grep -o "result: .*" | tail -1 | tr -d '\r')
+        note "picker (gallery): $got"
+        echo "$got" | grep -q "1200x1200 image/jpeg" && note "picker: gallery picture came back 1200x1200" || note "MISSING the 1200x1200 result from the gallery"
+    else
+        cp "$OUT/.ui.xml" "$OUT/missing-gallery-photo.xml" 2>/dev/null
+        shot 107-picker-gallery-empty 1
+        note "MISSING the test photo in the photo picker (UI tree saved as missing-gallery-photo.xml)"
+        back 2; back 2
+    fi
+
+    # Take a photo with the emulator's camera app (its virtual scene). Best effort: camera apps differ, so a miss is noted,
+    # not counted as a failure.
+    adb logcat -c
+    adb shell am force-stop "$PKG"; sleep 1
+    adb shell am start -W -n "$PKG/.picker.DebugPickCaller" > /dev/null
+    sleep 2
+    tap text "Take a photo"
+    shot 108a-picker-camera-opened 5
+    for answer in "While using the app" "Only this time" "Allow" "NEXT" "Next" "GOT IT" "Got it"; do
+        xy=$(centre_of "$answer"); [ -n "$xy" ] && { adb shell input tap $xy; note "picker: camera prompt '$answer'"; sleep 2; }
+    done
+    shot 108-picker-camera 2
+    xy=$(centre_match desc "Shutter"); [ -z "$xy" ] && xy=$(centre_match descprefix "Take photo"); [ -z "$xy" ] && xy=$(centre_match descprefix "Capture")
+    if [ -n "$xy" ]; then
+        adb shell input tap $xy; note "picker: camera shutter at $xy"; sleep 4
+        shot 108b-picker-camera-review 1
+        xy=$(centre_match desc "Done"); [ -z "$xy" ] && xy=$(centre_of "OK"); [ -z "$xy" ] && xy=$(centre_match descprefix "Accept")
+        [ -n "$xy" ] && { adb shell input tap $xy; note "picker: camera Done at $xy"; sleep 4; }
+        if centre_of "Send it" | grep -q .; then
+            shot 108c-picker-camera-crop 1
+            tap text "Send it"; sleep 3
+            got=$(adb logcat -d -s DebugPickCaller | grep -o "result: .*" | tail -1 | tr -d '\r')
+            note "picker (camera): $got"
+            echo "$got" | grep -q "image/jpeg" && note "picker: camera photo came back" || note "picker: camera photo did not come back (not counted)"
+        else
+            note "picker: camera: no crop sheet after the shutter (not counted)"
+        fi
+    else
+        cp "$OUT/.ui.xml" "$OUT/camera-tree.xml" 2>/dev/null
+        note "picker: camera: no shutter found (tree in camera-tree.xml; not counted)"
+    fi
+    # On the CI emulator (no camera set up) Android's camera app crashes as it opens, and Android then closes the activity
+    # that started it too, so the asking app gets "cancelled". Keep the few lines that show it.
+    adb logcat -d | grep "FATAL EXCEPTION\|Process: \|Force finishing\|No rear-facing camera\|DebugPickCaller" | cut -c1-200 | tail -8 | sed 's/^/camera log: /' >> "$OUT/steps.txt"
+    adb shell am force-stop "$PKG"; sleep 1
+
+    # An app that asks for 16:9 at 640 px wide (aspectX/aspectY/outputX, as some apps send).
+    adb logcat -c
+    adb shell am start -W -n "$PKG/.picker.DebugPickCaller" --es debug_picture smoke-picture.jpg --ei aspectX 16 --ei aspectY 9 --ei outputX 640 > /dev/null
+    shot 106-picker-crop-16-9 3
+    tap text "Send it"
+    sleep 3
+    got=$(adb logcat -d -s DebugPickCaller | grep -o "result: .*" | tail -1 | tr -d '\r')
+    note "picker: $got"
+    echo "$got" | grep -q "640x360 image/jpeg" && note "picker: 16:9 at 640 px as asked" || note "MISSING the 640x360 result"
+
+    # The handed-over file carries no EXIF (the test picture had a GPS position).
+    newest=$(adb shell "run-as $PKG ls -t cache/picked" | tr -d '\r' | grep '^picture-' | head -1)
+    adb shell "run-as $PKG cat cache/picked/$newest" > "$OUT/.picked.jpg"
+    if python3 -I -c "import sys; d=open(sys.argv[1],'rb').read(); sys.exit(0 if d[:2]==b'\xff\xd8' and b'Exif' not in d else 1)" "$OUT/.picked.jpg"; then
+        note "picker: result has no EXIF (location and camera left out)"
+    else
+        note "MISSING: the result still has EXIF, or isn't a JPEG"
+    fi
+    rm -f "$OUT/.picked.jpg"
+
+    # Off again: Android stops listing Toolkit. (The debug caller shares Toolkit's task, so stop it first, or it comes back on top.)
+    adb shell am force-stop "$PKG"; sleep 1
+    page picker
+    tap text "Let other apps use it"
+    sleep 1
+    adb shell cmd package query-activities --brief -a android.intent.action.GET_CONTENT -t 'image/*' | grep -q "$PKG/" \
+        && note "MISSING: still offered after switching off" || note "picker: not offered once off again"
+}
+
 case "$SUITE" in
     links) suite_links ;;
     app) suite_app ;;
     video) suite_video ;;
     music) suite_music ;;
     steps) suite_steps ;;
-    all) suite_links; suite_app; suite_video; suite_music; suite_steps ;;
+    picker) suite_picker ;;
+    all) suite_links; suite_app; suite_video; suite_music; suite_steps; suite_picker ;;
     *) note "Unknown suite: $SUITE"; exit 2 ;;
 esac
 

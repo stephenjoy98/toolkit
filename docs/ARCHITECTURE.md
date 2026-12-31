@@ -251,3 +251,24 @@ Localization (`LocalizationScreen` = app-common's `LocalizationTiles`), Updates,
 (`LinkStore` days, the community report) stay as they are. Sheets are app-common's `AppSheet`, and the update download
 has `DownloadHaptics` (progress, READY, REJECT) on the Updates page and in the sheet. A new
 tool with settings gets a `section(…)` in `SettingsScreen`, or a new `section(…)` with its own `Page` in `MainActivity`; never as a tile on the first page.
+
+## Picture picker (`picker/`, `ui/picker/`, 1.6.0)
+
+Toolkit as a picture picker for other apps; no tool on Home (owner, 2026-12-31). In order:
+1. `PickerSettings` (prefs "picker": `enabled`, off by default; `tried`) enables or disables `PickActivity` as a component with
+   `setComponentEnabledSetting(DONT_KILL_APP)`, so Android lists Toolkit only while the switch is on. `init` re-applies it at
+   every start. UI: `ui/picker/PickerSettingsScreen.kt` (`Page.Picker`, key "picker"; a drawn preview, the switch, "What it
+   offers"); its row in `SettingsScreen` uses `pickerSummary`.
+2. `PickActivity` (exported, GET_CONTENT + PICK image/*, translucent): `SourcesSheet` (an `AppSheet` of SettingRow tiles):
+   camera (`TakePicture` into a FileProvider file, no CAMERA permission), Google Photos (GET_CONTENT with
+   `setPackage("com.google.android.apps.photos")`, hidden if absent) and Android's photo picker (`PickVisualMedia`).
+3. `PickedPicture.decode` reads the picture at most 4096 px on its long side, the right way up, in software memory; then
+   app-common's `PictureCropSheet` fits it (frame from the caller's `aspectX`/`aspectY`, size from `outputX`/`outputY`,
+   clamped; else the frames in `FRAMES`, longest side 1440).
+4. `PickedPicture.save` writes a JPEG to `cache/picked/` (no EXIF) and the result is its `${applicationId}.picker` FileProvider
+   URI with `FLAG_GRANT_READ_URI_PERMISSION` and ClipData. Back = RESULT_CANCELED. Each save schedules `PickedCleanupWorker` (WorkManager, 61 min) to delete files over an hour old; also done each
+   time the picker opens.
+Untrusted input: only the caller's int extras are read (clamped); pictures come only from pickers Toolkit opened. Debug builds
+take `debug_picture` (a file name inside Toolkit's own files) for the smoke test, and have `DebugPickCaller` (src/debug), a
+stand-in app that asks and logs what comes back. Smoke suite `picker`.
+

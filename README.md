@@ -115,6 +115,23 @@ Today's activity from **Health Connect** (where your phone, watch and fitness ap
 - **Setup**: the Step counter page asks Health Connect for what the widget shows, previews it at three sizes and has
   **Add to home screen**.
 
+## Picture picker for other apps
+
+Toolkit has no picture tool of its own; it helps your other apps when they ask you for a picture. Turn it on in
+**Settings › Picture picker** (off until you do; the page shows what it offers). Then, when an app asks for a picture:
+
+- Choose **Toolkit** in Android's list, then **Take a photo** (your camera app takes it, so Toolkit needs no camera
+  permission), **Find on Google Photos** (shown only if it's installed) or **Choose from gallery** (Android's photo picker,
+  so Toolkit needs no storage permission and sees only the picture you pick).
+- Fit it in a frame by pinching and dragging, then **Send to** the app. If the app asked for a shape or size, Toolkit
+  uses it.
+- **Privacy**: the app gets only the cropped picture, re-encoded as a JPEG, so the photo's location, camera and time are
+  left out. Toolkit keeps its copy for an hour, for the app to read, then deletes it, even if you don't open Toolkit again.
+- **Frames**: square, circle, 4:3, 3:4 or 16:9; the picture always fills the frame. A circle comes back as the square around
+  it, as Android's contacts and round profile pictures expect, so an app that doesn't round it shows a square.
+- **Limits**: one picture is returned each time, even when an app asks for several. Apps that open Android's own photo picker never
+  offer Toolkit, and on some newer phones Android may send picture requests straight to it.
+
 ## Everything else
 
 - Home screen with every tool in a grid or a list, grouped by kind or A to Z, with search.
@@ -124,7 +141,7 @@ Today's activity from **Health Connect** (where your phone, watch and fitness ap
 - Updates from GitHub releases (stable, stable features only, or beta), and a list of my other apps on the About
   page.
 - **Settings**: one short page of sections, each with a page of its own, in the same order in all my apps: Look and feel,
-  Link cleaner, Video splitter, Permissions, Localization, Updates, About. Each widget's settings are on its own page under Widgets.
+  Link cleaner, Video splitter, Picture picker, Permissions, Localization, Updates, About. Each widget's settings are on its own page under Widgets.
 - **Localization** (Settings › Localization): how dates are written, 2028-01-31 by default. "Same in all my apps" makes my
   other apps on this phone use the same format: each lets the others read that choice and nothing else.
 - **Permissions** (Settings › Permissions): every permission Toolkit has, what it's for, and whether it's allowed, not

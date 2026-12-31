@@ -13,5 +13,12 @@
             android:exported="true"
             tools:ignore="ExportedReceiver"
             xmlns:tools="http://schemas.android.com/tools" />
+        <activity
+            android:name=".picker.DebugPickCaller"
+            android:exported="true"
+            android:label="Debug caller"
+            android:theme="@android:style/Theme.DeviceDefault"
+            tools:ignore="ExportedActivity"
+            xmlns:tools="http://schemas.android.com/tools" />
     </application>
 </manifest>

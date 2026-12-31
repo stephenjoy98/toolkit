@@ -1,5 +1,6 @@
 package io.github.stephenjoy98.toolkit.ui
 
+import io.github.stephenjoy98.toolkit.ui.picker.pickerSummary
 import io.github.stephenjoy98.common.localization.LocalizationTiles
 import io.github.stephenjoy98.common.ui.PageScaffold
 import io.github.stephenjoy98.common.ui.WideAlertDialog
@@ -41,6 +42,8 @@ fun SettingsScreen(onBack: () -> Unit, open: (Page) -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val resumes = io.github.stephenjoy98.common.settings.rememberResumeTick()
     val permissionsSummary = androidx.compose.runtime.remember(resumes) { ToolkitPermissions.summary(context) }
+    val pickerOn by io.github.stephenjoy98.toolkit.picker.PickerSettings.enabled.collectAsStateWithLifecycle()
+    val pickerTried by io.github.stephenjoy98.toolkit.picker.PickerSettings.tried.collectAsStateWithLifecycle()
     PageScaffold("Settings", onBack) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
             SettingsTree(
@@ -51,6 +54,8 @@ fun SettingsScreen(onBack: () -> Unit, open: (Page) -> Unit) {
                 group {
                     section(R.drawable.ic_cleaning_services, "Link cleaner", "What gets removed, history and recap") { open(Page.LinkSettings) }
                     section(R.drawable.ic_content_cut, "Video splitter", "Where parts go, exact cuts, part names") { open(Page.VideoSettings) }
+                    // Not a tool on Home: Toolkit only serves other apps that ask for a picture (owner, 2026-12-31).
+                    section(R.drawable.ic_crop_square, "Picture picker", pickerSummary(pickerOn), new = !pickerTried) { open(Page.Picker) }
                 }
                 // What Toolkit may do: app-common's Permissions page, filled by ToolkitPermissions. Read again on return.
                 group { section(R.drawable.ic_lock, "Permissions", permissionsSummary) { open(Page.Permissions) } }
