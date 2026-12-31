@@ -28,6 +28,7 @@ class ToolkitApp : Application() {
         LinkSettings.init(this)
         LinkStore.init(this)
         VideoSettings.init(this)
+        io.github.stephenjoy98.toolkit.picker.PickerSettings.init(this)
         io.github.stephenjoy98.toolkit.video.ShareCleanup.init(this)
         io.github.stephenjoy98.toolkit.music.MusicSettings.init(this)
         io.github.stephenjoy98.toolkit.steps.StepSettings.init(this)

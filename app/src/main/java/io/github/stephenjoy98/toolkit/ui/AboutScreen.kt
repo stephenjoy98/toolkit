@@ -76,6 +76,7 @@ import io.github.stephenjoy98.common.about.*
 private val FEATURES = listOf(
     R.drawable.ic_cleaning_services to "Link cleaner: removes trackers from links as you copy them (utm_ tags, fbclid, share IDs, affiliate tags), so what you paste is clean",
     R.drawable.ic_content_cut to "Video splitter: split a video at markers you place on its timeline, or into equal parts of any length, on the phone",
+    R.drawable.ic_add_photo_alternate to "Picture picker for your other apps: take a photo, find one on Google Photos or choose from your gallery, fit it in a frame, and the app gets only that, without its location",
     R.drawable.ic_lock to "Permissions page: what Toolkit is allowed to do, what for, and what you turned off",
     R.drawable.ic_directions_walk to "Step counter widget: steps, distance, calories, floors or active minutes from Health Connect, up to three at once, each in your colour, with rings that keep going past the goal",
     R.drawable.ic_library_music to "YouTube Music widget: a home screen player with like and repeat, resizable from 2×1 to 5×2, coloured from the album art",

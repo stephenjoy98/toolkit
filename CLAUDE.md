@@ -8,7 +8,7 @@ every release.
 
 **Toolkit**: an Android toolbox app. The user (2026-12-10) picked these tools: Measure, Convert & calculate,
 Light & signal, Time, and tools built on every sensor on the phone, plus a **link cleaner** like linkcleaner.app.
-**One feature at a time, polished before the next** (user's rule). Done: Link cleaner (0.1.0), Video splitter (0.10.0), Music widget (1.1.0), Widgets tile + Step counter (1.3.0). Waiting: Speedometer (mockups A–E sent 2026-12-26, no pick yet). Next: whichever the
+**One feature at a time, polished before the next** (user's rule). Done: Link cleaner (0.1.0), Video splitter (0.10.0), Music widget (1.1.0), Widgets tile + Step counter (1.3.0), Picture picker for other apps (1.6.0). Waiting: Speedometer (mockups A–E sent 2026-12-26, no pick yet). Next: whichever the
 user picks; the approved early mockups (scratchpad, may be gone) showed home, all sensors, barometer, level, unit
 converter, stopwatch.
 
@@ -132,7 +132,7 @@ between chats. This chat looks after Toolkit only.
 
 ## Versioning
 
-`gradle.properties` → `appVersion` (currently **1.5.0**). versionCode = MAJOR*10000 + MINOR*100 + PATCH. Build
+`gradle.properties` → `appVersion` (currently **1.6.0**). versionCode = MAJOR*10000 + MINOR*100 + PATCH. Build
 fails without a `## [x.y.z]` CHANGELOG entry. Since 1.0.0 (stable, 2026-12-26: Link cleaner + Video splitter) the update channel defaults to STABLE (BETA before; an explicit choice is kept). Keep README,
 THIRD_PARTY_NOTICES and About `FEATURES` in sync. Signing: `app/signing/dev.keystore` (pkcs12, alias dev, password
 toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
@@ -310,3 +310,17 @@ toolkitdev), SHA-1 9C:3F:EA:3B:2C:E8:7C:9E:69:8A:F0:D3:3A:1E:CA:0E:4C:2F:57:BE.
   `Localization.init` in ToolkitApp, `SharedSettings.pull` in onStart, `SharedSettingsProvider` in the manifest), dates through
   `Dates.show`. Smoke suite `app`: Localization → 31 January, 2028, Settings summary checked, set back (screenshots 98–99); dumps
   delete the old ui.xml first and logcat is 16 MB (app-common docs/CI.md traps 8–9). Picture picker not used (Toolkit has no pictures).
+
+## Picture picker for other apps (1.6.0, owner-approved mockups 2026-12-31, scratchpad `crop/`, may be gone)
+
+- Owner (via the leader): "Have the image picker be integrated into Toolbox app, and let it be used as an image picker by other
+  apps"; then "No need to create a section as it is of no use in the app. Just add a toggle in settings so other apps can use the
+  service"; then "Have take photos, find on google photos and choose from gallery as well; add a mockup in the settings menu so
+  others know what it offers"; approved ("Yes") `picker_sources_mock.png`.
+- No Home tool. Settings › Picture picker (`Page.Picker`): drawn preview, switch "Let other apps use it" (off by default, NEW
+  until first on), "What it offers". `PickActivity` is a disabled component while off. Code and flow: docs/ARCHITECTURE.md.
+- Frames: app-common's `PictureCropSheet` had no frame choice; asked the leader (2026-12-31) for `shapes`/`onShape`
+  (Square · Circle · 4:3 · 3:4 · 16:9; "More" dropped, the owner never said what it should hold). Until it lands the picker uses
+  Square, or the caller's aspectX/aspectY. Don't release before wiring it in.
+- Not done: "com.android.camera.action.CROP" (offered to the owner, no answer); several pictures at once (one is returned).
+
