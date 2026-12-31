@@ -70,7 +70,7 @@ fun PickerSettingsScreen(onBack: () -> Unit) = SettingsPage("Picture picker", on
             Text(
                 "When an app asks you for a picture, choose Toolkit:\n" +
                     "• take a photo with your camera app,\n• find one on Google Photos, or\n• choose one from your gallery.\n" +
-                    "Fit it in a frame, and the app gets only the result, without its location or camera details. Toolkit keeps no copy.\n\n" +
+                    "Fit it in a frame, and the app gets only the result, without its location or camera details. Toolkit deletes its own copy after an hour.\n\n" +
                     "Apps that open Android’s own photo picker don’t offer it.",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

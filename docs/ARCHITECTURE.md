@@ -266,7 +266,7 @@ Toolkit as a picture picker for other apps; no tool on Home (owner, 2026-12-31).
    app-common's `PictureCropSheet` fits it (frame from the caller's `aspectX`/`aspectY`, size from `outputX`/`outputY`,
    clamped; else the frames in `FRAMES`, longest side 1440).
 4. `PickedPicture.save` writes a JPEG to `cache/picked/` (no EXIF) and the result is its `${applicationId}.picker` FileProvider
-   URI with `FLAG_GRANT_READ_URI_PERMISSION` and ClipData. Back = RESULT_CANCELED. Files older than an hour are deleted each
+   URI with `FLAG_GRANT_READ_URI_PERMISSION` and ClipData. Back = RESULT_CANCELED. Each save schedules `PickedCleanupWorker` (WorkManager, 61 min) to delete files over an hour old; also done each
    time the picker opens.
 Untrusted input: only the caller's int extras are read (clamped); pictures come only from pickers Toolkit opened. Debug builds
 take `debug_picture` (a file name inside Toolkit's own files) for the smoke test, and have `DebugPickCaller` (src/debug), a

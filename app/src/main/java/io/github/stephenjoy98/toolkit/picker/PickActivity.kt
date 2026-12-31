@@ -50,7 +50,7 @@ import java.io.File
  * Another app asks for a picture (ACTION_GET_CONTENT or ACTION_PICK, image/\*) and the person picks Toolkit. This shows a sheet
  * asking where the picture is: the camera app, Google Photos (if installed) or Android's photo picker. Then app-common's crop
  * sheet fits it in a frame, and the cropped JPEG goes back as a content:// URI with a read grant. Back at any point answers
- * RESULT_CANCELED. One picture each time, even when the app asked for several (EXTRA_ALLOW_MULTIPLE): it gets one.
+ * RESULT_CANCELED. The handed-over file is deleted an hour later ([PickedCleanupWorker]). One picture each time, even when the app asked for several (EXTRA_ALLOW_MULTIPLE): it gets one.
  *
  * Exported, so the asking app's extras are untrusted ([PickedPicture.askedShape], [PickedPicture.askedSide] clamp them), and a
  * picture is only ever read from a picker Toolkit itself opened. Disabled as a component while the switch is off ([PickerSettings]).

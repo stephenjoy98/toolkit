@@ -126,7 +126,7 @@ Toolkit has no picture tool of its own; it helps your other apps when they ask y
 - Fit it in a frame by pinching and dragging, then **Send to** the app. If the app asked for a shape or size, Toolkit
   uses it.
 - **Privacy**: the app gets only the cropped picture, re-encoded as a JPEG, so the photo's location, camera and time are
-  left out. Toolkit keeps it for an hour at most, for the app to read, then deletes it; it keeps no copy of its own.
+  left out. Toolkit keeps its copy for an hour, for the app to read, then deletes it, even if you don't open Toolkit again.
 - **Frames**: square, circle, 4:3, 3:4 or 16:9; the picture always fills the frame. A circle comes back as the square around
   it, as Android's contacts and round profile pictures expect, so an app that doesn't round it shows a square.
 - **Limits**: one picture is returned each time, even when an app asks for several. Apps that open Android's own photo picker never

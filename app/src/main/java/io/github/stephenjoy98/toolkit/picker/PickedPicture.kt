@@ -25,7 +25,7 @@ object PickedPicture {
     const val MAX_DECODE = 4096
     /** The result's longer side when the asking app doesn't say: plenty for a cover or a profile picture. */
     const val DEFAULT_SIDE = 1440
-    /** Results are kept this long for the asking app to read, then deleted the next time the picker opens. */
+    /** Results are kept this long for the asking app to read, then deleted by [PickedCleanupWorker] (and when the picker opens). */
     private const val KEEP_MS = 60 * 60 * 1000L
     private const val DIR = "picked"
 
@@ -34,7 +34,7 @@ object PickedPicture {
     /** The folder for results and camera shots, in the cache: Android may clear it, which is fine. */
     fun folder(context: Context) = File(context.cacheDir, DIR).apply { mkdirs() }
 
-    /** Deletes what was handed over more than an hour ago: Toolkit keeps no copy of anyone's pictures. */
+    /** Deletes what was handed over more than an hour ago: Toolkit keeps nobody's pictures longer than that. */
     fun cleanUp(context: Context) {
         val old = System.currentTimeMillis() - KEEP_MS
         folder(context).listFiles()?.filter { it.lastModified() < old }?.forEach { it.delete() }
@@ -88,6 +88,7 @@ object PickedPicture {
     fun save(context: Context, picture: Bitmap): Uri {
         val f = File(folder(context), "picture-${System.currentTimeMillis()}.jpg")
         f.outputStream().use { picture.compress(Bitmap.CompressFormat.JPEG, 92, it) }
+        PickedCleanupWorker.schedule(context)
         return FileProvider.getUriForFile(context, authority(context), f)
     }
 
